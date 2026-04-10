@@ -1,31 +1,29 @@
+DROP DATABASE IF EXISTS olympia_track_legacy;
+DROP DATABASE IF EXISTS olympia_track_shard_0;
+DROP DATABASE IF EXISTS olympia_track_shard_1;
+DROP DATABASE IF EXISTS olympia_track_shard_2;
 DROP DATABASE IF EXISTS olympia_track;
+
 CREATE DATABASE olympia_track;
+CREATE DATABASE olympia_track_shard_0;
+CREATE DATABASE olympia_track_shard_1;
+CREATE DATABASE olympia_track_shard_2;
+CREATE DATABASE olympia_track_legacy;
+
 USE olympia_track;
 
-CREATE TABLE Member (
-    MemberID      INT          PRIMARY KEY,
-    Name          VARCHAR(100) NOT NULL,
-    Image         VARCHAR(255),
-    Age           INT          NOT NULL CHECK (Age > 0),
-    Email         VARCHAR(100) NOT NULL UNIQUE,
-    ContactNumber VARCHAR(20)  NOT NULL,
-    Gender        ENUM('M','F','O') NOT NULL,
-    Role          ENUM('Player','Coach','Admin') NOT NULL,
-    JoinDate      DATE         NOT NULL
-);
-
 CREATE TABLE Sport (
-    SportID           INT          PRIMARY KEY,
-    SportName         VARCHAR(50)  NOT NULL UNIQUE,
+    SportID           INT PRIMARY KEY,
+    SportName         VARCHAR(50) NOT NULL UNIQUE,
     Category          ENUM('Individual','Team','Dual') NOT NULL,
-    MaxPlayersPerTeam INT          CHECK (MaxPlayersPerTeam > 0)
+    MaxPlayersPerTeam INT CHECK (MaxPlayersPerTeam > 0)
 );
 
 CREATE TABLE Venue (
-    VenueID     INT          PRIMARY KEY,
+    VenueID     INT PRIMARY KEY,
     VenueName   VARCHAR(100) NOT NULL,
     Location    VARCHAR(200) NOT NULL,
-    Capacity    INT          CHECK (Capacity > 0),
+    Capacity    INT CHECK (Capacity > 0),
     SurfaceType VARCHAR(30)
 );
 
@@ -40,50 +38,33 @@ CREATE TABLE Tournament (
 );
 
 CREATE TABLE Team (
-    TeamID     INT          PRIMARY KEY,
-    TeamName   VARCHAR(50)  NOT NULL,
+    TeamID     INT PRIMARY KEY,
+    TeamName   VARCHAR(50) NOT NULL,
     CoachID    INT,
     CaptainID  INT,
-    SportID    INT          NOT NULL,
-    FormedDate DATE         NOT NULL,
-    FOREIGN KEY (CoachID) REFERENCES Member(MemberID)
-        ON DELETE SET NULL ON UPDATE CASCADE,
-    FOREIGN KEY (CaptainID) REFERENCES Member(MemberID)
-        ON DELETE SET NULL ON UPDATE CASCADE,
+    SportID    INT NOT NULL,
+    FormedDate DATE NOT NULL,
     FOREIGN KEY (SportID) REFERENCES Sport(SportID)
         ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
-CREATE TABLE TeamMember (
-    TeamID    INT          NOT NULL,
-    MemberID  INT          NOT NULL,
-    JoinDate  DATE         NOT NULL,
-    Position  VARCHAR(30),
-    IsCaptain BOOLEAN      DEFAULT FALSE,
-    PRIMARY KEY (TeamID, MemberID),
-    FOREIGN KEY (TeamID)   REFERENCES Team(TeamID)
-        ON DELETE CASCADE ON UPDATE CASCADE,
-    FOREIGN KEY (MemberID) REFERENCES Member(MemberID)
-        ON DELETE CASCADE ON UPDATE CASCADE
-);
-
 CREATE TABLE Event (
-    EventID      INT          PRIMARY KEY,
+    EventID      INT PRIMARY KEY,
     EventName    VARCHAR(100) NOT NULL,
     TournamentID INT,
-    EventDate    DATE         NOT NULL,
-    StartTime    TIME         NOT NULL,
-    EndTime      TIME         NOT NULL,
-    VenueID      INT          NOT NULL,
-    SportID      INT          NOT NULL,
+    EventDate    DATE NOT NULL,
+    StartTime    TIME NOT NULL,
+    EndTime      TIME NOT NULL,
+    VenueID      INT NOT NULL,
+    SportID      INT NOT NULL,
     Status       ENUM('Scheduled','Ongoing','Completed','Cancelled') NOT NULL,
     Round        VARCHAR(50),
     CHECK (EndTime > StartTime),
     FOREIGN KEY (TournamentID) REFERENCES Tournament(TournamentID)
         ON DELETE CASCADE ON UPDATE CASCADE,
-    FOREIGN KEY (VenueID)      REFERENCES Venue(VenueID)
+    FOREIGN KEY (VenueID) REFERENCES Venue(VenueID)
         ON DELETE RESTRICT ON UPDATE CASCADE,
-    FOREIGN KEY (SportID)      REFERENCES Sport(SportID)
+    FOREIGN KEY (SportID) REFERENCES Sport(SportID)
         ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
@@ -96,68 +77,112 @@ CREATE TABLE Participation (
     Result          ENUM('Win', 'Loss', 'Draw', 'Qualified', 'Eliminated'),
     Remarks         VARCHAR(255),
     UNIQUE (TeamID, EventID),
-    FOREIGN KEY (TeamID)  REFERENCES Team(TeamID)
+    FOREIGN KEY (TeamID) REFERENCES Team(TeamID)
         ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (EventID) REFERENCES Event(EventID)
         ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 CREATE TABLE Equipment (
-    EquipmentID        INT          PRIMARY KEY,
-    EquipmentName      VARCHAR(50)  NOT NULL,
-    TotalQuantity      INT          NOT NULL CHECK (TotalQuantity >= 0),
+    EquipmentID        INT PRIMARY KEY,
+    EquipmentName      VARCHAR(50) NOT NULL,
+    TotalQuantity      INT NOT NULL CHECK (TotalQuantity >= 0),
     EquipmentCondition ENUM('New','Good','Fair','Poor') NOT NULL,
     SportID            INT,
     FOREIGN KEY (SportID) REFERENCES Sport(SportID)
         ON DELETE SET NULL ON UPDATE CASCADE
 );
 
-CREATE TABLE EquipmentIssue (
-    IssueID     INT  PRIMARY KEY,
-    EquipmentID INT  NOT NULL,
-    MemberID    INT  NOT NULL,
-    IssueDate   DATE NOT NULL,
-    ReturnDate  DATE,
-    Quantity    INT  NOT NULL CHECK (Quantity > 0),
-    CHECK (ReturnDate IS NULL OR ReturnDate >= IssueDate),
-    FOREIGN KEY (EquipmentID) REFERENCES Equipment(EquipmentID)
-        ON DELETE CASCADE ON UPDATE CASCADE,
-    FOREIGN KEY (MemberID)    REFERENCES Member(MemberID)
-        ON DELETE CASCADE ON UPDATE CASCADE
-);
-
 CREATE TABLE PracticeSession (
-    SessionID   INT  PRIMARY KEY,
-    TeamID      INT  NOT NULL,
-    VenueID     INT  NOT NULL,
+    SessionID   INT PRIMARY KEY,
+    TeamID      INT NOT NULL,
+    VenueID     INT NOT NULL,
     SessionDate DATE NOT NULL,
     StartTime   TIME NOT NULL,
     EndTime     TIME NOT NULL,
     CHECK (EndTime > StartTime),
-    FOREIGN KEY (TeamID)  REFERENCES Team(TeamID)
+    FOREIGN KEY (TeamID) REFERENCES Team(TeamID)
         ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (VenueID) REFERENCES Venue(VenueID)
         ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
-CREATE TABLE PerformanceLog (
-    LogID       INT           PRIMARY KEY,
-    MemberID    INT           NOT NULL,
-    SportID     INT           NOT NULL,
-    MetricName  VARCHAR(50)   NOT NULL,
-    MetricValue DECIMAL(10,2) NOT NULL,
-    RecordDate  DATE          NOT NULL,
+CREATE TABLE member_directory (
+    member_id INT PRIMARY KEY,
+    shard_id  INT NOT NULL,
+    name      VARCHAR(100) NOT NULL,
+    role      ENUM('Player','Coach','Admin') NOT NULL,
+    email     VARCHAR(100) NOT NULL UNIQUE,
+    CHECK (shard_id BETWEEN 0 AND 2)
+);
+
+CREATE TABLE performance_log_locator (
+    log_id    INT PRIMARY KEY,
+    member_id INT NOT NULL,
+    shard_id  INT NOT NULL,
+    CHECK (shard_id BETWEEN 0 AND 2)
+);
+
+CREATE TABLE medical_record_locator (
+    record_id INT PRIMARY KEY,
+    member_id INT NOT NULL,
+    shard_id  INT NOT NULL,
+    CHECK (shard_id BETWEEN 0 AND 2)
+);
+
+CREATE TABLE equipment_issue_locator (
+    issue_id  INT PRIMARY KEY,
+    member_id INT NOT NULL,
+    shard_id  INT NOT NULL,
+    CHECK (shard_id BETWEEN 0 AND 2)
+);
+
+CREATE TABLE id_counters (
+    entity_name VARCHAR(50) PRIMARY KEY,
+    next_id     INT NOT NULL CHECK (next_id >= 1)
+);
+
+USE olympia_track_shard_0;
+
+CREATE TABLE Member (
+    MemberID      INT PRIMARY KEY,
+    Name          VARCHAR(100) NOT NULL,
+    Image         VARCHAR(255),
+    Age           INT NOT NULL CHECK (Age > 0),
+    Email         VARCHAR(100) NOT NULL UNIQUE,
+    ContactNumber VARCHAR(20) NOT NULL,
+    Gender        ENUM('M','F','O') NOT NULL,
+    Role          ENUM('Player','Coach','Admin') NOT NULL,
+    JoinDate      DATE NOT NULL
+);
+
+CREATE TABLE TeamMember (
+    TeamID    INT NOT NULL,
+    MemberID  INT NOT NULL,
+    JoinDate  DATE NOT NULL,
+    Position  VARCHAR(30),
+    IsCaptain BOOLEAN DEFAULT FALSE,
+    PRIMARY KEY (TeamID, MemberID),
     FOREIGN KEY (MemberID) REFERENCES Member(MemberID)
-        ON DELETE CASCADE ON UPDATE CASCADE,
-    FOREIGN KEY (SportID)  REFERENCES Sport(SportID)
+        ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE PerformanceLog (
+    LogID       INT PRIMARY KEY,
+    MemberID    INT NOT NULL,
+    SportID     INT NOT NULL,
+    MetricName  VARCHAR(50) NOT NULL,
+    MetricValue DECIMAL(10,2) NOT NULL,
+    RecordDate  DATE NOT NULL,
+    FOREIGN KEY (MemberID) REFERENCES Member(MemberID)
         ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 CREATE TABLE MedicalRecord (
-    RecordID         INT          PRIMARY KEY,
-    MemberID         INT          NOT NULL,
+    RecordID         INT PRIMARY KEY,
+    MemberID         INT NOT NULL,
     MedicalCondition VARCHAR(100) NOT NULL,
-    DiagnosisDate    DATE         NOT NULL,
+    DiagnosisDate    DATE NOT NULL,
     RecoveryDate     DATE,
     Status           ENUM('Active','Recovered','Chronic') NOT NULL,
     CHECK (RecoveryDate IS NULL OR RecoveryDate >= DiagnosisDate),
@@ -165,27 +190,35 @@ CREATE TABLE MedicalRecord (
         ON DELETE CASCADE ON UPDATE CASCADE
 );
 
-INSERT INTO Member VALUES
-(1,  'Aarav Sharma',    'img/aarav.jpg',    19, 'aarav.sharma@iitgn.ac.in',   '9876543201', 'M', 'Player', '2024-08-01'),
-(2,  'Meera Patel',     'img/meera.jpg',    20, 'meera.patel@iitgn.ac.in',    '9876543202', 'F', 'Player', '2024-08-01'),
-(3,  'Rohan Das',       'img/rohan.jpg',    21, 'rohan.das@iitgn.ac.in',      '9876543203', 'M', 'Player', '2024-08-15'),
-(4,  'Priya Singh',     'img/priya.jpg',    19, 'priya.singh@iitgn.ac.in',    '9876543204', 'F', 'Player', '2024-09-01'),
-(5,  'Arjun Mehta',     'img/arjun.jpg',    22, 'arjun.mehta@iitgn.ac.in',    '9876543205', 'M', 'Player', '2024-08-10'),
-(6,  'Kavya Iyer',      'img/kavya.jpg',    20, 'kavya.iyer@iitgn.ac.in',     '9876543206', 'F', 'Player', '2024-08-20'),
-(7,  'Vikash Yadav',    'img/vikash.jpg',   21, 'vikash.yadav@iitgn.ac.in',   '9876543207', 'M', 'Player', '2024-09-05'),
-(8,  'Ananya Joshi',    'img/ananya.jpg',    19, 'ananya.joshi@iitgn.ac.in',   '9876543208', 'F', 'Player', '2024-09-10'),
-(9,  'Siddharth Nair',  'img/siddharth.jpg',23, 'siddharth.nair@iitgn.ac.in', '9876543209', 'M', 'Player', '2024-08-05'),
-(10, 'Riya Gupta',      'img/riya.jpg',     20, 'riya.gupta@iitgn.ac.in',     '9876543210', 'F', 'Player', '2024-08-25'),
-(11, 'Harsh Pandey',    'img/harsh.jpg',    22, 'harsh.pandey@iitgn.ac.in',   '9876543211', 'M', 'Player', '2024-09-15'),
-(12, 'Diya Kapoor',     'img/diya.jpg',     18, 'diya.kapoor@iitgn.ac.in',    '9876543212', 'F', 'Player', '2024-10-01'),
-(13, 'Raj Kumar',       'img/raj.jpg',      38, 'raj.kumar@iitgn.ac.in',      '9876543213', 'M', 'Coach',  '2023-06-15'),
-(14, 'Sunita Nair',     'img/sunita.jpg',   35, 'sunita.nair@iitgn.ac.in',    '9876543214', 'F', 'Coach',  '2023-07-01'),
-(15, 'Deepak Verma',    'img/deepak.jpg',   42, 'deepak.verma@iitgn.ac.in',   '9876543215', 'M', 'Coach',  '2023-05-20'),
-(16, 'Pooja Rathi',     'img/pooja.jpg',    36, 'pooja.rathi@iitgn.ac.in',    '9876543216', 'F', 'Coach',  '2023-08-10'),
-(17, 'Manoj Tiwari',    'img/manoj.jpg',    45, 'manoj.tiwari@iitgn.ac.in',   '9876543217', 'M', 'Coach',  '2023-04-01'),
-(18, 'Vikram Reddy',    'img/vikram.jpg',   40, 'vikram.reddy@iitgn.ac.in',   '9876543218', 'M', 'Admin',  '2023-01-10'),
-(19, 'Neha Agarwal',    'img/neha.jpg',     32, 'neha.agarwal@iitgn.ac.in',   '9876543219', 'F', 'Admin',  '2023-02-15'),
-(20, 'Amit Choudhary',  'img/amit.jpg',     34, 'amit.choudhary@iitgn.ac.in', '9876543220', 'M', 'Admin',  '2023-03-01');
+CREATE TABLE EquipmentIssue (
+    IssueID     INT PRIMARY KEY,
+    EquipmentID INT NOT NULL,
+    MemberID    INT NOT NULL,
+    IssueDate   DATE NOT NULL,
+    ReturnDate  DATE,
+    Quantity    INT NOT NULL CHECK (Quantity > 0),
+    CHECK (ReturnDate IS NULL OR ReturnDate >= IssueDate),
+    FOREIGN KEY (MemberID) REFERENCES Member(MemberID)
+        ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+USE olympia_track_shard_1;
+
+CREATE TABLE Member LIKE olympia_track_shard_0.Member;
+CREATE TABLE TeamMember LIKE olympia_track_shard_0.TeamMember;
+CREATE TABLE PerformanceLog LIKE olympia_track_shard_0.PerformanceLog;
+CREATE TABLE MedicalRecord LIKE olympia_track_shard_0.MedicalRecord;
+CREATE TABLE EquipmentIssue LIKE olympia_track_shard_0.EquipmentIssue;
+
+USE olympia_track_shard_2;
+
+CREATE TABLE Member LIKE olympia_track_shard_0.Member;
+CREATE TABLE TeamMember LIKE olympia_track_shard_0.TeamMember;
+CREATE TABLE PerformanceLog LIKE olympia_track_shard_0.PerformanceLog;
+CREATE TABLE MedicalRecord LIKE olympia_track_shard_0.MedicalRecord;
+CREATE TABLE EquipmentIssue LIKE olympia_track_shard_0.EquipmentIssue;
+
+USE olympia_track;
 
 INSERT INTO Sport VALUES
 (1, 'Athletics',  'Individual', NULL),
@@ -228,30 +261,6 @@ INSERT INTO Team VALUES
 (13, 'Volley Vipers',             13, 2, 7, '2024-09-10'),
 (14, 'Shuttle Queens (Doubles)',  14, 2, 3, '2024-09-01'),
 (15, 'Tennis Duo (Doubles)',      16, 4, 6, '2024-09-01');
-
-INSERT INTO TeamMember VALUES
-(1, 1,  '2024-08-15', 'Sprinter', TRUE),
-(2, 5,  '2024-08-15', 'Sprinter', TRUE),
-(3, 9,  '2024-08-15', 'Long Distance', TRUE),
-(4, 2,  '2024-08-20', 'Singles', TRUE),
-(5, 6,  '2024-08-20', 'Singles', TRUE),
-(6, 4,  '2024-09-05', 'Singles', TRUE),
-(7, 8,  '2024-09-05', 'Singles', TRUE),
-(8, 12, '2024-09-15', 'Freestyle', TRUE),
-(9, 7,  '2024-08-10', 'Goalkeeper', TRUE),
-(9, 3,  '2024-08-10', 'Forward', FALSE),
-(9, 5,  '2024-08-10', 'Midfielder', FALSE),
-(9, 11, '2024-08-10', 'Defender', FALSE),
-(11, 11, '2024-08-12', 'All-rounder', TRUE),
-(11, 3,  '2024-08-12', 'Batsman', FALSE),
-(11, 9,  '2024-08-12', 'Bowler', FALSE),
-(12, 1,  '2024-09-01', 'Point Guard', TRUE),
-(12, 7,  '2024-09-01', 'Center', FALSE),
-(12, 10, '2024-09-01', 'Shooting Guard', FALSE),
-(14, 2, '2024-09-01', 'Front Court', TRUE),
-(14, 6, '2024-09-01', 'Back Court', FALSE),
-(15, 4, '2024-09-01', 'Net Player', TRUE),
-(15, 8, '2024-09-01', 'Base Player', FALSE);
 
 INSERT INTO Event VALUES
 (1,  '100m Sprint Finals',            1, '2025-02-15', '09:00:00', '10:30:00', 1, 1, 'Completed', 'Final'),
@@ -309,26 +318,6 @@ INSERT INTO Equipment VALUES
 (14, 'Cone Markers (Set)', 20, 'New',  NULL),
 (15, 'Resistance Bands',   12, 'New',  NULL);
 
-INSERT INTO EquipmentIssue VALUES
-(1,  1,  3,  '2025-02-18', '2025-02-20', 2),
-(2,  2,  2,  '2025-03-01', '2025-03-05', 1),
-(3,  3,  6,  '2025-03-01', '2025-03-06', 3),
-(4,  4,  9,  '2025-03-08', '2025-03-13', 1),
-(5,  5,  11, '2025-03-08', '2025-03-13', 2),
-(6,  6,  1,  '2025-03-14', '2025-03-15', 2),
-(7,  7,  4,  '2025-03-18', NULL,         1),
-(8,  8,  8,  '2025-03-18', NULL,         2),
-(9,  10, 12, '2025-04-01', NULL,         1),
-(10, 11, 5,  '2025-02-14', '2025-02-15', 2),
-(11, 12, 13, '2025-02-14', '2025-02-15', 3),
-(12, 14, 15, '2025-02-10', '2025-02-20', 5),
-(13, 1,  7,  '2025-02-19', '2025-02-20', 1),
-(14, 9,  2,  '2025-03-24', NULL,         2),
-(15, 13, 16, '2025-03-10', '2025-03-10', 1),
-(16, 4,  3,  '2025-03-10', '2025-03-12', 2),
-(17, 6,  10, '2025-03-14', '2025-03-15', 1),
-(18, 15, 1,  '2025-03-20', NULL,         2);
-
 INSERT INTO PracticeSession VALUES
 (1,  1,  1, '2025-02-10', '06:00:00', '08:00:00'),
 (2,  2,  1, '2025-02-12', '06:00:00', '08:00:00'),
@@ -349,41 +338,161 @@ INSERT INTO PracticeSession VALUES
 (17, 11, 4, '2025-04-01', '07:00:00', '10:00:00'),
 (18, 11, 4, '2025-04-03', '07:00:00', '10:00:00');
 
-INSERT INTO PerformanceLog VALUES
-(1,  1,  1, '100m Time (s)',         10.85, '2025-02-15'),
-(2,  1,  1, '200m Time (s)',         21.50, '2025-02-15'),
-(3,  5,  1, '100m Time (s)',         11.02, '2025-02-15'),
-(4,  5,  1, '200m Time (s)',         21.20, '2025-02-15'),
-(5,  9,  1, '100m Time (s)',         11.30, '2025-02-15'),
-(6,  1,  1, '100m Time (s)',         11.10, '2025-01-20'),
-(7,  1,  1, '100m Time (s)',         10.95, '2025-02-01'),
-(8,  3,  2, 'Goals Scored',           2.00, '2025-02-20'),
-(9,  3,  4, 'Runs Scored',           45.00, '2025-03-10'),
-(10, 9,  4, 'Wickets Taken',          3.00, '2025-03-10'),
-(11, 11, 4, 'Runs Scored',           28.00, '2025-03-10'),
-(12, 11, 4, 'Wickets Taken',          2.00, '2025-03-10'),
-(13, 2,  3, 'Matches Won',            5.00, '2025-03-05'),
-(14, 6,  3, 'Matches Won',            3.00, '2025-03-05'),
-(15, 1,  5, 'Points Per Game',       18.00, '2025-03-15'),
-(16, 7,  5, 'Points Per Game',       12.00, '2025-03-15'),
-(17, 10, 5, 'Points Per Game',       15.00, '2025-03-15'),
-(18, 12, 8, '50m Freestyle Time (s)',32.50, '2025-03-20'),
-(19, 4,  6, 'Aces Per Match',         4.00, '2025-03-18'),
-(20, 8,  6, 'Aces Per Match',         2.00, '2025-03-18');
+INSERT INTO olympia_track_shard_0.Member VALUES
+(3,  'Rohan Das',       'img/rohan.jpg',      21, 'rohan.das@iitgn.ac.in',      '9876543203', 'M', 'Player', '2024-08-15'),
+(6,  'Kavya Iyer',      'img/kavya.jpg',      20, 'kavya.iyer@iitgn.ac.in',     '9876543206', 'F', 'Player', '2024-08-20'),
+(9,  'Siddharth Nair',  'img/siddharth.jpg',  23, 'siddharth.nair@iitgn.ac.in', '9876543209', 'M', 'Player', '2024-08-05'),
+(12, 'Diya Kapoor',     'img/diya.jpg',       18, 'diya.kapoor@iitgn.ac.in',    '9876543212', 'F', 'Player', '2024-10-01'),
+(15, 'Deepak Verma',    'img/deepak.jpg',     42, 'deepak.verma@iitgn.ac.in',   '9876543215', 'M', 'Coach',  '2023-05-20'),
+(18, 'Vikram Reddy',    'img/vikram.jpg',     40, 'vikram.reddy@iitgn.ac.in',   '9876543218', 'M', 'Admin',  '2023-01-10');
 
-INSERT INTO MedicalRecord VALUES
-(1,  1,  'Hamstring Strain',          '2025-01-10', '2025-01-25', 'Recovered'),
+INSERT INTO olympia_track_shard_1.Member VALUES
+(1,  'Aarav Sharma',    'img/aarav.jpg',      19, 'aarav.sharma@iitgn.ac.in',   '9876543201', 'M', 'Player', '2024-08-01'),
+(4,  'Priya Singh',     'img/priya.jpg',      19, 'priya.singh@iitgn.ac.in',    '9876543204', 'F', 'Player', '2024-09-01'),
+(7,  'Vikash Yadav',    'img/vikash.jpg',     21, 'vikash.yadav@iitgn.ac.in',   '9876543207', 'M', 'Player', '2024-09-05'),
+(10, 'Riya Gupta',      'img/riya.jpg',       20, 'riya.gupta@iitgn.ac.in',     '9876543210', 'F', 'Player', '2024-08-25'),
+(13, 'Raj Kumar',       'img/raj.jpg',        38, 'raj.kumar@iitgn.ac.in',      '9876543213', 'M', 'Coach',  '2023-06-15'),
+(16, 'Pooja Rathi',     'img/pooja.jpg',      36, 'pooja.rathi@iitgn.ac.in',    '9876543216', 'F', 'Coach',  '2023-08-10'),
+(19, 'Neha Agarwal',    'img/neha.jpg',       32, 'neha.agarwal@iitgn.ac.in',   '9876543219', 'F', 'Admin',  '2023-02-15');
+
+INSERT INTO olympia_track_shard_2.Member VALUES
+(2,  'Meera Patel',     'img/meera.jpg',      20, 'meera.patel@iitgn.ac.in',    '9876543202', 'F', 'Player', '2024-08-01'),
+(5,  'Arjun Mehta',     'img/arjun.jpg',      22, 'arjun.mehta@iitgn.ac.in',    '9876543205', 'M', 'Player', '2024-08-10'),
+(8,  'Ananya Joshi',    'img/ananya.jpg',     19, 'ananya.joshi@iitgn.ac.in',   '9876543208', 'F', 'Player', '2024-09-10'),
+(11, 'Harsh Pandey',    'img/harsh.jpg',      22, 'harsh.pandey@iitgn.ac.in',   '9876543211', 'M', 'Player', '2024-09-15'),
+(14, 'Sunita Nair',     'img/sunita.jpg',     35, 'sunita.nair@iitgn.ac.in',    '9876543214', 'F', 'Coach',  '2023-07-01'),
+(17, 'Manoj Tiwari',    'img/manoj.jpg',      45, 'manoj.tiwari@iitgn.ac.in',   '9876543217', 'M', 'Coach',  '2023-04-01'),
+(20, 'Amit Choudhary',  'img/amit.jpg',       34, 'amit.choudhary@iitgn.ac.in', '9876543220', 'M', 'Admin',  '2023-03-01');
+
+INSERT INTO olympia_track_shard_0.TeamMember VALUES
+(3, 9,  '2024-08-15', 'Long Distance', TRUE),
+(5, 6,  '2024-08-20', 'Singles', TRUE),
+(8, 12, '2024-09-15', 'Freestyle', TRUE),
+(9, 3,  '2024-08-10', 'Forward', FALSE),
+(11, 3, '2024-08-12', 'Batsman', FALSE),
+(11, 9, '2024-08-12', 'Bowler', FALSE),
+(14, 6, '2024-09-01', 'Back Court', FALSE);
+
+INSERT INTO olympia_track_shard_1.TeamMember VALUES
+(1, 1,  '2024-08-15', 'Sprinter', TRUE),
+(6, 4,  '2024-09-05', 'Singles', TRUE),
+(9, 7,  '2024-08-10', 'Goalkeeper', TRUE),
+(12, 1, '2024-09-01', 'Point Guard', TRUE),
+(12, 7, '2024-09-01', 'Center', FALSE),
+(12, 10,'2024-09-01', 'Shooting Guard', FALSE),
+(15, 4, '2024-09-01', 'Net Player', TRUE);
+
+INSERT INTO olympia_track_shard_2.TeamMember VALUES
+(2, 5,  '2024-08-15', 'Sprinter', TRUE),
+(4, 2,  '2024-08-20', 'Singles', TRUE),
+(7, 8,  '2024-09-05', 'Singles', TRUE),
+(9, 5,  '2024-08-10', 'Midfielder', FALSE),
+(9, 11, '2024-08-10', 'Defender', FALSE),
+(11, 11,'2024-08-12', 'All-rounder', TRUE),
+(14, 2, '2024-09-01', 'Front Court', TRUE),
+(15, 8, '2024-09-01', 'Base Player', FALSE);
+
+INSERT INTO olympia_track_shard_0.PerformanceLog VALUES
+(5,  9,  1, '100m Time (s)',          11.30, '2025-02-15'),
+(8,  3,  2, 'Goals Scored',            2.00, '2025-02-20'),
+(9,  3,  4, 'Runs Scored',            45.00, '2025-03-10'),
+(10, 9,  4, 'Wickets Taken',           3.00, '2025-03-10'),
+(14, 6,  3, 'Matches Won',             3.00, '2025-03-05'),
+(18, 12, 8, '50m Freestyle Time (s)', 32.50, '2025-03-20');
+
+INSERT INTO olympia_track_shard_1.PerformanceLog VALUES
+(1,  1,  1, '100m Time (s)',     10.85, '2025-02-15'),
+(2,  1,  1, '200m Time (s)',     21.50, '2025-02-15'),
+(6,  1,  1, '100m Time (s)',     11.10, '2025-01-20'),
+(7,  1,  1, '100m Time (s)',     10.95, '2025-02-01'),
+(15, 1,  5, 'Points Per Game',   18.00, '2025-03-15'),
+(16, 7,  5, 'Points Per Game',   12.00, '2025-03-15'),
+(17, 10, 5, 'Points Per Game',   15.00, '2025-03-15'),
+(19, 4,  6, 'Aces Per Match',     4.00, '2025-03-18');
+
+INSERT INTO olympia_track_shard_2.PerformanceLog VALUES
+(3,  5,  1, '100m Time (s)',   11.02, '2025-02-15'),
+(4,  5,  1, '200m Time (s)',   21.20, '2025-02-15'),
+(11, 11, 4, 'Runs Scored',     28.00, '2025-03-10'),
+(12, 11, 4, 'Wickets Taken',    2.00, '2025-03-10'),
+(13, 2,  3, 'Matches Won',      5.00, '2025-03-05'),
+(20, 8,  6, 'Aces Per Match',   2.00, '2025-03-18');
+
+INSERT INTO olympia_track_shard_0.MedicalRecord VALUES
 (2,  3,  'Ankle Sprain',              '2025-02-05', '2025-02-20', 'Recovered'),
-(3,  5,  'Shin Splints',              '2025-01-15', '2025-02-10', 'Recovered'),
-(4,  7,  'ACL Minor Tear',            '2025-02-25', '2025-04-25', 'Active'),
 (5,  9,  'Shoulder Tendinitis',       '2025-03-01', '2025-03-20', 'Recovered'),
-(6,  2,  'Wrist Sprain',              '2025-02-28', '2025-03-10', 'Recovered'),
-(7,  11, 'Lower Back Pain',           '2025-03-05', NULL,         'Active'),
 (8,  12, 'Swimmers Ear Infection',    '2025-03-18', '2025-03-25', 'Recovered'),
-(9,  4,  'Tennis Elbow',              '2025-03-20', NULL,         'Active'),
 (10, 6,  'Knee Bursitis',             '2024-11-10', '2025-01-15', 'Recovered'),
-(11, 1,  'Mild Concussion',           '2025-03-15', '2025-03-22', 'Recovered'),
-(12, 10, 'Stress Fracture (Foot)',    '2025-03-10', NULL,         'Active'),
-(13, 8,  'Rotator Cuff Strain',       '2025-02-15', '2025-03-05', 'Recovered'),
-(14, 3,  'Asthma (Exercise-induced)', '2024-08-15', NULL,         'Chronic'),
-(15, 5,  'Plantar Fasciitis',         '2025-03-25', NULL,         'Active');
+(14, 3,  'Asthma (Exercise-induced)', '2024-08-15', NULL,         'Chronic');
+
+INSERT INTO olympia_track_shard_1.MedicalRecord VALUES
+(1,  1,  'Hamstring Strain',       '2025-01-10', '2025-01-25', 'Recovered'),
+(4,  7,  'ACL Minor Tear',         '2025-02-25', '2025-04-25', 'Active'),
+(9,  4,  'Tennis Elbow',           '2025-03-20', NULL,         'Active'),
+(11, 1,  'Mild Concussion',        '2025-03-15', '2025-03-22', 'Recovered'),
+(12, 10, 'Stress Fracture (Foot)', '2025-03-10', NULL,         'Active');
+
+INSERT INTO olympia_track_shard_2.MedicalRecord VALUES
+(3,  5,  'Shin Splints',         '2025-01-15', '2025-02-10', 'Recovered'),
+(6,  2,  'Wrist Sprain',         '2025-02-28', '2025-03-10', 'Recovered'),
+(7,  11, 'Lower Back Pain',      '2025-03-05', NULL,         'Active'),
+(13, 8,  'Rotator Cuff Strain',  '2025-02-15', '2025-03-05', 'Recovered'),
+(15, 5,  'Plantar Fasciitis',    '2025-03-25', NULL,         'Active');
+
+INSERT INTO olympia_track_shard_0.EquipmentIssue VALUES
+(1,  1,  3,  '2025-02-18', '2025-02-20', 2),
+(3,  3,  6,  '2025-03-01', '2025-03-06', 3),
+(4,  4,  9,  '2025-03-08', '2025-03-13', 1),
+(9,  10, 12, '2025-04-01', NULL,         1),
+(12, 14, 15, '2025-02-10', '2025-02-20', 5),
+(16, 4,  3,  '2025-03-10', '2025-03-12', 2);
+
+INSERT INTO olympia_track_shard_1.EquipmentIssue VALUES
+(6,  6,  1,  '2025-03-14', '2025-03-15', 2),
+(7,  7,  4,  '2025-03-18', NULL,         1),
+(11, 12, 13, '2025-02-14', '2025-02-15', 3),
+(13, 1,  7,  '2025-02-19', '2025-02-20', 1),
+(15, 13, 16, '2025-03-10', '2025-03-10', 1),
+(17, 6,  10, '2025-03-14', '2025-03-15', 1),
+(18, 15, 1,  '2025-03-20', NULL,         2);
+
+INSERT INTO olympia_track_shard_2.EquipmentIssue VALUES
+(2,  2,  2,  '2025-03-01', '2025-03-05', 1),
+(5,  5,  11, '2025-03-08', '2025-03-13', 2),
+(8,  8,  8,  '2025-03-18', NULL,         2),
+(10, 11, 5,  '2025-02-14', '2025-02-15', 2),
+(14, 9,  2,  '2025-03-24', NULL,         2);
+
+INSERT INTO member_directory (member_id, shard_id, name, role, email)
+SELECT MemberID, 0, Name, Role, Email FROM olympia_track_shard_0.Member
+UNION ALL
+SELECT MemberID, 1, Name, Role, Email FROM olympia_track_shard_1.Member
+UNION ALL
+SELECT MemberID, 2, Name, Role, Email FROM olympia_track_shard_2.Member;
+
+INSERT INTO performance_log_locator (log_id, member_id, shard_id)
+SELECT LogID, MemberID, 0 FROM olympia_track_shard_0.PerformanceLog
+UNION ALL
+SELECT LogID, MemberID, 1 FROM olympia_track_shard_1.PerformanceLog
+UNION ALL
+SELECT LogID, MemberID, 2 FROM olympia_track_shard_2.PerformanceLog;
+
+INSERT INTO medical_record_locator (record_id, member_id, shard_id)
+SELECT RecordID, MemberID, 0 FROM olympia_track_shard_0.MedicalRecord
+UNION ALL
+SELECT RecordID, MemberID, 1 FROM olympia_track_shard_1.MedicalRecord
+UNION ALL
+SELECT RecordID, MemberID, 2 FROM olympia_track_shard_2.MedicalRecord;
+
+INSERT INTO equipment_issue_locator (issue_id, member_id, shard_id)
+SELECT IssueID, MemberID, 0 FROM olympia_track_shard_0.EquipmentIssue
+UNION ALL
+SELECT IssueID, MemberID, 1 FROM olympia_track_shard_1.EquipmentIssue
+UNION ALL
+SELECT IssueID, MemberID, 2 FROM olympia_track_shard_2.EquipmentIssue;
+
+INSERT INTO id_counters VALUES
+('MemberID', 21),
+('LogID', 21),
+('RecordID', 16),
+('IssueID', 19);
