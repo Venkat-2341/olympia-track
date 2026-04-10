@@ -38,11 +38,18 @@ fi
 # ── 2. Drop indexes (clean baseline) ─────────────────────────────────────────
 echo ""
 echo "[2/6] Dropping indexes for clean baseline..."
-$MYSQL olympia_track -e "DROP INDEX IF EXISTS idx_perf_recdate ON PerformanceLog;" 2>/dev/null || true
-$MYSQL olympia_track -e "DROP INDEX IF EXISTS idx_perf_memberid_recdate ON PerformanceLog;" 2>/dev/null || true
 $MYSQL olympia_track -e "DROP INDEX IF EXISTS idx_event_sportid_eventdate ON Event;" 2>/dev/null || true
 $MYSQL olympia_track -e "DROP INDEX IF EXISTS idx_event_tournamentid_eventdate ON Event;" 2>/dev/null || true
-$MYSQL olympia_track -e "DROP INDEX IF EXISTS idx_eqissue_eqid_issuedate ON EquipmentIssue;" 2>/dev/null || true
+$MYSQL olympia_track -e "DROP INDEX IF EXISTS idx_participation_team_event ON Participation;" 2>/dev/null || true
+$MYSQL olympia_track -e "DROP INDEX IF EXISTS idx_participation_event_team ON Participation;" 2>/dev/null || true
+$MYSQL olympia_track -e "DROP INDEX IF EXISTS idx_member_directory_role_shard ON member_directory;" 2>/dev/null || true
+$MYSQL olympia_track -e "DROP INDEX IF EXISTS idx_member_directory_shard ON member_directory;" 2>/dev/null || true
+$MYSQL olympia_track -e "DROP INDEX IF EXISTS idx_perf_locator_member_shard ON performance_log_locator;" 2>/dev/null || true
+$MYSQL olympia_track -e "DROP INDEX IF EXISTS idx_medical_locator_member_shard ON medical_record_locator;" 2>/dev/null || true
+$MYSQL olympia_track -e "DROP INDEX IF EXISTS idx_issue_locator_member_shard ON equipment_issue_locator;" 2>/dev/null || true
+$MYSQL olympia_track_shard_0 -e "DROP INDEX IF EXISTS idx_member_role ON Member; DROP INDEX IF EXISTS idx_teammember_memberid_teamid ON TeamMember; DROP INDEX IF EXISTS idx_teammember_teamid_memberid ON TeamMember; DROP INDEX IF EXISTS idx_perflog_member_date ON PerformanceLog; DROP INDEX IF EXISTS idx_medical_member_date ON MedicalRecord; DROP INDEX IF EXISTS idx_eqissue_return_eq_qty ON EquipmentIssue; DROP INDEX IF EXISTS idx_eqissue_member_date ON EquipmentIssue;" 2>/dev/null || true
+$MYSQL olympia_track_shard_1 -e "DROP INDEX IF EXISTS idx_member_role ON Member; DROP INDEX IF EXISTS idx_teammember_memberid_teamid ON TeamMember; DROP INDEX IF EXISTS idx_teammember_teamid_memberid ON TeamMember; DROP INDEX IF EXISTS idx_perflog_member_date ON PerformanceLog; DROP INDEX IF EXISTS idx_medical_member_date ON MedicalRecord; DROP INDEX IF EXISTS idx_eqissue_return_eq_qty ON EquipmentIssue; DROP INDEX IF EXISTS idx_eqissue_member_date ON EquipmentIssue;" 2>/dev/null || true
+$MYSQL olympia_track_shard_2 -e "DROP INDEX IF EXISTS idx_member_role ON Member; DROP INDEX IF EXISTS idx_teammember_memberid_teamid ON TeamMember; DROP INDEX IF EXISTS idx_teammember_teamid_memberid ON TeamMember; DROP INDEX IF EXISTS idx_perflog_member_date ON PerformanceLog; DROP INDEX IF EXISTS idx_medical_member_date ON MedicalRecord; DROP INDEX IF EXISTS idx_eqissue_return_eq_qty ON EquipmentIssue; DROP INDEX IF EXISTS idx_eqissue_member_date ON EquipmentIssue;" 2>/dev/null || true
 echo "  Indexes dropped."
 
 # ── 3. Benchmark BEFORE ───────────────────────────────────────────────────────
@@ -59,7 +66,7 @@ python benchmark.py --slowest --top 5
 # ── 5. Apply indexes ──────────────────────────────────────────────────────────
 echo ""
 echo "[5/6] Applying indexes..."
-$MYSQL olympia_track < "$MODULE_B/sql/05_indexes.sql" 2>/dev/null || true
+$MYSQL < "$MODULE_B/sql/05_indexes.sql" 2>/dev/null || true
 echo "  Indexes applied."
 
 # ── 6. Benchmark AFTER ────────────────────────────────────────────────────────
