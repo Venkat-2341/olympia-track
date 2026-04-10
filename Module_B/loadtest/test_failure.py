@@ -5,10 +5,13 @@ import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from helpers import (
     admin_session, coach_session, get_db, close_db,
+    count_rows_across_shards,
     create_test_equipment, create_test_member_payload,
+    fetch_member_by_email,
     get_coach_member_id, create_test_team, add_member_to_team,
+    total_active_equipment_issued,
 )
-from config import BASE_URL, DB_HOST, DB_PORT, DB_POOL_SIZE, DB_USER, DB_PASSWORD, REQUEST_TIMEOUT
+from config import BASE_URL, DB_AUTH, DB_HOST, DB_PORT, DB_POOL_SIZE, DB_TRACK, DB_TRACK_SHARDS, DB_USER, DB_PASSWORD, REQUEST_TIMEOUT
 from progress import ProgressBar, print_phase_progress
 from harness import get_active_harness
 import mysql.connector
@@ -31,7 +34,7 @@ def test_connection_kill():
     stop_killing = threading.Event()
 
     def connection_killer():
-        """Periodically kill active connections to olympia_track."""
+        """Periodically kill active connections to auth/meta/shard databases."""
         nonlocal kill_count
         conn = mysql.connector.connect(
             host=DB_HOST, port=DB_PORT, user=DB_USER, password=DB_PASSWORD,
@@ -42,7 +45,7 @@ def test_connection_kill():
                 cur.execute("SHOW PROCESSLIST")
                 procs = cur.fetchall()
                 for p in procs:
-                    if p.get("db") in ("olympia_track", "olympia_auth") and p["Id"] != conn.connection_id:
+                    if p.get("db") in tuple([DB_TRACK, DB_AUTH, *DB_TRACK_SHARDS]) and p["Id"] != conn.connection_id:
                         if p.get("Command") != "Sleep":
                             try:
                                 cur.execute(f"KILL {p['Id']}")
@@ -95,15 +98,15 @@ def test_connection_kill():
     print(f"  Connections killed: {kill_count}")
 
     # Verify: no partial records (Member without User)
-    conn, cur = get_db("olympia_track")
-    cur.execute("""
-        SELECT m.MemberID, m.Email FROM Member m
-        LEFT JOIN olympia_auth.users u ON m.MemberID = u.member_id
-        WHERE u.user_id IS NULL
-    """)
-    orphans = cur.fetchall()
-    # Filter only our test emails
-    test_orphans = [o for o in orphans if o["Email"] in emails_attempted]
+    conn, cur = get_db("olympia_auth")
+    test_orphans = []
+    for email in emails_attempted:
+        member = fetch_member_by_email(email)
+        if not member:
+            continue
+        cur.execute("SELECT user_id FROM users WHERE member_id = %s", (member["MemberID"],))
+        if cur.fetchone() is None:
+            test_orphans.append(member)
     close_db(conn, cur)
 
     passed = len(test_orphans) == 0
@@ -149,18 +152,15 @@ def test_pool_exhaustion():
         port=DB_PORT,
         user=DB_USER,
         password=DB_PASSWORD,
-        database="olympia_track",
+        database=DB_TRACK,
     )
     lock_conn.autocommit = False
     lock_cur = lock_conn.cursor(dictionary=True)
     lock_cur.execute(
         """
-        SELECT e.TotalQuantity, COALESCE(SUM(ei.Quantity), 0) AS issued
-        FROM Equipment e
-        LEFT JOIN EquipmentIssue ei
-               ON e.EquipmentID = ei.EquipmentID AND ei.ReturnDate IS NULL
-        WHERE e.EquipmentID = %s
-        GROUP BY e.TotalQuantity
+        SELECT EquipmentID, TotalQuantity
+        FROM Equipment
+        WHERE EquipmentID = %s
         FOR UPDATE
         """,
         (equip_id,),
@@ -227,13 +227,8 @@ def test_pool_exhaustion():
     print(f"  System recovery check: {'OK' if recovered else 'FAILED'}")
 
     # Verify no data corruption
-    conn, cur = get_db("olympia_track")
-    cur.execute(
-        "SELECT COALESCE(SUM(Quantity),0) AS issued FROM EquipmentIssue "
-        "WHERE EquipmentID=%s AND ReturnDate IS NULL",
-        (equip_id,),
-    )
-    issued = cur.fetchone()["issued"]
+    conn, cur = get_db(DB_TRACK)
+    issued = total_active_equipment_issued(equip_id)
     cur.execute("SELECT TotalQuantity FROM Equipment WHERE EquipmentID=%s", (equip_id,))
     total = cur.fetchone()["TotalQuantity"]
     close_db(conn, cur)
@@ -294,18 +289,15 @@ def test_full_stack_restart():
         port=DB_PORT,
         user=DB_USER,
         password=DB_PASSWORD,
-        database="olympia_track",
+        database=DB_TRACK,
     )
     lock_conn.autocommit = False
     lock_cur = lock_conn.cursor(dictionary=True)
     lock_cur.execute(
         """
-        SELECT e.TotalQuantity, COALESCE(SUM(ei.Quantity), 0) AS issued
-        FROM Equipment e
-        LEFT JOIN EquipmentIssue ei
-               ON e.EquipmentID = ei.EquipmentID AND ei.ReturnDate IS NULL
-        WHERE e.EquipmentID = %s
-        GROUP BY e.TotalQuantity
+        SELECT EquipmentID, TotalQuantity
+        FROM Equipment
+        WHERE EquipmentID = %s
         FOR UPDATE
         """,
         (equip_id,),
@@ -357,13 +349,11 @@ def test_full_stack_restart():
     committed_email = verify_member.json()["data"]["member"]["Email"]
     committed_persisted = committed_email == committed_payload["email"]
 
-    conn, cur = get_db("olympia_track")
-    cur.execute(
-        "SELECT COUNT(*) AS cnt FROM EquipmentIssue WHERE EquipmentID=%s AND MemberID=%s",
+    issue_count = count_rows_across_shards(
+        "EquipmentIssue",
+        "EquipmentID = %s AND MemberID = %s",
         (equip_id, blocked_member_id),
     )
-    issue_count = cur.fetchone()["cnt"]
-    close_db(conn, cur)
     interrupted_failed = request_result.get("status_code") != 200
     no_partial_state = issue_count == 0
 

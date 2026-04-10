@@ -33,7 +33,17 @@ DB_USER     = os.getenv("DB_USER", "root")
 DB_PASSWORD = os.getenv("DB_PASSWORD", "")
 
 DB_AUTH  = "olympia_auth"
-DB_TRACK = "olympia_track"
+DB_TRACK = os.getenv("TRACK_META_DB", "olympia_track")
+DB_TRACK_LEGACY = os.getenv("TRACK_LEGACY_DB", "olympia_track_legacy")
+DB_TRACK_SHARDS = [
+    db.strip()
+    for db in os.getenv(
+        "TRACK_SHARD_DBS",
+        "olympia_track_shard_0,olympia_track_shard_1,olympia_track_shard_2",
+    ).split(",")
+    if db.strip()
+]
+DB_SHARD_COUNT = _env_int("SHARD_COUNT", len(DB_TRACK_SHARDS) or 3)
 
 # Pool / concurrency knobs
 THREAD_COUNT     = 20

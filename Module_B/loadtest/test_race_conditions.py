@@ -6,7 +6,9 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from helpers import (
     admin_session, coach_session, get_db, close_db,
     create_test_equipment, create_test_member_payload,
+    duplicate_ids_across_shards,
     create_test_tournament, create_test_team, get_coach_member_id,
+    total_active_equipment_issued,
 )
 from config import BASE_URL, THREAD_COUNT, EQUIPMENT_QTY, REQUEST_TIMEOUT
 from progress import ProgressBar, print_phase_progress
@@ -82,14 +84,7 @@ def test_equipment_issue_race():
         progress.finish(detail=f"ok={results['success']} fail={results['fail']}")
 
     # DB verification
-    conn, cur = get_db("olympia_track")
-    cur.execute(
-        "SELECT COALESCE(SUM(Quantity), 0) AS issued "
-        "FROM EquipmentIssue WHERE EquipmentID = %s AND ReturnDate IS NULL",
-        (equip_id,),
-    )
-    db_issued = cur.fetchone()["issued"]
-    close_db(conn, cur)
+    db_issued = total_active_equipment_issued(equip_id)
 
     print(f"\n  Results: {results['success']} succeeded, {results['fail']} failed")
     print(f"  DB verification: issued qty = {db_issued} (expected {EQUIPMENT_QTY})")
@@ -206,13 +201,7 @@ def test_id_generation_race():
         progress.finish(detail=f"ok={results['success']} fail={results['fail']}")
 
     # DB verification: no duplicate MemberIDs
-    conn, cur = get_db("olympia_track")
-    cur.execute(
-        "SELECT MemberID, COUNT(*) AS cnt FROM Member "
-        "GROUP BY MemberID HAVING cnt > 1"
-    )
-    dupes = cur.fetchall()
-    close_db(conn, cur)
+    dupes = duplicate_ids_across_shards("Member", "MemberID")
 
     total_accounted = results["success"] + results["fail"]
     print(f"\n  Results: {results['success']} succeeded, {results['fail']} failed")

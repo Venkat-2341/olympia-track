@@ -1,13 +1,21 @@
-"""Post-test database consistency checker.
+"""Post-test shard-aware database consistency checker."""
 
-Run standalone:  python verify.py
-Or import:       from verify import run_all_checks
-"""
+from __future__ import annotations
 
 import sys
-from helpers import get_db, close_db
-from config import BASE_URL
-import requests
+
+from helpers import (
+    DB_AUTH,
+    DB_TRACK,
+    active_issue_row_count,
+    close_db,
+    count_rows_across_shards,
+    duplicate_ids_across_shards,
+    fetch_all_shard_rows,
+    get_db,
+    no_runtime_tables_in_meta,
+    total_active_equipment_issued,
+)
 
 
 def _check(label: str, ok: bool, detail: str = ""):
@@ -20,35 +28,32 @@ def _check(label: str, ok: bool, detail: str = ""):
 
 
 def check_equipment_invariant() -> bool:
-    """Issued qty must never exceed total qty for any equipment."""
-    conn, cur = get_db("olympia_track")
-    cur.execute("""
-        SELECT e.EquipmentID, e.EquipmentName, e.TotalQuantity,
-               COALESCE(SUM(ei.Quantity), 0) AS issued
-        FROM Equipment e
-        LEFT JOIN EquipmentIssue ei
-               ON e.EquipmentID = ei.EquipmentID AND ei.ReturnDate IS NULL
-        GROUP BY e.EquipmentID, e.EquipmentName, e.TotalQuantity
-        HAVING issued > e.TotalQuantity
-    """)
-    violations = cur.fetchall()
+    conn, cur = get_db(DB_TRACK)
+    cur.execute("SELECT EquipmentID, EquipmentName, TotalQuantity FROM Equipment")
+    rows = cur.fetchall()
     close_db(conn, cur)
+    violations = []
+    for row in rows:
+        issued = total_active_equipment_issued(row["EquipmentID"])
+        if issued > row["TotalQuantity"]:
+            violations.append(row["EquipmentID"])
     return _check(
-        "Equipment: issued <= total",
+        "Equipment: issued <= total across shards",
         len(violations) == 0,
         f"{len(violations)} violation(s)" if violations else "",
     )
 
 
 def check_no_duplicate_registrations() -> bool:
-    """No (TournamentID, TeamID) pair should appear more than once."""
-    conn, cur = get_db("olympia_track")
-    cur.execute("""
+    conn, cur = get_db(DB_TRACK)
+    cur.execute(
+        """
         SELECT TournamentID, TeamID, COUNT(*) AS cnt
         FROM TournamentRegistration
         GROUP BY TournamentID, TeamID
         HAVING cnt > 1
-    """)
+        """
+    )
     dupes = cur.fetchall()
     close_db(conn, cur)
     return _check(
@@ -59,49 +64,54 @@ def check_no_duplicate_registrations() -> bool:
 
 
 def check_no_duplicate_member_ids() -> bool:
-    """Every MemberID in the Member table must be unique."""
-    conn, cur = get_db("olympia_track")
-    cur.execute("""
-        SELECT MemberID, COUNT(*) AS cnt
-        FROM Member
-        GROUP BY MemberID
-        HAVING cnt > 1
-    """)
-    dupes = cur.fetchall()
-    close_db(conn, cur)
+    dupes = duplicate_ids_across_shards("Member", "MemberID")
     return _check(
-        "Members: no duplicate IDs",
+        "Members: no duplicate IDs across shards",
         len(dupes) == 0,
         f"{len(dupes)} duplicate(s)" if dupes else "",
     )
 
 
+def check_no_duplicate_child_ids() -> bool:
+    results = []
+    for table, id_col in (
+        ("PerformanceLog", "LogID"),
+        ("MedicalRecord", "RecordID"),
+        ("EquipmentIssue", "IssueID"),
+    ):
+        dupes = duplicate_ids_across_shards(table, id_col)
+        results.append((table, len(dupes) == 0, len(dupes)))
+    ok = all(item[1] for item in results)
+    detail = ", ".join(f"{table}={count}" for table, _, count in results)
+    return _check("Shard IDs: no duplicate child IDs across shards", ok, detail)
+
+
 def check_cross_db_consistency() -> bool:
-    """Every users.member_id must have a matching Member row."""
-    conn, cur = get_db("olympia_auth")
-    cur.execute("""
-        SELECT u.user_id, u.username, u.member_id
-        FROM users u
-        LEFT JOIN olympia_track.Member m ON u.member_id = m.MemberID
-        WHERE u.member_id IS NOT NULL AND m.MemberID IS NULL
-    """)
-    orphans = cur.fetchall()
-    close_db(conn, cur)
+    auth_conn, auth_cur = get_db(DB_AUTH)
+    auth_cur.execute("SELECT user_id, username, member_id FROM users WHERE member_id IS NOT NULL")
+    users = auth_cur.fetchall()
+    close_db(auth_conn, auth_cur)
+
+    meta_conn, meta_cur = get_db(DB_TRACK)
+    meta_cur.execute("SELECT member_id FROM member_directory")
+    directory_ids = {row["member_id"] for row in meta_cur.fetchall()}
+    close_db(meta_conn, meta_cur)
+
+    shard_ids = {row["MemberID"] for row in fetch_all_shard_rows("Member", columns="MemberID")}
+    missing = [user["member_id"] for user in users if user["member_id"] not in shard_ids or user["member_id"] not in directory_ids]
     return _check(
-        "Cross-DB: no orphan users",
-        len(orphans) == 0,
-        f"{len(orphans)} orphan(s)" if orphans else "",
+        "Cross-DB: every auth user resolves to directory + shard member",
+        len(missing) == 0,
+        f"{len(missing)} orphan(s)" if missing else "",
     )
 
 
 def check_no_negative_quantities() -> bool:
-    """No equipment should have negative TotalQuantity or negative issue Quantity."""
-    conn, cur = get_db("olympia_track")
+    conn, cur = get_db(DB_TRACK)
     cur.execute("SELECT COUNT(*) AS cnt FROM Equipment WHERE TotalQuantity < 0")
     neg_equip = cur.fetchone()["cnt"]
-    cur.execute("SELECT COUNT(*) AS cnt FROM EquipmentIssue WHERE Quantity < 0")
-    neg_issue = cur.fetchone()["cnt"]
     close_db(conn, cur)
+    neg_issue = count_rows_across_shards("EquipmentIssue", "Quantity < 0")
     return _check(
         "No negative quantities",
         neg_equip == 0 and neg_issue == 0,
@@ -110,33 +120,116 @@ def check_no_negative_quantities() -> bool:
 
 
 def check_no_orphan_member_rows() -> bool:
-    """Members without corresponding users row (atomicity check)."""
-    conn, cur = get_db("olympia_track")
-    cur.execute("""
-        SELECT m.MemberID, m.Name
-        FROM Member m
-        LEFT JOIN olympia_auth.users u ON m.MemberID = u.member_id
-        WHERE u.user_id IS NULL
-    """)
-    orphans = cur.fetchall()
-    close_db(conn, cur)
+    auth_conn, auth_cur = get_db(DB_AUTH)
+    auth_cur.execute("SELECT member_id FROM users WHERE member_id IS NOT NULL")
+    user_member_ids = {row["member_id"] for row in auth_cur.fetchall()}
+    close_db(auth_conn, auth_cur)
+    shard_member_ids = {row["MemberID"] for row in fetch_all_shard_rows("Member", columns="MemberID")}
+    orphans = sorted(shard_member_ids - user_member_ids)
     return _check(
-        "Atomicity: no orphan Member rows",
+        "Atomicity: no orphan shard Member rows",
         len(orphans) == 0,
-        f"{len(orphans)} orphan(s): {[o['MemberID'] for o in orphans[:5]]}" if orphans else "",
+        f"{len(orphans)} orphan(s): {orphans[:5]}" if orphans else "",
+    )
+
+
+def check_correct_shard_placement() -> bool:
+    violations = []
+    for table, id_col in (
+        ("Member", "MemberID"),
+        ("TeamMember", None),
+        ("PerformanceLog", "LogID"),
+        ("MedicalRecord", "RecordID"),
+        ("EquipmentIssue", "IssueID"),
+    ):
+        for row in fetch_all_shard_rows(table, columns="*"):
+            expected = row["MemberID"] % 3
+            if row["_shard_id"] != expected:
+                record = row[id_col] if id_col else f"{row['TeamID']},{row['MemberID']}"
+                violations.append(f"{table}:{record}")
+    return _check(
+        "Shard placement: every member-owned row matches MemberID % 3",
+        len(violations) == 0,
+        f"{len(violations)} mismatch(es)" if violations else "",
+    )
+
+
+def check_locator_integrity() -> bool:
+    meta_conn, meta_cur = get_db(DB_TRACK)
+    issues = []
+    try:
+        for locator_table, locator_id_col, shard_table, shard_id_col in (
+            ("performance_log_locator", "log_id", "PerformanceLog", "LogID"),
+            ("medical_record_locator", "record_id", "MedicalRecord", "RecordID"),
+            ("equipment_issue_locator", "issue_id", "EquipmentIssue", "IssueID"),
+        ):
+            meta_cur.execute(f"SELECT * FROM {locator_table}")
+            for row in meta_cur.fetchall():
+                candidates = [
+                    candidate
+                    for candidate in fetch_all_shard_rows(
+                        shard_table,
+                        columns=f"{shard_id_col}, MemberID",
+                    )
+                    if candidate[shard_id_col] == row[locator_id_col] and candidate["MemberID"] == row["member_id"]
+                ]
+                if len(candidates) != 1 or candidates[0]["_shard_id"] != row["shard_id"]:
+                    issues.append(f"{locator_table}:{row[locator_id_col]}")
+    finally:
+        close_db(meta_conn, meta_cur)
+    return _check(
+        "Locator tables: every locator points to exactly one shard row",
+        len(issues) == 0,
+        f"{len(issues)} mismatch(es)" if issues else "",
+    )
+
+
+def check_directory_integrity() -> bool:
+    meta_conn, meta_cur = get_db(DB_TRACK)
+    meta_cur.execute("SELECT * FROM member_directory")
+    directory_rows = meta_cur.fetchall()
+    close_db(meta_conn, meta_cur)
+    shard_members = {row["MemberID"]: row for row in fetch_all_shard_rows("Member", columns="MemberID, Name, Role, Email")}
+    issues = []
+    for row in directory_rows:
+        member = shard_members.get(row["member_id"])
+        if not member:
+            issues.append(f"missing:{row['member_id']}")
+            continue
+        if row["shard_id"] != member["_shard_id"]:
+            issues.append(f"shard:{row['member_id']}")
+        if row["name"] != member["Name"] or row["role"] != member["Role"] or row["email"] != member["Email"]:
+            issues.append(f"values:{row['member_id']}")
+    return _check(
+        "Directory: every member_directory row matches a shard member",
+        len(issues) == 0,
+        f"{len(issues)} mismatch(es)" if issues else "",
+    )
+
+
+def check_meta_runtime_tables_removed() -> bool:
+    leftovers = no_runtime_tables_in_meta()
+    return _check(
+        "Cutover safety: no sharded runtime tables remain in meta DB",
+        len(leftovers) == 0,
+        f"leftover={leftovers}" if leftovers else "",
     )
 
 
 def run_all_checks() -> dict:
-    """Run every check, return dict of {name: passed}."""
     print("\n=== Database Consistency Verification ===\n")
     results = {
         "equipment_invariant": check_equipment_invariant(),
         "no_duplicate_registrations": check_no_duplicate_registrations(),
         "no_duplicate_member_ids": check_no_duplicate_member_ids(),
+        "no_duplicate_child_ids": check_no_duplicate_child_ids(),
         "cross_db_consistency": check_cross_db_consistency(),
         "no_negative_quantities": check_no_negative_quantities(),
         "no_orphan_members": check_no_orphan_member_rows(),
+        "correct_shard_placement": check_correct_shard_placement(),
+        "locator_integrity": check_locator_integrity(),
+        "directory_integrity": check_directory_integrity(),
+        "meta_runtime_tables_removed": check_meta_runtime_tables_removed(),
     }
     total = len(results)
     passed = sum(results.values())

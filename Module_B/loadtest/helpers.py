@@ -8,7 +8,8 @@ import mysql.connector
 from requests.cookies import cookiejar_from_dict
 from config import (
     BASE_URL, ADMIN_CREDS, COACH_CREDS, PLAYER_CREDS,
-    DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_AUTH, DB_TRACK, REQUEST_TIMEOUT,
+    DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_AUTH, DB_TRACK, DB_TRACK_SHARDS,
+    DB_TRACK_LEGACY, REQUEST_TIMEOUT,
 )
 
 _AUTH_COOKIE_CACHE = {}
@@ -68,6 +69,156 @@ def get_db(database: str = DB_TRACK):
 def close_db(conn, cur):
     cur.close()
     conn.close()
+
+
+def compute_shard_id(member_id: int) -> int:
+    return member_id % len(DB_TRACK_SHARDS)
+
+
+def shard_db_name(member_id: int | None = None, *, shard_id: int | None = None) -> str:
+    if shard_id is None:
+        if member_id is None:
+            raise ValueError("member_id or shard_id is required")
+        shard_id = compute_shard_id(member_id)
+    return DB_TRACK_SHARDS[shard_id]
+
+
+def get_shard_db(member_id: int | None = None, *, shard_id: int | None = None):
+    return get_db(shard_db_name(member_id, shard_id=shard_id))
+
+
+def iter_shard_ids():
+    return range(len(DB_TRACK_SHARDS))
+
+
+def iter_shard_dbs():
+    for shard_id, db_name in enumerate(DB_TRACK_SHARDS):
+        yield shard_id, db_name
+
+
+def fetch_member_row(member_id: int):
+    conn, cur = get_shard_db(member_id)
+    try:
+        cur.execute("SELECT * FROM Member WHERE MemberID = %s", (member_id,))
+        return cur.fetchone()
+    finally:
+        close_db(conn, cur)
+
+
+def fetch_member_by_email(email: str):
+    for shard_id, _ in iter_shard_dbs():
+        conn, cur = get_shard_db(shard_id=shard_id)
+        try:
+            cur.execute("SELECT * FROM Member WHERE Email = %s", (email,))
+            row = cur.fetchone()
+            if row:
+                row["_shard_id"] = shard_id
+                return row
+        finally:
+            close_db(conn, cur)
+    return None
+
+
+def count_rows_across_shards(table: str, where_sql: str = "", params: tuple = ()) -> int:
+    total = 0
+    suffix = f" WHERE {where_sql}" if where_sql else ""
+    for shard_id, _ in iter_shard_dbs():
+        conn, cur = get_shard_db(shard_id=shard_id)
+        try:
+            cur.execute(f"SELECT COUNT(*) AS c FROM {table}{suffix}", params)
+            total += int(cur.fetchone()["c"])
+        finally:
+            close_db(conn, cur)
+    return total
+
+
+def fetch_all_shard_rows(table: str, columns: str = "*", where_sql: str = "", params: tuple = ()):
+    rows = []
+    suffix = f" WHERE {where_sql}" if where_sql else ""
+    for shard_id, _ in iter_shard_dbs():
+        conn, cur = get_shard_db(shard_id=shard_id)
+        try:
+            cur.execute(f"SELECT {columns} FROM {table}{suffix}", params)
+            shard_rows = cur.fetchall()
+            for row in shard_rows:
+                row["_shard_id"] = shard_id
+            rows.extend(shard_rows)
+        finally:
+            close_db(conn, cur)
+    return rows
+
+
+def duplicate_ids_across_shards(table: str, id_column: str):
+    counts = {}
+    duplicates = []
+    for row in fetch_all_shard_rows(table, columns=f"{id_column}, MemberID"):
+        key = row[id_column]
+        counts[key] = counts.get(key, 0) + 1
+    for key, count in counts.items():
+        if count > 1:
+            duplicates.append({id_column: key, "cnt": count})
+    return duplicates
+
+
+def total_active_equipment_issued(equipment_id: int) -> int:
+    total = 0
+    for shard_id, _ in iter_shard_dbs():
+        conn, cur = get_shard_db(shard_id=shard_id)
+        try:
+            cur.execute(
+                """
+                SELECT COALESCE(SUM(Quantity), 0) AS issued
+                FROM EquipmentIssue
+                WHERE EquipmentID = %s AND ReturnDate IS NULL
+                """,
+                (equipment_id,),
+            )
+            total += int(cur.fetchone()["issued"] or 0)
+        finally:
+            close_db(conn, cur)
+    return total
+
+
+def active_issue_row_count(equipment_id: int, member_id: int | None = None) -> int:
+    total = 0
+    for shard_id, _ in iter_shard_dbs():
+        conn, cur = get_shard_db(shard_id=shard_id)
+        try:
+            if member_id is None:
+                cur.execute(
+                    "SELECT COUNT(*) AS cnt FROM EquipmentIssue WHERE EquipmentID = %s AND ReturnDate IS NULL",
+                    (equipment_id,),
+                )
+            else:
+                cur.execute(
+                    """
+                    SELECT COUNT(*) AS cnt
+                    FROM EquipmentIssue
+                    WHERE EquipmentID = %s AND MemberID = %s AND ReturnDate IS NULL
+                    """,
+                    (equipment_id, member_id),
+                )
+            total += int(cur.fetchone()["cnt"])
+        finally:
+            close_db(conn, cur)
+    return total
+
+
+def no_runtime_tables_in_meta():
+    conn, cur = get_db(DB_TRACK)
+    try:
+        cur.execute(
+            """
+            SELECT table_name
+            FROM information_schema.tables
+            WHERE table_schema = %s
+              AND table_name IN ('Member', 'TeamMember', 'PerformanceLog', 'MedicalRecord', 'EquipmentIssue')
+            """,
+            (DB_TRACK,),
+        )
+        return [row["table_name"] for row in cur.fetchall()]
+    finally:
+        close_db(conn, cur)
 
 
 # ── Data factories ─────────────────────────────────────────────────────────

@@ -6,8 +6,14 @@ import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from helpers import (
     admin_session, coach_session, get_db, close_db,
+    count_rows_across_shards,
+    compute_shard_id,
     create_test_equipment, create_test_member_payload,
+    fetch_member_by_email,
+    fetch_member_row,
     get_coach_member_id, create_test_team, add_member_to_team,
+    shard_db_name,
+    total_active_equipment_issued,
 )
 from config import BASE_URL
 from progress import ProgressBar, print_phase_progress
@@ -47,10 +53,7 @@ def test_atomicity_cross_db():
     print(f"  Second creation (dup username): status={r2.status_code}, success={second_succeeded}")
 
     # Step 3: Check if an orphan Member row exists
-    conn, cur = get_db("olympia_track")
-    cur.execute("SELECT MemberID FROM Member WHERE Email = %s", (unique_email,))
-    orphan = cur.fetchone()
-    close_db(conn, cur)
+    orphan = fetch_member_by_email(unique_email)
 
     if orphan:
         # Check if the user row exists for this member
@@ -89,16 +92,11 @@ def test_consistency_invariants():
 
     # Equipment: issued <= total
     conn, cur = get_db("olympia_track")
-    cur.execute("""
-        SELECT e.EquipmentID, e.TotalQuantity,
-               COALESCE(SUM(ei.Quantity), 0) AS issued
-        FROM Equipment e
-        LEFT JOIN EquipmentIssue ei
-               ON e.EquipmentID = ei.EquipmentID AND ei.ReturnDate IS NULL
-        GROUP BY e.EquipmentID, e.TotalQuantity
-        HAVING issued > e.TotalQuantity
-    """)
-    equip_violations = cur.fetchall()
+    cur.execute("SELECT EquipmentID, TotalQuantity FROM Equipment")
+    equip_violations = [
+        row for row in cur.fetchall()
+        if total_active_equipment_issued(row["EquipmentID"]) > row["TotalQuantity"]
+    ]
     checks["equipment_qty"] = len(equip_violations) == 0
     print(f"  Equipment qty invariant: {'PASS' if checks['equipment_qty'] else 'FAIL'} ({len(equip_violations)} violations)")
 
@@ -115,8 +113,7 @@ def test_consistency_invariants():
     # No negative quantities
     cur.execute("SELECT COUNT(*) AS cnt FROM Equipment WHERE TotalQuantity < 0")
     neg_equip = cur.fetchone()["cnt"]
-    cur.execute("SELECT COUNT(*) AS cnt FROM EquipmentIssue WHERE Quantity < 0")
-    neg_issues = cur.fetchone()["cnt"]
+    neg_issues = count_rows_across_shards("EquipmentIssue", "Quantity < 0")
     checks["no_negatives"] = (neg_equip == 0 and neg_issues == 0)
     print(f"  No negative quantities: {'PASS' if checks['no_negatives'] else 'FAIL'}")
 
@@ -170,6 +167,7 @@ def test_isolation_no_dirty_reads():
         """Direct DB transaction: issue equipment but delay commit."""
         import mysql.connector
         from config import DB_HOST, DB_PORT, DB_USER, DB_PASSWORD
+        shard_db = shard_db_name(player_mid)
         conn = mysql.connector.connect(
             host=DB_HOST, port=DB_PORT, user=DB_USER, password=DB_PASSWORD,
             database="olympia_track",
@@ -179,20 +177,36 @@ def test_isolation_no_dirty_reads():
         try:
             # Lock and issue
             cur.execute(
-                "SELECT e.TotalQuantity, COALESCE(SUM(ei.Quantity),0) AS issued "
-                "FROM Equipment e LEFT JOIN EquipmentIssue ei "
-                "ON e.EquipmentID=ei.EquipmentID AND ei.ReturnDate IS NULL "
-                "WHERE e.EquipmentID=%s GROUP BY e.TotalQuantity FOR UPDATE",
+                "SELECT EquipmentID, TotalQuantity FROM Equipment WHERE EquipmentID=%s FOR UPDATE",
                 (equip_id,),
             )
-            cur.fetchone()
-            # Get next IssueID
-            cur.execute("SELECT COALESCE(MAX(IssueID),0)+1 AS nid FROM EquipmentIssue")
-            nid = cur.fetchone()["nid"]
+            equipment = cur.fetchone()
             cur.execute(
-                "INSERT INTO EquipmentIssue (IssueID, EquipmentID, MemberID, IssueDate, Quantity) "
+                f"SELECT COALESCE(SUM(Quantity),0) AS issued FROM {shard_db}.EquipmentIssue "
+                "WHERE EquipmentID=%s AND ReturnDate IS NULL",
+                (equip_id,),
+            )
+            issued = cur.fetchone()["issued"]
+            # Get next IssueID
+            cur.execute("SELECT next_id AS nid FROM olympia_track.id_counters WHERE entity_name = 'IssueID' FOR UPDATE")
+            nid = cur.fetchone()["nid"]
+            if equipment["TotalQuantity"] - issued < 3:
+                raise RuntimeError("Not enough quantity available for isolation test")
+            cur.execute(
+                f"INSERT INTO {shard_db}.EquipmentIssue (IssueID, EquipmentID, MemberID, IssueDate, Quantity) "
                 "VALUES (%s,%s,%s,'2025-01-20',3)",
                 (nid, equip_id, player_mid),
+            )
+            cur.execute(
+                "UPDATE olympia_track.id_counters SET next_id = %s WHERE entity_name = 'IssueID'",
+                (nid + 1,),
+            )
+            cur.execute(
+                """
+                INSERT INTO olympia_track.equipment_issue_locator (issue_id, member_id, shard_id)
+                VALUES (%s, %s, %s)
+                """,
+                (nid, player_mid, compute_shard_id(player_mid)),
             )
             thread_a_result["issued"] = True
             # Signal thread B to read
@@ -366,11 +380,7 @@ def test_durability():
     admin = admin_session()
 
     # Verify via direct DB query
-    conn, cur = get_db("olympia_track")
-    cur.execute("SELECT Email FROM Member WHERE MemberID = %s", (member_id,))
-    row = cur.fetchone()
-    close_db(conn, cur)
-
+    row = fetch_member_row(member_id)
     db_email = row["Email"] if row else None
     passed = (db_email == expected_email)
     print(f"  DB query: email={db_email}")
