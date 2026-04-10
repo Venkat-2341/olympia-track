@@ -1,9 +1,12 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Depends
+
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import RedirectResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from app.database import get_auth_db, get_track_db, _auth_pool
+
+from app.config import SHARD_DEBUG
+from app.database import _auth_pool, get_auth_db, get_track_db, ping_track_topology
 from app.limiter import limiter
 from app.auth.router import router as auth_router
 from app.routers.members import router as members_router
@@ -35,6 +38,19 @@ app = FastAPI(title="Olympia Track", version="1.0", lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(RefreshCookieMiddleware)
+
+
+@app.middleware("http")
+async def shard_debug_headers(request: Request, call_next):
+    response = await call_next(request)
+    if SHARD_DEBUG:
+        shard_target = getattr(request.state, "shard_target", None)
+        shard_fanout = getattr(request.state, "shard_fanout", None)
+        if shard_target:
+            response.headers["X-Shard-Target"] = shard_target
+        if shard_fanout:
+            response.headers["X-Shard-Fanout"] = shard_fanout
+    return response
 
 app.include_router(auth_router,        prefix="/auth",                  tags=["auth"])
 
@@ -71,4 +87,4 @@ def health(
 ):
     auth_db.execute("SELECT 1")
     track_db.execute("SELECT 1")
-    return {"olympia_auth": "ok", "olympia_track": "ok"}
+    return {"olympia_auth": "ok", **ping_track_topology()}

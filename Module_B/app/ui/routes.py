@@ -92,6 +92,15 @@ from app.routers.tournaments import (
     update_tournament as api_update_tournament,
 )
 
+from app.services.sharding import (
+    active_equipment_issue_count,
+    coach_manages_member,
+    count_members_by_role,
+    get_member,
+    get_members_by_ids,
+    list_managed_member_ids,
+    total_member_count,
+)
 from app.services.validation import COMMON_COUNTRY_CODES, combine_contact_number, split_contact_number
 
 router = APIRouter()
@@ -227,10 +236,8 @@ def dashboard(
     current_user: dict = Depends(get_current_user),
     track_db=Depends(get_track_db),
 ):
-    track_db.execute("SELECT COUNT(*) AS c FROM Member")
-    members = track_db.fetchone()["c"]
-    track_db.execute("SELECT Role, COUNT(*) AS c FROM Member GROUP BY Role")
-    roles = {r["Role"]: r["c"] for r in track_db.fetchall()}
+    members = total_member_count()
+    roles = count_members_by_role()
     track_db.execute("SELECT COUNT(*) AS c FROM Team")
     teams = track_db.fetchone()["c"]
     track_db.execute("SELECT COUNT(DISTINCT SportID) AS c FROM Team")
@@ -241,8 +248,7 @@ def dashboard(
     ongoing = track_db.fetchone()["c"]
     track_db.execute("SELECT COUNT(*) AS c FROM Equipment")
     equip = track_db.fetchone()["c"]
-    track_db.execute("SELECT COUNT(*) AS c FROM EquipmentIssue WHERE ReturnDate IS NULL")
-    unreturned = track_db.fetchone()["c"]
+    unreturned = active_equipment_issue_count()
     track_db.execute(
         """
         SELECT e.EventID, e.EventName, e.EventDate, e.Status, v.VenueName
@@ -429,16 +435,7 @@ def member_portfolio(
     if current_user["role"] == "Admin" or current_user["member_id"] == member_id:
         can_view_medical = True
     elif current_user["role"] == "Coach":
-        track_db.execute(
-            """
-            SELECT 1 FROM TeamMember tm
-            JOIN Team t ON tm.TeamID = t.TeamID
-            WHERE tm.MemberID = %s AND t.CoachID = %s
-            LIMIT 1
-            """,
-            (member_id, current_user["member_id"]),
-        )
-        can_view_medical = track_db.fetchone() is not None
+        can_view_medical = coach_manages_member(current_user["member_id"], member_id)
     else:
         can_view_medical = False
     track_db.execute("SELECT SportID, SportName FROM Sport ORDER BY SportName")
@@ -512,8 +509,7 @@ def member_edit_submit(
             "ContactCountryCode": contact_country_code or COMMON_COUNTRY_CODES[0],
             "ContactNumberLocal": contact_number_local or contact_number or "",
         })
-        track_db.execute("SELECT * FROM Member WHERE MemberID=%s", (member_id,))
-        member = track_db.fetchone()
+        member = get_member(member_id)
         return templates.TemplateResponse(
             request,
             "members/form.html",
@@ -549,8 +545,7 @@ def member_edit_submit(
             "ContactCountryCode": contact_country_code or COMMON_COUNTRY_CODES[0],
             "ContactNumberLocal": contact_number_local or contact_number or "",
         })
-        track_db.execute("SELECT * FROM Member WHERE MemberID=%s", (member_id,))
-        member = track_db.fetchone()
+        member = get_member(member_id)
         return templates.TemplateResponse(
             request,
             "members/form.html",
@@ -1361,18 +1356,7 @@ def equipment_list(
     if current_user["role"] == "Admin":
         members = api_list_members(request, current_user, track_db, auth_db)["data"]
     elif current_user["role"] == "Coach":
-        track_db.execute(
-            """
-            SELECT DISTINCT m.MemberID, m.Name, m.Role, m.Gender, m.JoinDate
-            FROM TeamMember tm
-            JOIN Team t ON tm.TeamID = t.TeamID
-            JOIN Member m ON tm.MemberID = m.MemberID
-            WHERE t.CoachID = %s
-            ORDER BY m.MemberID
-            """,
-            (current_user["member_id"],),
-        )
-        members = track_db.fetchall()
+        members = get_members_by_ids(list_managed_member_ids(current_user["member_id"]))
     return templates.TemplateResponse(request, "equipment/list.html",
                                       _ctx(request, current_user, active="equipment",
                                            equipment=equipment, issues=issues, members=members,

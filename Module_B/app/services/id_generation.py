@@ -1,7 +1,7 @@
 from __future__ import annotations
 import hashlib
 import mysql.connector
-from app.config import DB_CONFIG_TRACK
+from app.config import DB_CONFIG_META, TRACK_META_DB
 
 
 def _is_duplicate_key_error(exc: Exception) -> bool:
@@ -15,9 +15,34 @@ def _lock_name(next_id_sql: str) -> str:
 
 
 def _fresh_track_connection():
-    conn = mysql.connector.connect(**DB_CONFIG_TRACK)
+    conn = mysql.connector.connect(**DB_CONFIG_META)
     conn.autocommit = True
     return conn
+
+
+def allocate_global_id(db, entity_name: str, requested_id: int | None = None) -> int:
+    db.execute(
+        f"SELECT next_id FROM {TRACK_META_DB}.id_counters WHERE entity_name = %s FOR UPDATE",
+        (entity_name,),
+    )
+    row = db.fetchone()
+    if not row:
+        raise RuntimeError(f"Missing id counter seed for {entity_name}.")
+
+    current_next_id = int(row["next_id"])
+    if requested_id is not None:
+        if requested_id >= current_next_id:
+            db.execute(
+                f"UPDATE {TRACK_META_DB}.id_counters SET next_id = %s WHERE entity_name = %s",
+                (requested_id + 1, entity_name),
+            )
+        return requested_id
+
+    db.execute(
+        f"UPDATE {TRACK_META_DB}.id_counters SET next_id = %s WHERE entity_name = %s",
+        (current_next_id + 1, entity_name),
+    )
+    return current_next_id
 
 
 def insert_with_generated_id(
