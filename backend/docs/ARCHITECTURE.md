@@ -1,7 +1,7 @@
-# Broad Member-Centric Sharding Guide
+# Sharding Architecture
 
 ## Overview
-This module uses broad member-centric sharding for member-owned operational data.
+Olympia Track uses broad member-centric sharding for member-owned operational data.
 
 - Shard key: `MemberID`
 - Routing rule: `shard_id = MemberID % 3`

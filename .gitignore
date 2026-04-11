@@ -1,7 +1,28 @@
-.venv/
-.idea/
-.env
+# Python
 __pycache__/
-Module_B_Plan.md
-.codex
-Module_A/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Environment & secrets
+.env
+.env.local
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+
+# Coverage / test artifacts
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+
+# Claude / codex scratch
+.claude/
+.codex/

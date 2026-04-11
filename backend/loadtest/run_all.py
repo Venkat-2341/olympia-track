@@ -149,8 +149,8 @@ def generate_report(rc_results, acid_results, fail_results, stress_results, brea
         lines.append(f"| {name} | {'PASS' if passed else 'FAIL'} |")
 
     lines.append("\n## 6. Requirement Mapping\n")
-    lines.append("| Assignment Requirement | Evidence | Result |")
-    lines.append("|------------------------|----------|--------|")
+    lines.append("| Requirement | Evidence | Result |")
+    lines.append("|-------------|----------|--------|")
     for requirement, evidence, passed in _requirement_rows(rc_results, acid_results, fail_results, stress_results, breaking_point_result):
         lines.append(f"| {requirement} | {evidence or 'N/A'} | {'PASS' if passed else 'FAIL'} |")
 

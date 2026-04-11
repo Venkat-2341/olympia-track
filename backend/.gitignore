@@ -1,0 +1,3 @@
+# runtime logs (regenerated each run)
+logs/*.log
+loadtest/results/*.log

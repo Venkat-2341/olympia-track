@@ -1,6 +1,7 @@
 -- ================================================================
 -- OLYMPIA TRACK - SPORTS MANAGEMENT SYSTEM
--- CS 432: Assignment 1 (Module A)
+-- Monolithic schema (pre-sharding baseline).
+-- The sharded runtime schema lives under backend/sql/.
 -- ================================================================
 
 DROP DATABASE IF EXISTS olympia_track;

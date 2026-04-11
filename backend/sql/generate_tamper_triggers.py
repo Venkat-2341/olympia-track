@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Reads API_CONTEXT_SECRET and shard topology from Module_B/.env or .env.example and
-generates sql/06_tamper_detection.sql.
+Reads API_CONTEXT_SECRET and shard topology from backend/.env (or .env.example)
+and generates sql/06_tamper_detection.sql.
 
 Triggers log unauthorized direct DB modifications to BOTH:
   - olympia_auth.direct_modification_log
