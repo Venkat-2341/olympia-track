@@ -1,1 +1,3 @@
 Method,Name,Error,Occurrences
+POST,/api/registrations [POST],HTTPError('409 Client Error: Conflict for url: /api/registrations [POST]'),6
+POST,/auth/login,HTTPError('500 Server Error: Internal Server Error for url: /auth/login'),42

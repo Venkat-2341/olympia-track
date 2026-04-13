@@ -6,7 +6,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.config import SHARD_DEBUG
-from app.database import _auth_pool, get_auth_db, get_track_db, ping_track_topology
+from app.database import get_auth_db, get_auth_pool, get_track_db, ping_track_topology
 from app.limiter import limiter
 from app.auth.router import router as auth_router
 from app.routers.members import router as members_router
@@ -23,7 +23,7 @@ from app.middleware import RefreshCookieMiddleware
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    conn = _auth_pool.get_connection()
+    conn = get_auth_pool().get_connection()
     try:
         cur = conn.cursor()
         cur.execute("DELETE FROM sessions WHERE expires_at <= NOW()")

@@ -112,8 +112,6 @@ lines.append(
 );
 """
 )
-lines.append("GRANT INSERT ON olympia_auth.direct_modification_log TO 'olympia_app'@'localhost';")
-lines.append("GRANT SELECT ON olympia_auth.direct_modification_log TO 'olympia_app'@'localhost';\n")
 lines.append("DELIMITER //\n")
 
 for db_name, table, new_pk, old_pk in trigger_specs():

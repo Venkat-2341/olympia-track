@@ -1,5 +1,15 @@
 Method,Name,Error,Occurrences
-GET,/api/equipment [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/equipment [GET]'),1
-POST,/api/registrations [POST],HTTPError('409 Client Error: Conflict for url: /api/registrations [POST]'),311
-POST,/auth/login,HTTPError('500 Server Error: Internal Server Error for url: /auth/login'),27
-POST,/auth/login,HTTPError('429 Client Error: Too Many Requests for url: /auth/login'),279
+GET,/api/events [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/events [GET]'),16
+GET,/api/equipment [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/equipment [GET]'),12
+POST,/api/equipment/issue [POST],HTTPError('500 Server Error: Internal Server Error for url: /api/equipment/issue [POST]'),3
+POST,/api/registrations [POST],HTTPError('500 Server Error: Internal Server Error for url: /api/registrations [POST]'),1
+POST,/api/registrations [POST],HTTPError('409 Client Error: Conflict for url: /api/registrations [POST]'),400
+POST,/api/equipment [POST],HTTPError('500 Server Error: Internal Server Error for url: /api/equipment [POST]'),1
+GET,/api/tournaments [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/tournaments [GET]'),7
+GET,/api/equipment/issues [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/equipment/issues [GET]'),3
+GET,/auth/isAuth [GET],HTTPError('500 Server Error: Internal Server Error for url: /auth/isAuth [GET]'),11
+GET,/api/members [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/members [GET]'),15
+POST,/auth/login,HTTPError('500 Server Error: Internal Server Error for url: /auth/login'),629
+POST,/api/tournaments [POST],HTTPError('500 Server Error: Internal Server Error for url: /api/tournaments [POST]'),1
+GET,/api/teams [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/teams [GET]'),16
+GET,/api/performance-logs [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/performance-logs [GET]'),3

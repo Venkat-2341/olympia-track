@@ -12,9 +12,15 @@ import os
 import statistics
 import time
 from pathlib import Path
+from urllib.parse import urlparse
 
 import mysql.connector
 import requests
+from dotenv import load_dotenv
+
+# Prefer backend/.env (repo standard), then local working-directory .env.
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+load_dotenv()
 
 BASE_URL = os.getenv("TEST_BASE_URL", "http://localhost:8000")
 RESULTS_DIR = Path(__file__).parent / "results"
@@ -91,6 +97,22 @@ def login(role: str) -> requests.Session:
     response = session.post(f"{BASE_URL}/auth/login", json=CREDENTIALS[role])
     response.raise_for_status()
     return session
+
+
+def ensure_api_reachable() -> None:
+    health_url = f"{BASE_URL}/health"
+    try:
+        response = requests.get(health_url, timeout=3)
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        parsed = urlparse(BASE_URL)
+        port = parsed.port or 8000
+        raise RuntimeError(
+            "API is unreachable for benchmarking. "
+            f"Tried {health_url}. "
+            f"Start the API on port {port} (for example: `uvicorn app.main:app --reload --port {port}`) "
+            "or set TEST_BASE_URL to the running API URL."
+        ) from exc
 
 
 def bench(session: requests.Session, method: str, url: str, n: int = N_REQUESTS) -> dict:
@@ -592,6 +614,11 @@ def main():
 
     ids = get_sample_ids()
     print(f"Sample IDs from DB: {ids}")
+    print(f"Benchmark target: {BASE_URL}")
+    try:
+        ensure_api_reachable()
+    except RuntimeError as exc:
+        parser.exit(1, f"ERROR: {exc}\n")
     if args.mode == "before":
         run_mode("before", ids, n_requests=args.n)
     elif args.mode == "after":

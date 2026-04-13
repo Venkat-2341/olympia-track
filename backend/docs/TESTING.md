@@ -45,13 +45,19 @@ Databases created:
 - `olympia_track_shard_0`
 - `olympia_track_shard_1`
 - `olympia_track_shard_2`
-- `olympia_track_legacy`
+
+`olympia_track_legacy` is only required for full archive cutover (without
+`--skip-archive`).
 
 ## Migration And Cutover
 
 Use this path when starting from an older monolithic `olympia_track` that still
 contains runtime `Member`, `TeamMember`, `PerformanceLog`, `MedicalRecord`, and
 `EquipmentIssue` tables.
+
+Do not run migration immediately after Fresh Bootstrap above. Fresh Bootstrap
+already creates post-cutover shard tables and leaves no monolithic source
+tables to copy.
 
 Preview copy + verification without archiving:
 
@@ -83,15 +89,18 @@ The migration script verifies:
 
 ## Run The API
 
+`benchmark.py` reads `TEST_BASE_URL` from `backend/.env` (default in this repo:
+`http://127.0.0.1:8001`). Run the API on the same port.
+
 ```bash
 cd backend
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8001
 ```
 
 Quick health check:
 
 ```bash
-curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8001/health
 ```
 
 With `SHARD_DEBUG=true`, single-shard routes emit `X-Shard-Target` and fan-out
@@ -103,7 +112,7 @@ Direct-routed query (single shard):
 
 ```bash
 curl -i --cookie "access_token=<token>; refresh_token=<token>" \
-  http://127.0.0.1:8000/api/members/1
+  http://127.0.0.1:8001/api/members/1
 ```
 
 - Data comes from one shard only.
@@ -113,7 +122,7 @@ Fan-out query (all shards):
 
 ```bash
 curl -i --cookie "access_token=<token>; refresh_token=<token>" \
-  http://127.0.0.1:8000/api/performance-logs
+  http://127.0.0.1:8001/api/performance-logs
 ```
 
 - Admin requests merge rows from every member shard.

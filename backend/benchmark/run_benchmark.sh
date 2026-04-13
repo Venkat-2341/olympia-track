@@ -7,6 +7,18 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODULE_B="$SCRIPT_DIR/.."
 N=${1:-30}
 
+if [ -f "$MODULE_B/.env" ]; then
+    set -a
+    source "$MODULE_B/.env"
+    set +a
+fi
+
+API_BASE_URL="${TEST_BASE_URL:-http://127.0.0.1:8000}"
+API_PORT="${API_BASE_URL##*:}"
+if ! [[ "$API_PORT" =~ ^[0-9]+$ ]]; then
+    API_PORT=8000
+fi
+
 MYSQL="mysql --connect-timeout=5 -u olympia_app -proot"
 
 echo "========================================"
@@ -17,14 +29,14 @@ echo "========================================"
 # ── 1. Server check ──────────────────────────────────────────────────────────
 echo ""
 echo "[1/6] Checking server..."
-if ! curl -sf http://localhost:8000/health > /dev/null 2>&1; then
+if ! curl -sf "$API_BASE_URL/health" > /dev/null 2>&1; then
     echo "  Server not running. Starting uvicorn in background..."
     cd "$MODULE_B"
-    uvicorn app.main:app --port 8000 > /tmp/uvicorn_bench.log 2>&1 &
+    uvicorn app.main:app --port "$API_PORT" > /tmp/uvicorn_bench.log 2>&1 &
     UVICORN_PID=$!
     echo "  PID=$UVICORN_PID — waiting 3s for startup..."
     sleep 3
-    if ! curl -sf http://localhost:8000/health > /dev/null 2>&1; then
+    if ! curl -sf "$API_BASE_URL/health" > /dev/null 2>&1; then
         echo "  ERROR: Server failed to start. Check /tmp/uvicorn_bench.log"
         exit 1
     fi

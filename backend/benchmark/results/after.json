@@ -1,692 +1,1513 @@
 {
   "results": {
-    "GET /api/members/1 [admin]": {
-      "min": 10.82,
-      "mean": 14.38,
-      "p95": 17.94,
-      "max": 22.46,
+    "GET /api/members [admin]": {
+      "min": 10.99,
+      "mean": 13.52,
+      "p95": 16.05,
+      "max": 17.16,
+      "errors": 0
+    },
+    "GET /api/members [coach]": {
+      "min": 9.12,
+      "mean": 12.41,
+      "p95": 15.78,
+      "max": 18.39,
       "errors": 0
     },
     "GET /api/members/1 [coach]": {
-      "min": 11.19,
-      "mean": 14.5,
-      "p95": 17.7,
-      "max": 20.08,
+      "min": 11.17,
+      "mean": 13.35,
+      "p95": 16.71,
+      "max": 16.78,
       "errors": 0
     },
-    "GET /api/teams/1 [admin]": {
-      "min": 10.36,
-      "mean": 13.86,
-      "p95": 17.73,
-      "max": 25.47,
+    "GET /api/performance-logs [coach]": {
+      "min": 11.29,
+      "mean": 14.32,
+      "p95": 17.55,
+      "max": 18.59,
       "errors": 0
     },
-    "GET /api/performance-logs [admin]": {
-      "min": 10.38,
-      "mean": 13.32,
-      "p95": 15.59,
-      "max": 46.05,
-      "errors": 0
-    },
-    "GET /admin/verify-audit": {
-      "min": 25.69,
-      "mean": 30.89,
-      "p95": 35.15,
-      "max": 56.87,
+    "GET /api/performance-logs [player]": {
+      "min": 7.8,
+      "mean": 9.25,
+      "p95": 10.69,
+      "max": 11.42,
       "errors": 0
     }
   },
   "sql_results": {
     "GET /api/members [admin]": {
-      "min": 0.289,
-      "mean": 0.487,
-      "p95": 0.888,
-      "max": 1.123
+      "min": 58.25,
+      "mean": 65.958,
+      "p95": 70.716,
+      "max": 73.563
     },
     "GET /api/members/1 [admin]": {
-      "min": 0.231,
-      "mean": 0.372,
-      "p95": 0.606,
-      "max": 0.834
+      "min": 19.086,
+      "mean": 19.898,
+      "p95": 20.903,
+      "max": 20.985
     },
     "GET /api/teams [admin]": {
-      "min": 0.309,
-      "mean": 0.457,
-      "p95": 0.596,
-      "max": 0.741
+      "min": 18.665,
+      "mean": 19.573,
+      "p95": 21.142,
+      "max": 21.347
+    },
+    "GET /api/teams/1 [admin]": {
+      "min": 71.662,
+      "mean": 76.97,
+      "p95": 80.433,
+      "max": 81.266
     },
     "GET /api/events [admin]": {
-      "min": 0.412,
-      "mean": 0.665,
-      "p95": 1.002,
-      "max": 1.36
+      "min": 17.643,
+      "mean": 19.474,
+      "p95": 21.385,
+      "max": 21.955
     },
     "GET /api/events?tournament_id=1": {
-      "min": 0.293,
-      "mean": 0.527,
-      "p95": 1.096,
-      "max": 1.332
+      "min": 18.633,
+      "mean": 19.627,
+      "p95": 21.414,
+      "max": 22.011
     },
     "GET /api/events?sport_id=1": {
-      "min": 0.296,
-      "mean": 0.482,
-      "p95": 0.842,
-      "max": 1.208
+      "min": 18.596,
+      "mean": 19.392,
+      "p95": 20.289,
+      "max": 20.701
+    },
+    "GET /api/events/1 [admin]": {
+      "min": 18.606,
+      "mean": 19.718,
+      "p95": 21.272,
+      "max": 21.642
     },
     "GET /api/equipment/issues [admin]": {
-      "min": 0.354,
-      "mean": 0.589,
-      "p95": 1.101,
-      "max": 1.295
+      "min": 55.813,
+      "mean": 57.894,
+      "p95": 60.473,
+      "max": 60.523
     },
     "GET /api/equipment/issues [player]": {
-      "min": 0.292,
-      "mean": 0.443,
-      "p95": 0.669,
-      "max": 0.879
+      "min": 18.307,
+      "mean": 19.258,
+      "p95": 20.822,
+      "max": 20.899
     },
     "GET /api/performance-logs [admin]": {
-      "min": 0.368,
-      "mean": 0.571,
-      "p95": 0.857,
-      "max": 0.968
+      "min": 55.629,
+      "mean": 57.986,
+      "p95": 61.068,
+      "max": 61.363
     },
     "GET /api/performance-logs [coach]": {
-      "min": 0.414,
-      "mean": 0.745,
-      "p95": 1.395,
-      "max": 1.997
+      "min": 55.208,
+      "mean": 57.6,
+      "p95": 59.806,
+      "max": 59.957
     },
     "GET /api/performance-logs [player]": {
-      "min": 0.274,
-      "mean": 0.455,
-      "p95": 0.653,
-      "max": 0.908
+      "min": 17.546,
+      "mean": 19.346,
+      "p95": 21.143,
+      "max": 21.16
     },
     "GET /api/medical-records/1 [admin]": {
-      "min": 0.241,
-      "mean": 0.379,
-      "p95": 0.597,
-      "max": 0.761
+      "min": 17.507,
+      "mean": 18.945,
+      "p95": 20.157,
+      "max": 20.661
     },
     "GET /admin/audit-log": {
-      "min": 0.778,
-      "mean": 1.104,
-      "p95": 1.674,
-      "max": 1.802
+      "min": 17.858,
+      "mean": 19.232,
+      "p95": 21.433,
+      "max": 21.574
     }
   },
   "explain": {
     "GET /api/members [admin]": [
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "Member",
-        "partitions": null,
-        "type": "index",
-        "possible_keys": null,
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": null,
-        "rows": 20,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track_shard_0",
+        "label": "olympia_track_shard_0.Member fanout",
+        "sql": "SELECT * FROM Member ORDER BY MemberID",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "Member",
+            "partitions": null,
+            "type": "index",
+            "possible_keys": null,
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": null,
+            "rows": 6,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
+      },
+      {
+        "db": "olympia_track_shard_1",
+        "label": "olympia_track_shard_1.Member fanout",
+        "sql": "SELECT * FROM Member ORDER BY MemberID",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "Member",
+            "partitions": null,
+            "type": "index",
+            "possible_keys": null,
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": null,
+            "rows": 7,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
+      },
+      {
+        "db": "olympia_track_shard_2",
+        "label": "olympia_track_shard_2.Member fanout",
+        "sql": "SELECT * FROM Member ORDER BY MemberID",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "Member",
+            "partitions": null,
+            "type": "index",
+            "possible_keys": null,
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": null,
+            "rows": 7,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       }
     ],
     "GET /api/members/1 [admin]": [
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "tm",
-        "partitions": null,
-        "type": "ref",
-        "possible_keys": "PRIMARY,idx_teammember_memberid",
-        "key": "idx_teammember_memberid",
-        "key_len": "4",
-        "ref": "const",
-        "rows": 2,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track_shard_1",
+        "label": "member lookup",
+        "sql": "SELECT * FROM Member WHERE MemberID = %s",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "Member",
+            "partitions": null,
+            "type": "const",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       },
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "t",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY,SportID",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.tm.TeamID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track_shard_1",
+        "label": "member teams",
+        "sql": "\n                    SELECT t.TeamID, t.TeamName, tm.Position, tm.IsCaptain, s.SportName\n                    FROM TeamMember tm\n                    JOIN olympia_track.Team t ON tm.TeamID = t.TeamID\n                    JOIN olympia_track.Sport s ON t.SportID = s.SportID\n                    WHERE tm.MemberID = %s\n                ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "tm",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "PRIMARY,idx_teammember_memberid_teamid,idx_teammember_teamid_memberid",
+            "key": "idx_teammember_memberid_teamid",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 2,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "t",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY,SportID",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_1.tm.TeamID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track.t.SportID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       },
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "s",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.t.SportID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track_shard_1",
+        "label": "member performance",
+        "sql": "\n                    SELECT pl.*, s.SportName\n                    FROM PerformanceLog pl\n                    JOIN olympia_track.Sport s ON pl.SportID = s.SportID\n                    WHERE pl.MemberID = %s\n                    ORDER BY pl.RecordDate DESC\n                ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "pl",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "idx_perflog_member_date",
+            "key": "idx_perflog_member_date",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 5,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_1.pl.SportID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
+      },
+      {
+        "db": "olympia_track_shard_1",
+        "label": "member medical",
+        "sql": "SELECT * FROM MedicalRecord WHERE MemberID = %s ORDER BY DiagnosisDate DESC",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "MedicalRecord",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "idx_medical_member_date",
+            "key": "idx_medical_member_date",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 2,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       }
     ],
     "GET /api/teams [admin]": [
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "s",
-        "partitions": null,
-        "type": "index",
-        "possible_keys": "PRIMARY",
-        "key": "SportName",
-        "key_len": "202",
-        "ref": null,
-        "rows": 8,
-        "filtered": 100.0,
-        "Extra": "Using index; Using temporary; Using filesort"
+        "db": "olympia_track",
+        "label": "global teams",
+        "sql": "\n                    SELECT t.*, s.SportName, md.name AS CoachName\n                    FROM Team t\n                    JOIN Sport s ON t.SportID = s.SportID\n                    LEFT JOIN member_directory md ON t.CoachID = md.member_id\n                    ORDER BY t.TeamID\n                ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "index",
+            "possible_keys": "PRIMARY",
+            "key": "SportName",
+            "key_len": "202",
+            "ref": null,
+            "rows": 8,
+            "filtered": 100.0,
+            "Extra": "Using index; Using temporary; Using filesort"
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "t",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "SportID",
+            "key": "SportID",
+            "key_len": "4",
+            "ref": "olympia_track.s.SportID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "md",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track.t.CoachID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
+      }
+    ],
+    "GET /api/teams/1 [admin]": [
+      {
+        "db": "olympia_track",
+        "label": "team header",
+        "sql": "\n                    SELECT t.*, s.SportName, md.name AS CoachName\n                    FROM Team t\n                    JOIN Sport s ON t.SportID = s.SportID\n                    LEFT JOIN member_directory md ON t.CoachID = md.member_id\n                    WHERE t.TeamID = %s\n                ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "t",
+            "partitions": null,
+            "type": "const",
+            "possible_keys": "PRIMARY,SportID",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "const",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "md",
+            "partitions": null,
+            "type": "const",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       },
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "t",
-        "partitions": null,
-        "type": "ref",
-        "possible_keys": "SportID",
-        "key": "SportID",
-        "key_len": "4",
-        "ref": "olympia_track.s.SportID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track_shard_0",
+        "label": "olympia_track_shard_0.roster shard",
+        "sql": "SELECT tm.*, m.Name, m.Role, m.Email FROM TeamMember tm JOIN Member m ON tm.MemberID = m.MemberID WHERE tm.TeamID = %s",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "tm",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "PRIMARY,idx_teammember_memberid_teamid,idx_teammember_teamid_memberid",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "m",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_0.tm.MemberID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       },
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "m",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.t.CoachID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track_shard_1",
+        "label": "olympia_track_shard_1.roster shard",
+        "sql": "SELECT tm.*, m.Name, m.Role, m.Email FROM TeamMember tm JOIN Member m ON tm.MemberID = m.MemberID WHERE tm.TeamID = %s",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "tm",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "PRIMARY,idx_teammember_memberid_teamid,idx_teammember_teamid_memberid",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "m",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_1.tm.MemberID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
+      },
+      {
+        "db": "olympia_track_shard_2",
+        "label": "olympia_track_shard_2.roster shard",
+        "sql": "SELECT tm.*, m.Name, m.Role, m.Email FROM TeamMember tm JOIN Member m ON tm.MemberID = m.MemberID WHERE tm.TeamID = %s",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "tm",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "PRIMARY,idx_teammember_memberid_teamid,idx_teammember_teamid_memberid",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "m",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_2.tm.MemberID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       }
     ],
     "GET /api/events [admin]": [
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "s",
-        "partitions": null,
-        "type": "index",
-        "possible_keys": "PRIMARY",
-        "key": "SportName",
-        "key_len": "202",
-        "ref": null,
-        "rows": 8,
-        "filtered": 100.0,
-        "Extra": "Using index; Using temporary; Using filesort"
-      },
-      {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "e",
-        "partitions": null,
-        "type": "ref",
-        "possible_keys": "VenueID,idx_event_sportid_eventdate",
-        "key": "idx_event_sportid_eventdate",
-        "key_len": "4",
-        "ref": "olympia_track.s.SportID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
-      },
-      {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "v",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.e.VenueID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
-      },
-      {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "t",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.e.TournamentID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track",
+        "label": "events list",
+        "sql": "\n                    SELECT e.*, s.SportName, v.VenueName, t.TournamentName\n                    FROM Event e\n                    JOIN Sport s ON e.SportID = s.SportID\n                    JOIN Venue v ON e.VenueID = v.VenueID\n                    LEFT JOIN Tournament t ON e.TournamentID = t.TournamentID\n                    ORDER BY e.EventDate DESC\n                ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "index",
+            "possible_keys": "PRIMARY",
+            "key": "SportName",
+            "key_len": "202",
+            "ref": null,
+            "rows": 8,
+            "filtered": 100.0,
+            "Extra": "Using index; Using temporary; Using filesort"
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "e",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "VenueID,idx_event_sportid_eventdate",
+            "key": "idx_event_sportid_eventdate",
+            "key_len": "4",
+            "ref": "olympia_track.s.SportID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "v",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track.e.VenueID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "t",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track.e.TournamentID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       }
     ],
     "GET /api/events?tournament_id=1": [
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "e",
-        "partitions": null,
-        "type": "ref",
-        "possible_keys": "TournamentID,VenueID,idx_event_sportid_eventdate",
-        "key": "TournamentID",
-        "key_len": "5",
-        "ref": "const",
-        "rows": 3,
-        "filtered": 100.0,
-        "Extra": "Using filesort"
-      },
-      {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "t",
-        "partitions": null,
-        "type": "const",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "const",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
-      },
-      {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "s",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.e.SportID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
-      },
-      {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "v",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.e.VenueID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track",
+        "label": "events by tournament",
+        "sql": "\n                    SELECT e.*, s.SportName, v.VenueName, t.TournamentName\n                    FROM Event e\n                    JOIN Sport s ON e.SportID = s.SportID\n                    JOIN Venue v ON e.VenueID = v.VenueID\n                    LEFT JOIN Tournament t ON e.TournamentID = t.TournamentID\n                    WHERE e.TournamentID = %s\n                    ORDER BY e.EventDate DESC\n                ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "e",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "VenueID,idx_event_sportid_eventdate,idx_event_tournamentid_eventdate",
+            "key": "idx_event_tournamentid_eventdate",
+            "key_len": "5",
+            "ref": "const",
+            "rows": 3,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "t",
+            "partitions": null,
+            "type": "const",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track.e.SportID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "v",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track.e.VenueID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       }
     ],
     "GET /api/events?sport_id=1": [
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "s",
-        "partitions": null,
-        "type": "const",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "const",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
-      },
+        "db": "olympia_track",
+        "label": "events by sport",
+        "sql": "\n                    SELECT e.*, s.SportName, v.VenueName, t.TournamentName\n                    FROM Event e\n                    JOIN Sport s ON e.SportID = s.SportID\n                    JOIN Venue v ON e.VenueID = v.VenueID\n                    LEFT JOIN Tournament t ON e.TournamentID = t.TournamentID\n                    WHERE e.SportID = 1\n                    ORDER BY e.EventDate DESC\n                ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "const",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "e",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "VenueID,idx_event_sportid_eventdate",
+            "key": "idx_event_sportid_eventdate",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 4,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "t",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track.e.TournamentID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "v",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track.e.VenueID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
+      }
+    ],
+    "GET /api/events/1 [admin]": [
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "e",
-        "partitions": null,
-        "type": "ref",
-        "possible_keys": "VenueID,idx_event_sportid_eventdate",
-        "key": "idx_event_sportid_eventdate",
-        "key_len": "4",
-        "ref": "const",
-        "rows": 4,
-        "filtered": 100.0,
-        "Extra": null
-      },
-      {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "t",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.e.TournamentID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
-      },
-      {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "v",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.e.VenueID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track",
+        "label": "event detail",
+        "sql": "\n                    SELECT e.*, s.SportName, v.VenueName, t.TournamentName\n                    FROM Event e\n                    JOIN Sport s ON e.SportID = s.SportID\n                    JOIN Venue v ON e.VenueID = v.VenueID\n                    LEFT JOIN Tournament t ON e.TournamentID = t.TournamentID\n                    WHERE e.EventID = %s\n                ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "e",
+            "partitions": null,
+            "type": "const",
+            "possible_keys": "PRIMARY,VenueID,idx_event_sportid_eventdate",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "const",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "v",
+            "partitions": null,
+            "type": "const",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "t",
+            "partitions": null,
+            "type": "const",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       }
     ],
     "GET /api/equipment/issues [admin]": [
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "e",
-        "partitions": null,
-        "type": "ALL",
-        "possible_keys": "PRIMARY",
-        "key": null,
-        "key_len": null,
-        "ref": null,
-        "rows": 15,
-        "filtered": 100.0,
-        "Extra": "Using temporary; Using filesort"
+        "db": "olympia_track_shard_0",
+        "label": "olympia_track_shard_0.issue fanout",
+        "sql": "\n                        SELECT ei.*, e.EquipmentName, m.Name AS MemberName\n                        FROM EquipmentIssue ei\n                        JOIN olympia_track.Equipment e ON ei.EquipmentID = e.EquipmentID\n                        JOIN Member m ON ei.MemberID = m.MemberID\n                        ORDER BY ei.IssueDate DESC\n                    ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "ei",
+            "partitions": null,
+            "type": "ALL",
+            "possible_keys": "idx_eqissue_member_date",
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": 6,
+            "filtered": 100.0,
+            "Extra": "Using filesort"
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "m",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_0.ei.MemberID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "e",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_0.ei.EquipmentID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       },
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "ei",
-        "partitions": null,
-        "type": "ref",
-        "possible_keys": "EquipmentID,MemberID",
-        "key": "EquipmentID",
-        "key_len": "4",
-        "ref": "olympia_track.e.EquipmentID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track_shard_1",
+        "label": "olympia_track_shard_1.issue fanout",
+        "sql": "\n                        SELECT ei.*, e.EquipmentName, m.Name AS MemberName\n                        FROM EquipmentIssue ei\n                        JOIN olympia_track.Equipment e ON ei.EquipmentID = e.EquipmentID\n                        JOIN Member m ON ei.MemberID = m.MemberID\n                        ORDER BY ei.IssueDate DESC\n                    ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "ei",
+            "partitions": null,
+            "type": "ALL",
+            "possible_keys": "idx_eqissue_member_date",
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": 8,
+            "filtered": 100.0,
+            "Extra": "Using filesort"
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "m",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_1.ei.MemberID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "e",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_1.ei.EquipmentID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       },
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "m",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.ei.MemberID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track_shard_2",
+        "label": "olympia_track_shard_2.issue fanout",
+        "sql": "\n                        SELECT ei.*, e.EquipmentName, m.Name AS MemberName\n                        FROM EquipmentIssue ei\n                        JOIN olympia_track.Equipment e ON ei.EquipmentID = e.EquipmentID\n                        JOIN Member m ON ei.MemberID = m.MemberID\n                        ORDER BY ei.IssueDate DESC\n                    ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "ei",
+            "partitions": null,
+            "type": "ALL",
+            "possible_keys": "idx_eqissue_member_date",
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": 5,
+            "filtered": 100.0,
+            "Extra": "Using filesort"
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "m",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_2.ei.MemberID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "e",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_2.ei.EquipmentID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       }
     ],
     "GET /api/equipment/issues [player]": [
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "m",
-        "partitions": null,
-        "type": "const",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "const",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": "Using filesort"
-      },
-      {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "ei",
-        "partitions": null,
-        "type": "ref",
-        "possible_keys": "EquipmentID,MemberID",
-        "key": "MemberID",
-        "key_len": "4",
-        "ref": "const",
-        "rows": 2,
-        "filtered": 100.0,
-        "Extra": null
-      },
-      {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "e",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.ei.EquipmentID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track_shard_1",
+        "label": "player issue lookup",
+        "sql": "\n                    SELECT ei.*, e.EquipmentName, m.Name AS MemberName\n                    FROM EquipmentIssue ei\n                    JOIN olympia_track.Equipment e ON ei.EquipmentID = e.EquipmentID\n                    JOIN Member m ON ei.MemberID = m.MemberID\n                    WHERE ei.MemberID = %s\n                    ORDER BY ei.IssueDate DESC\n                ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "m",
+            "partitions": null,
+            "type": "const",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "ei",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "idx_eqissue_member_date",
+            "key": "idx_eqissue_member_date",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 3,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "e",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_1.ei.EquipmentID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       }
     ],
     "GET /api/performance-logs [admin]": [
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "pl",
-        "partitions": null,
-        "type": "ALL",
-        "possible_keys": "SportID,idx_perflog_member_date",
-        "key": null,
-        "key_len": null,
-        "ref": null,
-        "rows": 20,
-        "filtered": 100.0,
-        "Extra": "Using filesort"
+        "db": "olympia_track_shard_0",
+        "label": "olympia_track_shard_0.performance fanout",
+        "sql": "\n                        SELECT pl.*, m.Name AS MemberName, s.SportName\n                        FROM PerformanceLog pl\n                        JOIN Member m ON pl.MemberID = m.MemberID\n                        JOIN olympia_track.Sport s ON pl.SportID = s.SportID\n                        ORDER BY pl.RecordDate DESC\n                    ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "pl",
+            "partitions": null,
+            "type": "ALL",
+            "possible_keys": "idx_perflog_member_date",
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": 6,
+            "filtered": 100.0,
+            "Extra": "Using filesort"
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "m",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_0.pl.MemberID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_0.pl.SportID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       },
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "s",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.pl.SportID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track_shard_1",
+        "label": "olympia_track_shard_1.performance fanout",
+        "sql": "\n                        SELECT pl.*, m.Name AS MemberName, s.SportName\n                        FROM PerformanceLog pl\n                        JOIN Member m ON pl.MemberID = m.MemberID\n                        JOIN olympia_track.Sport s ON pl.SportID = s.SportID\n                        ORDER BY pl.RecordDate DESC\n                    ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "pl",
+            "partitions": null,
+            "type": "ALL",
+            "possible_keys": "idx_perflog_member_date",
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": 8,
+            "filtered": 100.0,
+            "Extra": "Using filesort"
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "m",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_1.pl.MemberID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_1.pl.SportID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       },
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "m",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.pl.MemberID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track_shard_2",
+        "label": "olympia_track_shard_2.performance fanout",
+        "sql": "\n                        SELECT pl.*, m.Name AS MemberName, s.SportName\n                        FROM PerformanceLog pl\n                        JOIN Member m ON pl.MemberID = m.MemberID\n                        JOIN olympia_track.Sport s ON pl.SportID = s.SportID\n                        ORDER BY pl.RecordDate DESC\n                    ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "pl",
+            "partitions": null,
+            "type": "ALL",
+            "possible_keys": "idx_perflog_member_date",
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": 6,
+            "filtered": 100.0,
+            "Extra": "Using filesort"
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "m",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_2.pl.MemberID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_2.pl.SportID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       }
     ],
     "GET /api/performance-logs [coach]": [
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "<subquery2>",
-        "partitions": null,
-        "type": "ALL",
-        "possible_keys": null,
-        "key": null,
-        "key_len": null,
-        "ref": null,
-        "rows": null,
-        "filtered": 100.0,
-        "Extra": "Using temporary; Using filesort"
+        "db": "olympia_track_shard_0",
+        "label": "olympia_track_shard_0.coach performance",
+        "sql": "\n                        SELECT pl.*, m.Name AS MemberName, s.SportName\n                        FROM PerformanceLog pl\n                        JOIN Member m ON pl.MemberID = m.MemberID\n                        JOIN olympia_track.Sport s ON pl.SportID = s.SportID\n                        WHERE pl.MemberID IN (\n                            SELECT tm.MemberID\n                            FROM TeamMember tm\n                            JOIN olympia_track.Team t ON tm.TeamID = t.TeamID\n                            WHERE t.CoachID = %s\n                        )\n                        ORDER BY pl.RecordDate DESC\n                    ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "<subquery2>",
+            "partitions": null,
+            "type": "ALL",
+            "possible_keys": null,
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": null,
+            "filtered": 100.0,
+            "Extra": "Using temporary; Using filesort"
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "pl",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "idx_perflog_member_date",
+            "key": "idx_perflog_member_date",
+            "key_len": "4",
+            "ref": "<subquery2>.MemberID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "m",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "<subquery2>.MemberID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_0.pl.SportID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 2,
+            "select_type": "MATERIALIZED",
+            "table": "t",
+            "partitions": null,
+            "type": "ALL",
+            "possible_keys": "PRIMARY",
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": 14,
+            "filtered": 10.0,
+            "Extra": "Using where"
+          },
+          {
+            "id": 2,
+            "select_type": "MATERIALIZED",
+            "table": "tm",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "PRIMARY,idx_teammember_memberid_teamid,idx_teammember_teamid_memberid",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track.t.TeamID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": "Using index"
+          }
+        ]
       },
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "pl",
-        "partitions": null,
-        "type": "ref",
-        "possible_keys": "SportID,idx_perflog_member_date",
-        "key": "idx_perflog_member_date",
-        "key_len": "4",
-        "ref": "<subquery2>.MemberID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track_shard_1",
+        "label": "olympia_track_shard_1.coach performance",
+        "sql": "\n                        SELECT pl.*, m.Name AS MemberName, s.SportName\n                        FROM PerformanceLog pl\n                        JOIN Member m ON pl.MemberID = m.MemberID\n                        JOIN olympia_track.Sport s ON pl.SportID = s.SportID\n                        WHERE pl.MemberID IN (\n                            SELECT tm.MemberID\n                            FROM TeamMember tm\n                            JOIN olympia_track.Team t ON tm.TeamID = t.TeamID\n                            WHERE t.CoachID = %s\n                        )\n                        ORDER BY pl.RecordDate DESC\n                    ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "<subquery2>",
+            "partitions": null,
+            "type": "ALL",
+            "possible_keys": null,
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": null,
+            "filtered": 0.0,
+            "Extra": "Using temporary; Using filesort"
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "m",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "<subquery2>.MemberID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "pl",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "idx_perflog_member_date",
+            "key": "idx_perflog_member_date",
+            "key_len": "4",
+            "ref": "<subquery2>.MemberID",
+            "rows": 2,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_1.pl.SportID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 2,
+            "select_type": "MATERIALIZED",
+            "table": "tm",
+            "partitions": null,
+            "type": "index",
+            "possible_keys": "PRIMARY,idx_teammember_memberid_teamid,idx_teammember_teamid_memberid",
+            "key": "idx_teammember_memberid_teamid",
+            "key_len": "8",
+            "ref": null,
+            "rows": 7,
+            "filtered": 100.0,
+            "Extra": "Using index"
+          },
+          {
+            "id": 2,
+            "select_type": "MATERIALIZED",
+            "table": "t",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_1.tm.TeamID",
+            "rows": 1,
+            "filtered": 10.0,
+            "Extra": "Using where"
+          }
+        ]
       },
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "s",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.pl.SportID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
-      },
-      {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "m",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "<subquery2>.MemberID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
-      },
-      {
-        "id": 2,
-        "select_type": "MATERIALIZED",
-        "table": "t",
-        "partitions": null,
-        "type": "ref",
-        "possible_keys": "PRIMARY,CoachID",
-        "key": "CoachID",
-        "key_len": "5",
-        "ref": "const",
-        "rows": 4,
-        "filtered": 100.0,
-        "Extra": "Using index"
-      },
-      {
-        "id": 2,
-        "select_type": "MATERIALIZED",
-        "table": "tm",
-        "partitions": null,
-        "type": "ref",
-        "possible_keys": "PRIMARY,idx_teammember_memberid",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.t.TeamID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": "Using index"
+        "db": "olympia_track_shard_2",
+        "label": "olympia_track_shard_2.coach performance",
+        "sql": "\n                        SELECT pl.*, m.Name AS MemberName, s.SportName\n                        FROM PerformanceLog pl\n                        JOIN Member m ON pl.MemberID = m.MemberID\n                        JOIN olympia_track.Sport s ON pl.SportID = s.SportID\n                        WHERE pl.MemberID IN (\n                            SELECT tm.MemberID\n                            FROM TeamMember tm\n                            JOIN olympia_track.Team t ON tm.TeamID = t.TeamID\n                            WHERE t.CoachID = %s\n                        )\n                        ORDER BY pl.RecordDate DESC\n                    ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "<subquery2>",
+            "partitions": null,
+            "type": "ALL",
+            "possible_keys": null,
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": null,
+            "filtered": 100.0,
+            "Extra": "Using temporary; Using filesort"
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "m",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "<subquery2>.MemberID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "pl",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "idx_perflog_member_date",
+            "key": "idx_perflog_member_date",
+            "key_len": "4",
+            "ref": "<subquery2>.MemberID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_2.pl.SportID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 2,
+            "select_type": "MATERIALIZED",
+            "table": "t",
+            "partitions": null,
+            "type": "ALL",
+            "possible_keys": "PRIMARY",
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": 14,
+            "filtered": 10.0,
+            "Extra": "Using where"
+          },
+          {
+            "id": 2,
+            "select_type": "MATERIALIZED",
+            "table": "tm",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "PRIMARY,idx_teammember_memberid_teamid,idx_teammember_teamid_memberid",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track.t.TeamID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": "Using index"
+          }
+        ]
       }
     ],
     "GET /api/performance-logs [player]": [
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "m",
-        "partitions": null,
-        "type": "const",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "const",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
-      },
-      {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "pl",
-        "partitions": null,
-        "type": "ref",
-        "possible_keys": "SportID,idx_perflog_member_date",
-        "key": "idx_perflog_member_date",
-        "key_len": "4",
-        "ref": "const",
-        "rows": 5,
-        "filtered": 100.0,
-        "Extra": null
-      },
-      {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "s",
-        "partitions": null,
-        "type": "eq_ref",
-        "possible_keys": "PRIMARY",
-        "key": "PRIMARY",
-        "key_len": "4",
-        "ref": "olympia_track.pl.SportID",
-        "rows": 1,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track_shard_1",
+        "label": "player performance",
+        "sql": "\n                    SELECT pl.*, m.Name AS MemberName, s.SportName\n                    FROM PerformanceLog pl\n                    JOIN Member m ON pl.MemberID = m.MemberID\n                    JOIN olympia_track.Sport s ON pl.SportID = s.SportID\n                    WHERE pl.MemberID = %s\n                    ORDER BY pl.RecordDate DESC\n                ",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "m",
+            "partitions": null,
+            "type": "const",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "pl",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "idx_perflog_member_date",
+            "key": "idx_perflog_member_date",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 5,
+            "filtered": 100.0,
+            "Extra": null
+          },
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "s",
+            "partitions": null,
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "olympia_track_shard_1.pl.SportID",
+            "rows": 1,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       }
     ],
     "GET /api/medical-records/1 [admin]": [
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "MedicalRecord",
-        "partitions": null,
-        "type": "ref",
-        "possible_keys": "idx_medical_member_date",
-        "key": "idx_medical_member_date",
-        "key_len": "4",
-        "ref": "const",
-        "rows": 2,
-        "filtered": 100.0,
-        "Extra": null
+        "db": "olympia_track_shard_1",
+        "label": "player medical",
+        "sql": "SELECT * FROM MedicalRecord WHERE MemberID = %s ORDER BY DiagnosisDate DESC",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "MedicalRecord",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "idx_medical_member_date",
+            "key": "idx_medical_member_date",
+            "key_len": "4",
+            "ref": "const",
+            "rows": 2,
+            "filtered": 100.0,
+            "Extra": null
+          }
+        ]
       }
     ],
     "GET /admin/audit-log": [
       {
-        "id": 1,
-        "select_type": "SIMPLE",
-        "table": "audit_log",
-        "partitions": null,
-        "type": "index",
-        "possible_keys": null,
-        "key": "PRIMARY",
-        "key_len": "8",
-        "ref": null,
-        "rows": 100,
-        "filtered": 100.0,
-        "Extra": "Backward index scan"
+        "db": "olympia_auth",
+        "label": "audit log",
+        "sql": "SELECT * FROM audit_log ORDER BY log_id DESC LIMIT %s",
+        "plan": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "audit_log",
+            "partitions": null,
+            "type": "index",
+            "possible_keys": null,
+            "key": "PRIMARY",
+            "key_len": "8",
+            "ref": null,
+            "rows": 100,
+            "filtered": 100.0,
+            "Extra": "Backward index scan"
+          }
+        ]
       }
     ]
   }

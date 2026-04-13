@@ -68,7 +68,12 @@ DB_CONFIG_TRACK = {
 DB_CONFIG_META = DB_CONFIG_TRACK
 DB_CONFIG_SHARDS = [_db_config(database_name) for database_name in TRACK_SHARD_DBS]
 
-DB_POOL_SIZE = _env_int("DB_POOL_SIZE", 32)
+# Total potential pooled connections is roughly DB_POOL_SIZE * (2 + SHARD_COUNT).
+# Keep this conservative by default so local MySQL max_connections is not exhausted.
+DB_POOL_SIZE = _env_int("DB_POOL_SIZE", 8)
+AUTH_DB_POOL_SIZE = _env_int("AUTH_DB_POOL_SIZE", min(DB_POOL_SIZE, 16))
+META_DB_POOL_SIZE = _env_int("META_DB_POOL_SIZE", min(DB_POOL_SIZE, 16))
+SHARD_DB_POOL_SIZE = _env_int("SHARD_DB_POOL_SIZE", min(DB_POOL_SIZE, 8))
 
 JWT_SECRET       = os.getenv("JWT_SECRET", "change-me")
 

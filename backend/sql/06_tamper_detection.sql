@@ -13,9 +13,6 @@ CREATE TABLE IF NOT EXISTS direct_modification_log (
     details      TEXT
 );
 
-GRANT INSERT ON olympia_auth.direct_modification_log TO 'olympia_app'@'localhost';
-GRANT SELECT ON olympia_auth.direct_modification_log TO 'olympia_app'@'localhost';
-
 DELIMITER //
 
 DROP TRIGGER IF EXISTS `olympia_track`.`olympia_track_Sport_direct_insert`//

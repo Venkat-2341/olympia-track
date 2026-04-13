@@ -176,11 +176,12 @@ def fq(db: str, table: str) -> str:
     return f"`{db}`.`{table}`"
 
 
-def ensure_databases() -> None:
+def ensure_databases(include_legacy: bool = False) -> None:
     conn = connect()
     cur = conn.cursor()
     try:
-        cur.execute(f"CREATE DATABASE IF NOT EXISTS `{LEGACY_DB}`")
+        if include_legacy:
+            cur.execute(f"CREATE DATABASE IF NOT EXISTS `{LEGACY_DB}`")
         for shard_db in SHARD_DBS:
             cur.execute(f"CREATE DATABASE IF NOT EXISTS `{shard_db}`")
         conn.commit()
@@ -533,7 +534,7 @@ def _drop_member_foreign_keys_from_team() -> None:
 
 
 def archive_source_tables() -> None:
-    ensure_databases()
+    ensure_databases(include_legacy=True)
     _drop_member_foreign_keys_from_team()
     conn = connect()
     cur = conn.cursor()
@@ -568,7 +569,7 @@ def main() -> None:
     args = parser.parse_args()
 
     print("Preparing shard topology...")
-    ensure_databases()
+    ensure_databases(include_legacy=not (args.skip_archive or args.verify_only))
     ensure_metadata_tables()
     ensure_shard_tables()
 

@@ -126,6 +126,7 @@ cp backend/.env.example backend/.env
 
 # 3. bootstrap the sharded schema
 cd backend
+mysql -u root -p < sql/00_admin_prereqs.sql   # one-time admin setup
 python sql/generate_tamper_triggers.py
 mysql -u olympia_app -p < sql/01_core_tables.sql
 mysql -u olympia_app -p < sql/02_project_tables.sql

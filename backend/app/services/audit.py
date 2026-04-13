@@ -44,7 +44,7 @@ def _compute_entry_hash(
 
 
 def write_audit_log(
-    _db,
+    db,
     user_id,
     username: str,
     action: str,
@@ -55,9 +55,12 @@ def write_audit_log(
     ip_address: str,
 ) -> None:
     with _audit_lock:
-        conn = mysql.connector.connect(**DB_CONFIG_AUTH)
-        conn.autocommit = True
-        db = conn.cursor(dictionary=True)
+        conn = None
+        owns_cursor = db is None
+        if owns_cursor:
+            conn = mysql.connector.connect(**DB_CONFIG_AUTH)
+            conn.autocommit = True
+            db = conn.cursor(dictionary=True)
         try:
             db.execute("SELECT entry_hash FROM audit_log ORDER BY log_id DESC LIMIT 1")
             last = db.fetchone()
@@ -86,8 +89,10 @@ def write_audit_log(
                 f"{ts} | {username} | {action} | {table_name} | {status} | hash={entry_hash}"
             )
         finally:
-            db.close()
-            conn.close()
+            if owns_cursor and db is not None:
+                db.close()
+            if conn is not None:
+                conn.close()
 
 
 def verify_audit_chain(db) -> dict:

@@ -7,10 +7,12 @@ import mysql.connector
 import mysql.connector.pooling
 
 from app.config import (
+    AUTH_DB_POOL_SIZE,
     DB_CONFIG_AUTH,
     DB_CONFIG_META,
     DB_CONFIG_SHARDS,
-    DB_POOL_SIZE,
+    META_DB_POOL_SIZE,
+    SHARD_DB_POOL_SIZE,
     TRACK_SHARD_DBS,
 )
 
@@ -20,28 +22,33 @@ if not _api_secret:
         "API_CONTEXT_SECRET is required so database tamper-detection triggers can recognize API writes."
     )
 
-_auth_pool = mysql.connector.pooling.MySQLConnectionPool(
-    pool_name="olympia_auth_pool",
-    pool_size=DB_POOL_SIZE,
-    **DB_CONFIG_AUTH,
-)
+_auth_pool = None
+_meta_pool = None
+_track_pool = None
+_shard_pools = {}
 
-_meta_pool = mysql.connector.pooling.MySQLConnectionPool(
-    pool_name="olympia_track_meta_pool",
-    pool_size=DB_POOL_SIZE,
-    **DB_CONFIG_META,
-)
 
-_track_pool = _meta_pool
+def get_auth_pool():
+    global _auth_pool
+    if _auth_pool is None:
+        _auth_pool = mysql.connector.pooling.MySQLConnectionPool(
+            pool_name="olympia_auth_pool",
+            pool_size=AUTH_DB_POOL_SIZE,
+            **DB_CONFIG_AUTH,
+        )
+    return _auth_pool
 
-_shard_pools = {
-    shard_id: mysql.connector.pooling.MySQLConnectionPool(
-        pool_name=f"olympia_track_shard_{shard_id}_pool",
-        pool_size=DB_POOL_SIZE,
-        **config,
-    )
-    for shard_id, config in enumerate(DB_CONFIG_SHARDS)
-}
+
+def get_meta_pool():
+    global _meta_pool, _track_pool
+    if _meta_pool is None:
+        _meta_pool = mysql.connector.pooling.MySQLConnectionPool(
+            pool_name="olympia_track_meta_pool",
+            pool_size=META_DB_POOL_SIZE,
+            **DB_CONFIG_META,
+        )
+        _track_pool = _meta_pool
+    return _meta_pool
 
 
 def apply_api_context(cursor) -> None:
@@ -77,17 +84,17 @@ def _get_cursor(pool):
 
 def get_auth_db():
     """FastAPI dependency that yields a cursor into olympia_auth."""
-    yield from _get_cursor(_auth_pool)
+    yield from _get_cursor(get_auth_pool())
 
 
 def get_track_db():
     """FastAPI dependency that yields a cursor into the global metadata DB."""
-    yield from _get_cursor(_meta_pool)
+    yield from _get_cursor(get_meta_pool())
 
 
 def get_meta_db():
     """Alias for the global metadata DB dependency."""
-    yield from _get_cursor(_meta_pool)
+    yield from _get_cursor(get_meta_pool())
 
 
 def get_cross_db():
@@ -96,15 +103,20 @@ def get_cross_db():
     Default DB: olympia_auth, so auth tables can remain unqualified.
     Metadata/shard tables should be referenced with fully qualified names.
     """
-    conn = mysql.connector.connect(**DB_CONFIG_AUTH)
+    conn = get_auth_pool().get_connection()
     yield from _yield_cursor(conn)
 
 
 def get_shard_pool(shard_id: int):
-    try:
-        return _shard_pools[shard_id]
-    except KeyError as exc:
-        raise ValueError(f"Unknown shard_id {shard_id}") from exc
+    if shard_id < 0 or shard_id >= len(DB_CONFIG_SHARDS):
+        raise ValueError(f"Unknown shard_id {shard_id}")
+    if shard_id not in _shard_pools:
+        _shard_pools[shard_id] = mysql.connector.pooling.MySQLConnectionPool(
+            pool_name=f"olympia_track_shard_{shard_id}_pool",
+            pool_size=SHARD_DB_POOL_SIZE,
+            **DB_CONFIG_SHARDS[shard_id],
+        )
+    return _shard_pools[shard_id]
 
 
 def get_shard_db_name(shard_id: int) -> str:
@@ -133,7 +145,7 @@ def shard_cursor(shard_id: int):
 
 @contextmanager
 def meta_cursor():
-    conn = _meta_pool.get_connection()
+    conn = get_meta_pool().get_connection()
     cursor = _open_cursor(conn)
     try:
         yield conn, cursor
@@ -161,8 +173,8 @@ def ping_database(pool) -> None:
 
 def ping_track_topology() -> dict[str, str]:
     statuses = {DB_CONFIG_META["database"]: "ok"}
-    ping_database(_meta_pool)
-    for shard_id, pool in _shard_pools.items():
-        ping_database(pool)
+    ping_database(get_meta_pool())
+    for shard_id in range(len(DB_CONFIG_SHARDS)):
+        ping_database(get_shard_pool(shard_id))
         statuses[get_shard_db_name(shard_id)] = "ok"
     return statuses

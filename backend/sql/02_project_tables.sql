@@ -1,4 +1,3 @@
-DROP DATABASE IF EXISTS olympia_track_legacy;
 DROP DATABASE IF EXISTS olympia_track_shard_0;
 DROP DATABASE IF EXISTS olympia_track_shard_1;
 DROP DATABASE IF EXISTS olympia_track_shard_2;
@@ -8,7 +7,6 @@ CREATE DATABASE olympia_track;
 CREATE DATABASE olympia_track_shard_0;
 CREATE DATABASE olympia_track_shard_1;
 CREATE DATABASE olympia_track_shard_2;
-CREATE DATABASE olympia_track_legacy;
 
 USE olympia_track;
 

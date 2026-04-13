@@ -1,91 +1,171 @@
 
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
 GET /api/members [admin]
-────────────────────────────────────────────────────────────
-  table=Member | type=index | possible_keys=None | key=PRIMARY | rows=20 | Extra=None
+------------------------------------------------------------
+[db=olympia_track_shard_0] olympia_track_shard_0.Member fanout
+  table=Member | type=index | possible_keys=None | key=PRIMARY | rows=6 | Extra=None
+[db=olympia_track_shard_1] olympia_track_shard_1.Member fanout
+  table=Member | type=index | possible_keys=None | key=PRIMARY | rows=7 | Extra=None
+[db=olympia_track_shard_2] olympia_track_shard_2.Member fanout
+  table=Member | type=index | possible_keys=None | key=PRIMARY | rows=7 | Extra=None
 
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
 GET /api/members/1 [admin]
-────────────────────────────────────────────────────────────
-  table=tm | type=ref | possible_keys=PRIMARY,idx_teammember_memberid | key=idx_teammember_memberid | rows=2 | Extra=None
+------------------------------------------------------------
+[db=olympia_track_shard_1] member lookup
+  table=Member | type=const | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+[db=olympia_track_shard_1] member teams
+  table=tm | type=ref | possible_keys=PRIMARY,idx_teammember_memberid_teamid,idx_teammember_teamid_memberid | key=idx_teammember_memberid_teamid | rows=2 | Extra=None
   table=t | type=eq_ref | possible_keys=PRIMARY,SportID | key=PRIMARY | rows=1 | Extra=None
   table=s | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+[db=olympia_track_shard_1] member performance
+  table=pl | type=ref | possible_keys=idx_perflog_member_date | key=idx_perflog_member_date | rows=5 | Extra=None
+  table=s | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+[db=olympia_track_shard_1] member medical
+  table=MedicalRecord | type=ref | possible_keys=idx_medical_member_date | key=idx_medical_member_date | rows=2 | Extra=None
 
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
 GET /api/teams [admin]
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
+[db=olympia_track] global teams
   table=s | type=index | possible_keys=PRIMARY | key=SportName | rows=8 | Extra=Using index; Using temporary; Using filesort
   table=t | type=ref | possible_keys=SportID | key=SportID | rows=1 | Extra=None
+  table=md | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+
+------------------------------------------------------------
+GET /api/teams/1 [admin]
+------------------------------------------------------------
+[db=olympia_track] team header
+  table=t | type=const | possible_keys=PRIMARY,SportID | key=PRIMARY | rows=1 | Extra=None
+  table=s | type=const | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+  table=md | type=const | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+[db=olympia_track_shard_0] olympia_track_shard_0.roster shard
+  table=tm | type=ref | possible_keys=PRIMARY,idx_teammember_memberid_teamid,idx_teammember_teamid_memberid | key=PRIMARY | rows=1 | Extra=None
+  table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+[db=olympia_track_shard_1] olympia_track_shard_1.roster shard
+  table=tm | type=ref | possible_keys=PRIMARY,idx_teammember_memberid_teamid,idx_teammember_teamid_memberid | key=PRIMARY | rows=1 | Extra=None
+  table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+[db=olympia_track_shard_2] olympia_track_shard_2.roster shard
+  table=tm | type=ref | possible_keys=PRIMARY,idx_teammember_memberid_teamid,idx_teammember_teamid_memberid | key=PRIMARY | rows=1 | Extra=None
   table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
 
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
 GET /api/events [admin]
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
+[db=olympia_track] events list
   table=s | type=index | possible_keys=PRIMARY | key=SportName | rows=8 | Extra=Using index; Using temporary; Using filesort
   table=e | type=ref | possible_keys=VenueID,idx_event_sportid_eventdate | key=idx_event_sportid_eventdate | rows=1 | Extra=None
   table=v | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
   table=t | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
 
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
 GET /api/events?tournament_id=1
-────────────────────────────────────────────────────────────
-  table=e | type=ref | possible_keys=TournamentID,VenueID,idx_event_sportid_eventdate | key=TournamentID | rows=3 | Extra=Using filesort
+------------------------------------------------------------
+[db=olympia_track] events by tournament
+  table=e | type=ref | possible_keys=VenueID,idx_event_sportid_eventdate,idx_event_tournamentid_eventdate | key=idx_event_tournamentid_eventdate | rows=3 | Extra=None
   table=t | type=const | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
   table=s | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
   table=v | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
 
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
 GET /api/events?sport_id=1
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
+[db=olympia_track] events by sport
   table=s | type=const | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
   table=e | type=ref | possible_keys=VenueID,idx_event_sportid_eventdate | key=idx_event_sportid_eventdate | rows=4 | Extra=None
   table=t | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
   table=v | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
 
-────────────────────────────────────────────────────────────
-GET /api/equipment/issues [admin]
-────────────────────────────────────────────────────────────
-  table=e | type=ALL | possible_keys=PRIMARY | key=None | rows=15 | Extra=Using temporary; Using filesort
-  table=ei | type=ref | possible_keys=EquipmentID,MemberID | key=EquipmentID | rows=1 | Extra=None
-  table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+------------------------------------------------------------
+GET /api/events/1 [admin]
+------------------------------------------------------------
+[db=olympia_track] event detail
+  table=e | type=const | possible_keys=PRIMARY,VenueID,idx_event_sportid_eventdate | key=PRIMARY | rows=1 | Extra=None
+  table=s | type=const | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+  table=v | type=const | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+  table=t | type=const | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
 
-────────────────────────────────────────────────────────────
-GET /api/equipment/issues [player]
-────────────────────────────────────────────────────────────
-  table=m | type=const | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=Using filesort
-  table=ei | type=ref | possible_keys=EquipmentID,MemberID | key=MemberID | rows=2 | Extra=None
+------------------------------------------------------------
+GET /api/equipment/issues [admin]
+------------------------------------------------------------
+[db=olympia_track_shard_0] olympia_track_shard_0.issue fanout
+  table=ei | type=ALL | possible_keys=idx_eqissue_member_date | key=None | rows=6 | Extra=Using filesort
+  table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+  table=e | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+[db=olympia_track_shard_1] olympia_track_shard_1.issue fanout
+  table=ei | type=ALL | possible_keys=idx_eqissue_member_date | key=None | rows=8 | Extra=Using filesort
+  table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+  table=e | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+[db=olympia_track_shard_2] olympia_track_shard_2.issue fanout
+  table=ei | type=ALL | possible_keys=idx_eqissue_member_date | key=None | rows=5 | Extra=Using filesort
+  table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
   table=e | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
 
-────────────────────────────────────────────────────────────
-GET /api/performance-logs [admin]
-────────────────────────────────────────────────────────────
-  table=pl | type=ALL | possible_keys=SportID,idx_perflog_member_date | key=None | rows=20 | Extra=Using filesort
-  table=s | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
-  table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
-
-────────────────────────────────────────────────────────────
-GET /api/performance-logs [coach]
-────────────────────────────────────────────────────────────
-  table=<subquery2> | type=ALL | possible_keys=None | key=None | rows=None | Extra=Using temporary; Using filesort
-  table=pl | type=ref | possible_keys=SportID,idx_perflog_member_date | key=idx_perflog_member_date | rows=1 | Extra=None
-  table=s | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
-  table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
-  table=t | type=ref | possible_keys=PRIMARY,CoachID | key=CoachID | rows=4 | Extra=Using index
-  table=tm | type=ref | possible_keys=PRIMARY,idx_teammember_memberid | key=PRIMARY | rows=1 | Extra=Using index
-
-────────────────────────────────────────────────────────────
-GET /api/performance-logs [player]
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
+GET /api/equipment/issues [player]
+------------------------------------------------------------
+[db=olympia_track_shard_1] player issue lookup
   table=m | type=const | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
-  table=pl | type=ref | possible_keys=SportID,idx_perflog_member_date | key=idx_perflog_member_date | rows=5 | Extra=None
+  table=ei | type=ref | possible_keys=idx_eqissue_member_date | key=idx_eqissue_member_date | rows=3 | Extra=None
+  table=e | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+
+------------------------------------------------------------
+GET /api/performance-logs [admin]
+------------------------------------------------------------
+[db=olympia_track_shard_0] olympia_track_shard_0.performance fanout
+  table=pl | type=ALL | possible_keys=idx_perflog_member_date | key=None | rows=6 | Extra=Using filesort
+  table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+  table=s | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+[db=olympia_track_shard_1] olympia_track_shard_1.performance fanout
+  table=pl | type=ALL | possible_keys=idx_perflog_member_date | key=None | rows=8 | Extra=Using filesort
+  table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+  table=s | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+[db=olympia_track_shard_2] olympia_track_shard_2.performance fanout
+  table=pl | type=ALL | possible_keys=idx_perflog_member_date | key=None | rows=6 | Extra=Using filesort
+  table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
   table=s | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
 
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
+GET /api/performance-logs [coach]
+------------------------------------------------------------
+[db=olympia_track_shard_0] olympia_track_shard_0.coach performance
+  table=<subquery2> | type=ALL | possible_keys=None | key=None | rows=None | Extra=Using temporary; Using filesort
+  table=pl | type=ref | possible_keys=idx_perflog_member_date | key=idx_perflog_member_date | rows=1 | Extra=None
+  table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+  table=s | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+  table=t | type=ALL | possible_keys=PRIMARY | key=None | rows=14 | Extra=Using where
+  table=tm | type=ref | possible_keys=PRIMARY,idx_teammember_memberid_teamid,idx_teammember_teamid_memberid | key=PRIMARY | rows=1 | Extra=Using index
+[db=olympia_track_shard_1] olympia_track_shard_1.coach performance
+  table=<subquery2> | type=ALL | possible_keys=None | key=None | rows=None | Extra=Using temporary; Using filesort
+  table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+  table=pl | type=ref | possible_keys=idx_perflog_member_date | key=idx_perflog_member_date | rows=2 | Extra=None
+  table=s | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+  table=tm | type=index | possible_keys=PRIMARY,idx_teammember_memberid_teamid,idx_teammember_teamid_memberid | key=idx_teammember_memberid_teamid | rows=7 | Extra=Using index
+  table=t | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=Using where
+[db=olympia_track_shard_2] olympia_track_shard_2.coach performance
+  table=<subquery2> | type=ALL | possible_keys=None | key=None | rows=None | Extra=Using temporary; Using filesort
+  table=m | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+  table=pl | type=ref | possible_keys=idx_perflog_member_date | key=idx_perflog_member_date | rows=1 | Extra=None
+  table=s | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+  table=t | type=ALL | possible_keys=PRIMARY | key=None | rows=14 | Extra=Using where
+  table=tm | type=ref | possible_keys=PRIMARY,idx_teammember_memberid_teamid,idx_teammember_teamid_memberid | key=PRIMARY | rows=1 | Extra=Using index
+
+------------------------------------------------------------
+GET /api/performance-logs [player]
+------------------------------------------------------------
+[db=olympia_track_shard_1] player performance
+  table=m | type=const | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+  table=pl | type=ref | possible_keys=idx_perflog_member_date | key=idx_perflog_member_date | rows=5 | Extra=None
+  table=s | type=eq_ref | possible_keys=PRIMARY | key=PRIMARY | rows=1 | Extra=None
+
+------------------------------------------------------------
 GET /api/medical-records/1 [admin]
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
+[db=olympia_track_shard_1] player medical
   table=MedicalRecord | type=ref | possible_keys=idx_medical_member_date | key=idx_medical_member_date | rows=2 | Extra=None
 
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
 GET /admin/audit-log
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
+[db=olympia_auth] audit log
   table=audit_log | type=index | possible_keys=None | key=PRIMARY | rows=100 | Extra=Backward index scan
