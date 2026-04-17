@@ -7,7 +7,7 @@ from typing import Iterable, Optional
 from fastapi import HTTPException, Request
 
 from app.config import SHARD_COUNT, SHARD_DEBUG, TRACK_META_DB, TRACK_SHARD_DBS
-from app.database import get_shard_db_name, shard_cursor
+from app.database import get_shard_db_name, meta_cursor, shard_cursor
 
 
 MEMBER_DIRECTORY_TABLE = "member_directory"
@@ -177,47 +177,77 @@ def group_member_ids_by_shard(member_ids: Iterable[int]) -> dict[int, list[int]]
 
 def coach_manages_member(coach_id: int, member_id: int) -> bool:
     shard_id = compute_shard_id(member_id)
-    row = query_shard_one(
+    team_rows = query_shard_all(
         shard_id,
-        f"""
-        SELECT 1
-        FROM TeamMember tm
-        JOIN {meta_table("Team")} t ON tm.TeamID = t.TeamID
-        WHERE tm.MemberID = %s AND t.CoachID = %s
-        LIMIT 1
-        """,
-        (member_id, coach_id),
+        "SELECT DISTINCT TeamID FROM TeamMember WHERE MemberID = %s",
+        (member_id,),
     )
-    return row is not None
+    team_ids = [row["TeamID"] for row in team_rows]
+    if not team_ids:
+        return False
+    with meta_cursor() as (_, db):
+        db.execute(
+            f"""
+            SELECT 1
+            FROM Team
+            WHERE CoachID = %s AND TeamID IN ({placeholders(team_ids)})
+            LIMIT 1
+            """,
+            (coach_id, *team_ids),
+        )
+        return db.fetchone() is not None
 
 
 def list_managed_member_ids(coach_id: int) -> list[int]:
+    with meta_cursor() as (_, db):
+        db.execute("SELECT TeamID FROM Team WHERE CoachID = %s", (coach_id,))
+        team_ids = [row["TeamID"] for row in db.fetchall()]
+    if not team_ids:
+        return []
+
     member_ids: set[int] = set()
     sql = f"""
-        SELECT DISTINCT tm.MemberID
-        FROM TeamMember tm
-        JOIN {meta_table("Team")} t ON tm.TeamID = t.TeamID
-        WHERE t.CoachID = %s
+        SELECT DISTINCT MemberID
+        FROM TeamMember
+        WHERE TeamID IN ({placeholders(team_ids)})
     """
     for shard_id in shard_ids():
-        for row in query_shard_all(shard_id, sql, (coach_id,)):
+        for row in query_shard_all(shard_id, sql, tuple(team_ids)):
             member_ids.add(row["MemberID"])
     return sorted(member_ids)
 
 
 def list_member_team_rows(member_id: int) -> list[dict]:
     shard_id = compute_shard_id(member_id)
-    rows = query_shard_all(
+    team_members = query_shard_all(
         shard_id,
-        f"""
-        SELECT t.TeamID, t.TeamName, tm.Position, tm.IsCaptain, s.SportName
-        FROM TeamMember tm
-        JOIN {meta_table("Team")} t ON tm.TeamID = t.TeamID
-        JOIN {meta_table("Sport")} s ON t.SportID = s.SportID
-        WHERE tm.MemberID = %s
+        """
+        SELECT TeamID, Position, IsCaptain
+        FROM TeamMember
+        WHERE MemberID = %s
         """,
         (member_id,),
     )
+    if not team_members:
+        return []
+
+    team_ids = [row["TeamID"] for row in team_members]
+    with meta_cursor() as (_, db):
+        db.execute(
+            f"""
+            SELECT t.TeamID, t.TeamName, s.SportName
+            FROM Team t
+            JOIN Sport s ON t.SportID = s.SportID
+            WHERE t.TeamID IN ({placeholders(team_ids)})
+            """,
+            tuple(team_ids),
+        )
+        team_lookup = {row["TeamID"]: row for row in db.fetchall()}
+
+    rows = []
+    for team_member in team_members:
+        team = team_lookup.get(team_member["TeamID"], {})
+        rows.append({**team_member, **team})
     rows.sort(key=lambda row: row["TeamID"])
     stringify_dates(rows)
     return rows
@@ -279,9 +309,8 @@ def list_issue_rows_for_member_ids(member_ids: Optional[list[int]], *, active_on
         where_clauses.append("ei.ReturnDate IS NULL")
     where_sql = " AND ".join(where_clauses) if where_clauses else "1 = 1"
     sql = f"""
-        SELECT ei.*, e.EquipmentName, m.Name AS MemberName
+        SELECT ei.*, m.Name AS MemberName
         FROM EquipmentIssue ei
-        JOIN {meta_table("Equipment")} e ON ei.EquipmentID = e.EquipmentID
         JOIN Member m ON ei.MemberID = m.MemberID
         WHERE {where_sql}
     """
@@ -289,6 +318,23 @@ def list_issue_rows_for_member_ids(member_ids: Optional[list[int]], *, active_on
     if member_ids is not None:
         shard_subset = group_member_ids_by_shard(member_ids).keys()
     rows = fanout_rows(sql, tuple(params), shard_subset=shard_subset)
+    equipment_ids = sorted({row["EquipmentID"] for row in rows})
+    if equipment_ids:
+        with meta_cursor() as (_, db):
+            db.execute(
+                f"""
+                SELECT EquipmentID, EquipmentName
+                FROM Equipment
+                WHERE EquipmentID IN ({placeholders(equipment_ids)})
+                """,
+                tuple(equipment_ids),
+            )
+            equipment_lookup = {
+                row["EquipmentID"]: row["EquipmentName"]
+                for row in db.fetchall()
+            }
+        for row in rows:
+            row["EquipmentName"] = equipment_lookup.get(row["EquipmentID"])
     rows.sort(key=lambda row: (row["IssueDate"], row["IssueID"]), reverse=True)
     stringify_dates(rows)
     return rows

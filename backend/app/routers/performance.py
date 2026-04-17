@@ -6,8 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from app.auth.dependencies import get_current_user, require_admin_or_coach
-from app.config import TRACK_META_DB, TRACK_SHARD_DBS
-from app.database import get_auth_db, get_track_db
+from app.config import TRACK_META_DB
+from app.database import get_auth_db, get_track_db, meta_cursor, shard_cursor
 from app.services.audit import write_audit_log
 from app.services.id_generation import allocate_global_id
 from app.services.rbac import assert_coach_manages_member
@@ -18,7 +18,6 @@ from app.services.sharding import (
     fanout_rows,
     group_member_ids_by_shard,
     list_managed_member_ids,
-    meta_table,
     placeholders,
     query_shard_one,
     require_locator,
@@ -47,10 +46,6 @@ class PerfLogUpdate(BaseModel):
     record_date: Optional[str] = None
 
 
-def _performance_table(shard_id: int) -> str:
-    return f"{TRACK_SHARD_DBS[shard_id]}.PerformanceLog"
-
-
 def _validate_record_date(record_date: str) -> None:
     parsed_date = parse_iso_date(record_date, "Record date")
     validate_not_future(parsed_date, "Record date")
@@ -63,25 +58,39 @@ def _ensure_sport_exists(track_db, sport_id: int) -> None:
 
 
 def _get_performance_log_row(shard_id: int, log_id: int) -> dict | None:
-    return query_shard_one(
+    row = query_shard_one(
         shard_id,
-        f"""
-        SELECT pl.*, m.Name AS MemberName, s.SportName
+        """
+        SELECT pl.*, m.Name AS MemberName
         FROM PerformanceLog pl
         JOIN Member m ON pl.MemberID = m.MemberID
-        JOIN {meta_table("Sport")} s ON pl.SportID = s.SportID
         WHERE pl.LogID = %s
         """,
         (log_id,),
     )
+    _attach_sport_names([row] if row else [])
+    return row
+
+
+def _attach_sport_names(rows: list[dict]) -> None:
+    sport_ids = sorted({row["SportID"] for row in rows if row})
+    if not sport_ids:
+        return
+    with meta_cursor() as (_, db):
+        db.execute(
+            f"SELECT SportID, SportName FROM Sport WHERE SportID IN ({placeholders(sport_ids)})",
+            tuple(sport_ids),
+        )
+        sport_lookup = {row["SportID"]: row["SportName"] for row in db.fetchall()}
+    for row in rows:
+        row["SportName"] = sport_lookup.get(row["SportID"])
 
 
 def _list_logs(member_ids: Optional[list[int]] = None) -> list[dict]:
     sql = f"""
-        SELECT pl.*, m.Name AS MemberName, s.SportName
+        SELECT pl.*, m.Name AS MemberName
         FROM PerformanceLog pl
         JOIN Member m ON pl.MemberID = m.MemberID
-        JOIN {meta_table("Sport")} s ON pl.SportID = s.SportID
     """
     rows: list[dict] = []
     if member_ids is None:
@@ -95,6 +104,7 @@ def _list_logs(member_ids: Optional[list[int]] = None) -> list[dict]:
                     shard_subset=[shard_id],
                 )
             )
+    _attach_sport_names(rows)
     rows.sort(key=lambda row: (row["RecordDate"], row["LogID"]), reverse=True)
     stringify_dates(rows)
     return rows
@@ -208,14 +218,15 @@ def create_performance_log(
 
     try:
         log_id = allocate_global_id(track_db, "LogID", requested_id=log_id)
-        track_db.execute(
-            f"""
-            INSERT INTO {_performance_table(shard_id)}
+        with shard_cursor(shard_id) as (_, shard_db):
+            shard_db.execute(
+                """
+            INSERT INTO PerformanceLog
                 (LogID, MemberID, SportID, MetricName, MetricValue, RecordDate)
             VALUES (%s, %s, %s, %s, %s, %s)
             """,
-            (log_id, body.member_id, body.sport_id, body.metric_name, body.metric_value, body.record_date),
-        )
+                (log_id, body.member_id, body.sport_id, body.metric_name, body.metric_value, body.record_date),
+            )
         track_db.execute(
             f"""
             INSERT INTO {TRACK_META_DB}.{PERFORMANCE_LOCATOR_TABLE} (log_id, member_id, shard_id)
@@ -290,10 +301,11 @@ def update_performance_log(
     }
     set_clause = ", ".join(f"{col_map[key]} = %s" for key in fields)
     try:
-        track_db.execute(
-            f"UPDATE {_performance_table(locator['shard_id'])} SET {set_clause} WHERE LogID = %s",
-            list(fields.values()) + [log_id],
-        )
+        with shard_cursor(locator["shard_id"]) as (_, shard_db):
+            shard_db.execute(
+                f"UPDATE PerformanceLog SET {set_clause} WHERE LogID = %s",
+                list(fields.values()) + [log_id],
+            )
     except Exception as exc:
         raise HTTPException(status_code=400, detail=humanize_db_error(exc)) from exc
 
@@ -330,7 +342,8 @@ def delete_performance_log(
     if current_user["role"] == "Coach":
         assert_coach_manages_member(track_db, current_user, locator["member_id"])
 
-    track_db.execute(f"DELETE FROM {_performance_table(locator['shard_id'])} WHERE LogID = %s", (log_id,))
+    with shard_cursor(locator["shard_id"]) as (_, shard_db):
+        shard_db.execute("DELETE FROM PerformanceLog WHERE LogID = %s", (log_id,))
     track_db.execute(
         f"DELETE FROM {TRACK_META_DB}.{PERFORMANCE_LOCATOR_TABLE} WHERE log_id = %s",
         (log_id,),

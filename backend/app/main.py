@@ -18,19 +18,27 @@ from app.routers.performance import router as performance_router
 from app.routers.medical import router as medical_router
 from app.routers.admin import router as admin_router
 from app.routers.registration import router as registration_router
+from app.routers.shard_demo_ui import router as shard_demo_ui_router
 from app.ui.routes import router as ui_router
 from app.middleware import RefreshCookieMiddleware
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    conn = get_auth_pool().get_connection()
+    conn = None
     try:
+        conn = get_auth_pool().get_connection()
         cur = conn.cursor()
         cur.execute("DELETE FROM sessions WHERE expires_at <= NOW()")
         conn.commit()
         cur.close()
+    except Exception:
+        # The IITGN shard demo can run with only the sharding tables; auth/session
+        # tables may be absent in that minimal topology.
+        if conn:
+            conn.rollback()
     finally:
-        conn.close()
+        if conn:
+            conn.close()
     yield
 
 
@@ -72,12 +80,14 @@ app.include_router(admin_router,        prefix="/admin",                tags=["a
 
 app.include_router(registration_router, prefix="/api/registrations",    tags=["registrations"])
 
+app.include_router(shard_demo_ui_router, prefix="/ui/shard-demo",        tags=["shard-demo-ui"])
+
 app.include_router(ui_router,           prefix="/ui",                   tags=["ui"])
 
 
 @app.get("/")
 def root():
-    return RedirectResponse(url="/ui/login", status_code=303)
+    return RedirectResponse(url="/ui/shard-demo", status_code=303)
 
 
 @app.get("/health")

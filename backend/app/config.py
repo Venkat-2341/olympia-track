@@ -23,6 +23,14 @@ def _env_bool(name: str, default: bool = False) -> bool:
     return value.strip().lower() == "true"
 
 
+def _env_int_list(name: str, default: str) -> list[int]:
+    raw_value = os.getenv(name, default)
+    try:
+        return [int(item.strip()) for item in raw_value.split(",") if item.strip()]
+    except ValueError as exc:
+        raise RuntimeError(f"{name} must be a comma-separated list of integer ports.") from exc
+
+
 DB_BASE_CONFIG = {
     "host": os.getenv("DB_HOST", "localhost"),
     "port": _env_int("DB_PORT", 3306),
@@ -49,11 +57,21 @@ if len(TRACK_SHARD_DBS) != SHARD_COUNT:
         "TRACK_SHARD_DBS must contain exactly SHARD_COUNT database names."
     )
 
+SHARD_PORTS = _env_int_list(
+    "SHARD_PORTS",
+    ",".join(str(DB_BASE_CONFIG["port"]) for _ in range(SHARD_COUNT)),
+)
+if len(SHARD_PORTS) != SHARD_COUNT:
+    raise RuntimeError("SHARD_PORTS must contain exactly SHARD_COUNT ports.")
+
 SHARD_DEBUG = _env_bool("SHARD_DEBUG", False)
 
 
-def _db_config(database_name: str) -> dict:
-    return {**DB_BASE_CONFIG, "database": database_name}
+def _db_config(database_name: str, port: int | None = None) -> dict:
+    config = {**DB_BASE_CONFIG, "database": database_name}
+    if port is not None:
+        config["port"] = port
+    return config
 
 DB_CONFIG_AUTH = {
     **DB_BASE_CONFIG,
@@ -66,7 +84,10 @@ DB_CONFIG_TRACK = {
 }
 
 DB_CONFIG_META = DB_CONFIG_TRACK
-DB_CONFIG_SHARDS = [_db_config(database_name) for database_name in TRACK_SHARD_DBS]
+DB_CONFIG_SHARDS = [
+    _db_config(database_name, port)
+    for database_name, port in zip(TRACK_SHARD_DBS, SHARD_PORTS)
+]
 
 # Total potential pooled connections is roughly DB_POOL_SIZE * (2 + SHARD_COUNT).
 # Keep this conservative by default so local MySQL max_connections is not exhausted.

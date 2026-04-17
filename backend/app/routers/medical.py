@@ -6,8 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from app.auth.dependencies import get_current_user, require_admin
-from app.config import TRACK_META_DB, TRACK_SHARD_DBS
-from app.database import get_auth_db, get_track_db
+from app.config import TRACK_META_DB
+from app.database import get_auth_db, get_track_db, shard_cursor
 from app.services.audit import write_audit_log
 from app.services.id_generation import allocate_global_id
 from app.services.rbac import assert_coach_manages_member
@@ -44,10 +44,6 @@ class MedicalUpdate(BaseModel):
     diagnosis_date: Optional[str] = None
     recovery_date: Optional[str] = None
     status: Optional[str] = None
-
-
-def _medical_table(shard_id: int) -> str:
-    return f"{TRACK_SHARD_DBS[shard_id]}.MedicalRecord"
 
 
 def _validate_medical_payload(diagnosis_date: str, recovery_date: Optional[str], requested_status: str) -> str:
@@ -209,21 +205,22 @@ def create_medical_record(
     attach_debug_headers(request, target=shard_id)
     try:
         record_id = allocate_global_id(track_db, "RecordID", requested_id=record_id)
-        track_db.execute(
-            f"""
-            INSERT INTO {_medical_table(shard_id)}
+        with shard_cursor(shard_id) as (_, shard_db):
+            shard_db.execute(
+                """
+            INSERT INTO MedicalRecord
                 (RecordID, MemberID, MedicalCondition, DiagnosisDate, RecoveryDate, Status)
             VALUES (%s, %s, %s, %s, %s, %s)
             """,
-            (
-                record_id,
-                body.member_id,
-                body.medical_condition,
-                body.diagnosis_date,
-                body.recovery_date,
-                body.status,
-            ),
-        )
+                (
+                    record_id,
+                    body.member_id,
+                    body.medical_condition,
+                    body.diagnosis_date,
+                    body.recovery_date,
+                    body.status,
+                ),
+            )
         track_db.execute(
             f"""
             INSERT INTO {TRACK_META_DB}.{MEDICAL_LOCATOR_TABLE} (record_id, member_id, shard_id)
@@ -299,10 +296,11 @@ def update_medical_record(
     }
     set_clause = ", ".join(f"{col_map[key]} = %s" for key in fields)
     try:
-        track_db.execute(
-            f"UPDATE {_medical_table(locator['shard_id'])} SET {set_clause} WHERE RecordID = %s",
-            list(fields.values()) + [record_id],
-        )
+        with shard_cursor(locator["shard_id"]) as (_, shard_db):
+            shard_db.execute(
+                f"UPDATE MedicalRecord SET {set_clause} WHERE RecordID = %s",
+                list(fields.values()) + [record_id],
+            )
     except Exception as exc:
         raise HTTPException(status_code=400, detail=humanize_db_error(exc)) from exc
 
@@ -331,7 +329,8 @@ def delete_medical_record(
     ip = request.client.host if request.client else "unknown"
     locator = require_locator(track_db, MEDICAL_LOCATOR_TABLE, "record_id", record_id, "Record not found")
     attach_debug_headers(request, target=locator["shard_id"])
-    track_db.execute(f"DELETE FROM {_medical_table(locator['shard_id'])} WHERE RecordID = %s", (record_id,))
+    with shard_cursor(locator["shard_id"]) as (_, shard_db):
+        shard_db.execute("DELETE FROM MedicalRecord WHERE RecordID = %s", (record_id,))
     track_db.execute(
         f"DELETE FROM {TRACK_META_DB}.{MEDICAL_LOCATOR_TABLE} WHERE record_id = %s",
         (record_id,),

@@ -4,7 +4,7 @@ from typing import Optional
 
 from app.auth.dependencies import get_current_user, require_admin
 from app.config import TRACK_META_DB, TRACK_SHARD_DBS
-from app.database import get_auth_db, get_cross_db, get_track_db
+from app.database import get_auth_db, get_cross_db, get_track_db, meta_cursor, shard_cursor
 from app.services.audit import write_audit_log
 from app.services.id_generation import allocate_global_id
 from app.services.sharding import (
@@ -17,6 +17,7 @@ from app.services.sharding import (
     list_member_team_rows,
     list_members_for_role,
     meta_table,
+    placeholders,
     query_shard_all,
     stringify_dates,
 )
@@ -58,10 +59,6 @@ def _ensure_admin(current_user: dict) -> None:
         raise HTTPException(status_code=403, detail="Access denied")
 
 
-def _member_table(member_id: int) -> str:
-    return f"{TRACK_SHARD_DBS[compute_shard_id(member_id)]}.Member"
-
-
 def _get_member_or_404(_track_db, member_id: int) -> dict:
     row = get_member(member_id)
     if not row:
@@ -85,15 +82,24 @@ def _member_performance_rows(member_id: int) -> list[dict]:
     shard_id = compute_shard_id(member_id)
     rows = query_shard_all(
         shard_id,
-        f"""
-        SELECT pl.*, s.SportName
-        FROM PerformanceLog pl
-        JOIN {meta_table("Sport")} s ON pl.SportID = s.SportID
-        WHERE pl.MemberID = %s
-        ORDER BY pl.RecordDate DESC
+        """
+        SELECT *
+        FROM PerformanceLog
+        WHERE MemberID = %s
+        ORDER BY RecordDate DESC
         """,
         (member_id,),
     )
+    sport_ids = sorted({row["SportID"] for row in rows})
+    if sport_ids:
+        with meta_cursor() as (_, db):
+            db.execute(
+                f"SELECT SportID, SportName FROM Sport WHERE SportID IN ({placeholders(sport_ids)})",
+                tuple(sport_ids),
+            )
+            sport_lookup = {row["SportID"]: row["SportName"] for row in db.fetchall()}
+        for row in rows:
+            row["SportName"] = sport_lookup.get(row["SportID"])
     stringify_dates(rows)
     return rows
 
@@ -268,7 +274,7 @@ def get_member_portfolio(
 @router.post(
     "",
     description="**Access:** Admin only.\n\n"
-    "Atomically creates a Member record and a linked User account (cross-DB transaction).",
+    "Creates a Member record on the routed shard and a linked User account.",
 )
 def create_member(
     body: MemberCreate,
@@ -276,7 +282,11 @@ def create_member(
     current_user: dict = Depends(require_admin),
     cross_db=Depends(get_cross_db),
 ):
-    """Uses a single MySQL transaction across auth, metadata, and shard tables."""
+    """Create the member through the routed shard connection.
+
+    Auth and metadata live on the primary connection; member rows live on the
+    computed member shard, which may be a different MySQL port in IITGN setup.
+    """
     import bcrypt
 
     ip = request.client.host if request.client else "unknown"
@@ -292,28 +302,31 @@ def create_member(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     member_id = body.member_id
+    inserted_member_row = False
     try:
         member_id = allocate_global_id(cross_db, "MemberID", requested_id=member_id)
         shard_id = compute_shard_id(member_id)
         attach_debug_headers(request, target=shard_id)
-        cross_db.execute(
-            f"""
-            INSERT INTO {_member_table(member_id)}
-                (MemberID, Name, Image, Age, Email, ContactNumber, Gender, Role, JoinDate)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-            """,
-            (
-                member_id,
-                member_name,
-                body.image,
-                body.age,
-                body.email,
-                contact_number,
-                gender,
-                body.role,
-                join_date.isoformat(),
-            ),
-        )
+        with shard_cursor(shard_id) as (_, shard_db):
+            shard_db.execute(
+                """
+                INSERT INTO Member
+                    (MemberID, Name, Image, Age, Email, ContactNumber, Gender, Role, JoinDate)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    member_id,
+                    member_name,
+                    body.image,
+                    body.age,
+                    body.email,
+                    contact_number,
+                    gender,
+                    body.role,
+                    join_date.isoformat(),
+                ),
+            )
+        inserted_member_row = True
         pw_hash = bcrypt.hashpw(body.password.encode(), bcrypt.gensalt()).decode()
         cross_db.execute(
             "INSERT INTO users (username, password_hash, role, member_id) VALUES (%s, %s, %s, %s)",
@@ -328,6 +341,12 @@ def create_member(
             (member_id, shard_id, member_name, body.role, body.email),
         )
     except Exception as exc:
+        if inserted_member_row and member_id is not None:
+            try:
+                with shard_cursor(compute_shard_id(member_id)) as (_, cleanup_db):
+                    cleanup_db.execute("DELETE FROM Member WHERE MemberID = %s", (member_id,))
+            except Exception:
+                pass
         write_audit_log(
             cross_db,
             current_user["user_id"],
@@ -422,10 +441,12 @@ def update_member(
     set_clause = ", ".join(f"{col_map[key]} = %s" for key in fields)
     values = list(fields.values()) + [member_id]
     try:
-        track_db.execute(
-            f"UPDATE {_member_table(member_id)} SET {set_clause} WHERE MemberID = %s",
-            values,
-        )
+        shard_id = compute_shard_id(member_id)
+        with shard_cursor(shard_id) as (_, shard_db):
+            shard_db.execute(
+                f"UPDATE Member SET {set_clause} WHERE MemberID = %s",
+                values,
+            )
         directory_updates = []
         directory_values = []
         if "name" in fields:
@@ -463,7 +484,7 @@ def update_member(
 @router.delete(
     "/{member_id}",
     description="**Access:** Admin only.\n\n"
-    "Atomically deletes the Member record and linked User account (cross-DB transaction).",
+    "Deletes the Member record and linked User account.",
 )
 def delete_member(
     member_id: int,
@@ -471,16 +492,19 @@ def delete_member(
     current_user: dict = Depends(require_admin),
     cross_db=Depends(get_cross_db),
 ):
-    """Uses one MySQL transaction across auth, metadata, and the member shard."""
+    """Delete member metadata/auth on primary DB and member row on its shard."""
     ip = request.client.host if request.client else "unknown"
     _ensure_admin(current_user)
     attach_debug_headers(request, target=compute_shard_id(member_id))
 
-    cross_db.execute(
-        f"SELECT MemberID FROM {_member_table(member_id)} WHERE MemberID = %s",
-        (member_id,),
-    )
-    if not cross_db.fetchone():
+    shard_id = compute_shard_id(member_id)
+    with shard_cursor(shard_id) as (_, shard_db):
+        shard_db.execute(
+            "SELECT MemberID FROM Member WHERE MemberID = %s",
+            (member_id,),
+        )
+        existing_member = shard_db.fetchone()
+    if not existing_member:
         raise HTTPException(status_code=404, detail="Member not found")
 
     cross_db.execute(
@@ -508,10 +532,8 @@ def delete_member(
         (member_id,),
     )
     cross_db.execute("DELETE FROM users WHERE member_id = %s", (member_id,))
-    cross_db.execute(
-        f"DELETE FROM {_member_table(member_id)} WHERE MemberID = %s",
-        (member_id,),
-    )
+    with shard_cursor(shard_id) as (_, shard_db):
+        shard_db.execute("DELETE FROM Member WHERE MemberID = %s", (member_id,))
     write_audit_log(
         cross_db,
         current_user["user_id"],

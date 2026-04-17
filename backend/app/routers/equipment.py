@@ -6,8 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from app.auth.dependencies import get_current_user, require_admin, require_admin_or_coach
-from app.config import TRACK_META_DB, TRACK_SHARD_DBS
-from app.database import get_auth_db, get_track_db
+from app.config import TRACK_META_DB
+from app.database import get_auth_db, get_track_db, shard_cursor
 from app.services.audit import write_audit_log
 from app.services.id_generation import allocate_global_id, insert_with_generated_id
 from app.services.rbac import assert_coach_manages_member
@@ -51,10 +51,6 @@ class IssueCreate(BaseModel):
     issue_date: str
     quantity: int
     return_date: Optional[str] = None
-
-
-def _equipment_issue_table(shard_id: int) -> str:
-    return f"{TRACK_SHARD_DBS[shard_id]}.EquipmentIssue"
 
 
 def _apply_availability(rows: list[dict]) -> list[dict]:
@@ -109,15 +105,16 @@ def _validate_equipment_payload(
 def _locked_active_issue_quantity(track_db, equipment_id: int) -> int:
     issued = 0
     for shard_id in shard_ids():
-        track_db.execute(
-            f"""
+        with shard_cursor(shard_id) as (_, shard_db):
+            shard_db.execute(
+                """
             SELECT COALESCE(SUM(Quantity), 0) AS issued
-            FROM {_equipment_issue_table(shard_id)}
+            FROM EquipmentIssue
             WHERE EquipmentID = %s AND ReturnDate IS NULL
             """,
-            (equipment_id,),
-        )
-        issued += int(track_db.fetchone()["issued"] or 0)
+                (equipment_id,),
+            )
+            issued += int(shard_db.fetchone()["issued"] or 0)
     return issued
 
 
@@ -415,14 +412,15 @@ def issue_equipment(
 
     try:
         issue_id = allocate_global_id(track_db, "IssueID", requested_id=issue_id)
-        track_db.execute(
-            f"""
-            INSERT INTO {_equipment_issue_table(shard_id)}
+        with shard_cursor(shard_id) as (_, shard_db):
+            shard_db.execute(
+                """
+            INSERT INTO EquipmentIssue
                 (IssueID, EquipmentID, MemberID, IssueDate, ReturnDate, Quantity)
             VALUES (%s, %s, %s, %s, %s, %s)
             """,
-            (issue_id, body.equipment_id, body.member_id, body.issue_date, body.return_date, body.quantity),
-        )
+                (issue_id, body.equipment_id, body.member_id, body.issue_date, body.return_date, body.quantity),
+            )
         track_db.execute(
             f"""
             INSERT INTO {TRACK_META_DB}.{EQUIPMENT_ISSUE_LOCATOR_TABLE} (issue_id, member_id, shard_id)
@@ -476,15 +474,16 @@ def return_equipment(
     locator = require_locator(track_db, EQUIPMENT_ISSUE_LOCATOR_TABLE, "issue_id", issue_id, "Issue record not found")
     attach_debug_headers(request, target=locator["shard_id"])
 
-    track_db.execute(
-        f"""
+    with shard_cursor(locator["shard_id"]) as (_, shard_db):
+        shard_db.execute(
+            """
         SELECT IssueID, MemberID, IssueDate, ReturnDate
-        FROM {_equipment_issue_table(locator['shard_id'])}
+        FROM EquipmentIssue
         WHERE IssueID = %s
         """,
-        (issue_id,),
-    )
-    issue = track_db.fetchone()
+            (issue_id,),
+        )
+        issue = shard_db.fetchone()
     if not issue:
         raise HTTPException(status_code=404, detail="Issue record not found")
     if current_user["role"] == "Coach":
@@ -501,10 +500,11 @@ def return_equipment(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    track_db.execute(
-        f"UPDATE {_equipment_issue_table(locator['shard_id'])} SET ReturnDate = %s WHERE IssueID = %s",
-        (return_date, issue_id),
-    )
+    with shard_cursor(locator["shard_id"]) as (_, shard_db):
+        shard_db.execute(
+            "UPDATE EquipmentIssue SET ReturnDate = %s WHERE IssueID = %s",
+            (return_date, issue_id),
+        )
     write_audit_log(
         auth_db,
         current_user["user_id"],

@@ -7,8 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.auth.dependencies import get_current_user, require_admin_or_coach
-from app.config import TRACK_SHARD_DBS
-from app.database import get_auth_db, get_track_db
+from app.database import get_auth_db, get_track_db, shard_cursor
 from app.services.audit import write_audit_log
 from app.services.sharding import (
     MEMBER_DIRECTORY_TABLE,
@@ -47,10 +46,6 @@ class TeamUpdate(BaseModel):
     coach_id: Optional[int] = None
     captain_id: Optional[int] = None
     members: Optional[list[TeamMemberEntry]] = None
-
-
-def _team_member_table(shard_id: int) -> str:
-    return f"{TRACK_SHARD_DBS[shard_id]}.TeamMember"
 
 
 def _get_team_or_404(track_db, team_id: int) -> dict:
@@ -136,15 +131,17 @@ def _validate_team_members(track_db, member_ids: list[int], captain_id: Optional
 def _existing_team_members(track_db, team_id: int) -> dict[int, dict]:
     existing: dict[int, dict] = {}
     for shard_id in shard_ids():
-        track_db.execute(
-            f"""
+        with shard_cursor(shard_id) as (_, shard_db):
+            shard_db.execute(
+                """
             SELECT MemberID, JoinDate, Position, IsCaptain
-            FROM {_team_member_table(shard_id)}
+            FROM TeamMember
             WHERE TeamID = %s
             """,
-            (team_id,),
-        )
-        for row in track_db.fetchall():
+                (team_id,),
+            )
+            rows = shard_db.fetchall()
+        for row in rows:
             row["shard_id"] = shard_id
             existing[row["MemberID"]] = row
     return existing
@@ -164,10 +161,11 @@ def _sync_team_members(
     for member_id, row in existing_rows.items():
         if member_id in target_member_ids:
             continue
-        track_db.execute(
-            f"DELETE FROM {_team_member_table(row['shard_id'])} WHERE TeamID = %s AND MemberID = %s",
-            (team_id, member_id),
-        )
+        with shard_cursor(row["shard_id"]) as (_, shard_db):
+            shard_db.execute(
+                "DELETE FROM TeamMember WHERE TeamID = %s AND MemberID = %s",
+                (team_id, member_id),
+            )
 
     for entry in members:
         shard_id = compute_shard_id(entry.member_id)
@@ -176,48 +174,53 @@ def _sync_team_members(
         existing_row = existing_rows.get(entry.member_id)
 
         if existing_row and existing_row["shard_id"] != shard_id:
-            track_db.execute(
-                f"DELETE FROM {_team_member_table(existing_row['shard_id'])} WHERE TeamID = %s AND MemberID = %s",
-                (team_id, entry.member_id),
-            )
+            with shard_cursor(existing_row["shard_id"]) as (_, shard_db):
+                shard_db.execute(
+                    "DELETE FROM TeamMember WHERE TeamID = %s AND MemberID = %s",
+                    (team_id, entry.member_id),
+                )
             existing_row = None
 
         if existing_row:
-            track_db.execute(
-                f"""
-                UPDATE {_team_member_table(shard_id)}
+            with shard_cursor(shard_id) as (_, shard_db):
+                shard_db.execute(
+                    """
+                UPDATE TeamMember
                 SET Position = %s, IsCaptain = %s
                 WHERE TeamID = %s AND MemberID = %s
                 """,
-                (position, is_captain, team_id, entry.member_id),
-            )
+                    (position, is_captain, team_id, entry.member_id),
+                )
             continue
 
-        track_db.execute(
-            f"""
-            INSERT INTO {_team_member_table(shard_id)}
+        with shard_cursor(shard_id) as (_, shard_db):
+            shard_db.execute(
+                """
+            INSERT INTO TeamMember
                 (TeamID, MemberID, JoinDate, Position, IsCaptain)
             VALUES (%s, %s, %s, %s, %s)
             """,
-            (team_id, entry.member_id, join_date, position, is_captain),
-        )
+                (team_id, entry.member_id, join_date, position, is_captain),
+            )
 
 
 def _update_captain_flags(track_db, team_id: int, captain_id: Optional[int]) -> None:
     for shard_id in shard_ids():
-        track_db.execute(
-            f"UPDATE {_team_member_table(shard_id)} SET IsCaptain = FALSE WHERE TeamID = %s",
-            (team_id,),
-        )
+        with shard_cursor(shard_id) as (_, shard_db):
+            shard_db.execute(
+                "UPDATE TeamMember SET IsCaptain = FALSE WHERE TeamID = %s",
+                (team_id,),
+            )
     if captain_id is not None:
-        track_db.execute(
-            f"""
-            UPDATE {_team_member_table(compute_shard_id(captain_id))}
+        with shard_cursor(compute_shard_id(captain_id)) as (_, shard_db):
+            shard_db.execute(
+                """
+            UPDATE TeamMember
             SET IsCaptain = TRUE
             WHERE TeamID = %s AND MemberID = %s
             """,
-            (team_id, captain_id),
-        )
+                (team_id, captain_id),
+            )
 
 
 @router.get("", description="**Access:** Any authenticated user (Admin, Coach, Player). Lists all teams.")
@@ -489,7 +492,8 @@ def delete_team(
 
     attach_debug_headers(request, fanout=shard_ids())
     for shard_id in shard_ids():
-        track_db.execute(f"DELETE FROM {_team_member_table(shard_id)} WHERE TeamID = %s", (team_id,))
+        with shard_cursor(shard_id) as (_, shard_db):
+            shard_db.execute("DELETE FROM TeamMember WHERE TeamID = %s", (team_id,))
     track_db.execute("DELETE FROM Team WHERE TeamID = %s", (team_id,))
     write_audit_log(
         auth_db,

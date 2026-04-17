@@ -172,9 +172,10 @@ def ping_database(pool) -> None:
 
 
 def ping_track_topology() -> dict[str, str]:
-    statuses = {DB_CONFIG_META["database"]: "ok"}
+    statuses = {f"{DB_CONFIG_META['database']}@{DB_CONFIG_META['port']}": "ok"}
     ping_database(get_meta_pool())
     for shard_id in range(len(DB_CONFIG_SHARDS)):
         ping_database(get_shard_pool(shard_id))
-        statuses[get_shard_db_name(shard_id)] = "ok"
+        config = DB_CONFIG_SHARDS[shard_id]
+        statuses[f"shard_{shard_id}:{get_shard_db_name(shard_id)}@{config['port']}"] = "ok"
     return statuses

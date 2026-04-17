@@ -1,0 +1,38 @@
+That error happened because you went through the original login UI:
+
+/ui/login
+The original login expects this table:
+
+Stava.users
+But for the sharding demo we only created the 10 shard/routing tables, not the auth tables. So this error is expected if you try to log in:
+
+Table 'Stava.users' doesn't exist
+For the sharding video, don’t use login. Use the new actual-app shard page:
+
+http://127.0.0.1:8000/ui/shard-demo
+I changed the app root so now:
+
+http://127.0.0.1:8000/
+redirects directly to:
+
+/ui/shard-demo
+Restart the app:
+
+cd backend
+uvicorn app.main:app --reload --port 8000
+Then open:
+
+http://127.0.0.1:8000/ui/shard-demo
+That page is inside the real backend/app folder and does not require auth. It will let you add a member and show routing in the UI.
+
+Full Original Login UI
+Use:
+
+/ui/login
+/ui/members/new
+But then we must do more work:
+
+Create users, sessions, audit_log on shard 0.
+Seed an admin user.
+Patch original member creation so it uses the IITGN three-port router instead of the old one-connection cross-database insert.
+Patch member listing/profile paths that currently assume all shard databases can be reached through one MySQL connection.
