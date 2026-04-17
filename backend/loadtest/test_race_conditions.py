@@ -10,7 +10,7 @@ from helpers import (
     create_test_tournament, create_test_team, get_coach_member_id,
     total_active_equipment_issued,
 )
-from config import BASE_URL, THREAD_COUNT, EQUIPMENT_QTY, REQUEST_TIMEOUT
+from config import BASE_URL, THREAD_COUNT, EQUIPMENT_QTY, REQUEST_TIMEOUT, DB_TRACK
 from progress import ProgressBar, print_phase_progress
 
 
@@ -144,7 +144,7 @@ def test_registration_race():
         progress.finish(detail=f"ok={results['success']} fail={results['fail']}")
 
     # DB verification
-    conn, cur = get_db("olympia_track")
+    conn, cur = get_db(DB_TRACK)
     cur.execute(
         "SELECT COUNT(*) AS cnt FROM TournamentRegistration "
         "WHERE TournamentID = %s AND TeamID = %s",

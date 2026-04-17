@@ -8,7 +8,7 @@ import mysql.connector
 from requests.cookies import cookiejar_from_dict
 from config import (
     BASE_URL, ADMIN_CREDS, COACH_CREDS, PLAYER_CREDS,
-    DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_AUTH, DB_TRACK, DB_TRACK_SHARDS,
+    DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_AUTH, DB_TRACK, DB_TRACK_SHARDS, SHARD_PORTS,
     DB_TRACK_LEGACY, REQUEST_TIMEOUT,
 )
 
@@ -57,10 +57,10 @@ def clear_session_cache() -> None:
 
 # ── Database connections ───────────────────────────────────────────────────
 
-def get_db(database: str = DB_TRACK):
+def get_db(database: str = DB_TRACK, *, port: int | None = None):
     """Return (connection, cursor) pair for direct DB verification."""
     conn = mysql.connector.connect(
-        host=DB_HOST, port=DB_PORT, user=DB_USER,
+        host=DB_HOST, port=port or DB_PORT, user=DB_USER,
         password=DB_PASSWORD, database=database,
     )
     return conn, conn.cursor(dictionary=True)
@@ -83,8 +83,16 @@ def shard_db_name(member_id: int | None = None, *, shard_id: int | None = None) 
     return DB_TRACK_SHARDS[shard_id]
 
 
+def shard_port(shard_id: int) -> int:
+    return SHARD_PORTS[shard_id]
+
+
 def get_shard_db(member_id: int | None = None, *, shard_id: int | None = None):
-    return get_db(shard_db_name(member_id, shard_id=shard_id))
+    if shard_id is None:
+        if member_id is None:
+            raise ValueError("member_id or shard_id is required")
+        shard_id = compute_shard_id(member_id)
+    return get_db(shard_db_name(member_id, shard_id=shard_id), port=shard_port(shard_id))
 
 
 def iter_shard_ids():
@@ -92,8 +100,8 @@ def iter_shard_ids():
 
 
 def iter_shard_dbs():
-    for shard_id, db_name in enumerate(DB_TRACK_SHARDS):
-        yield shard_id, db_name
+    for shard_id, (db_name, port) in enumerate(zip(DB_TRACK_SHARDS, SHARD_PORTS)):
+        yield shard_id, db_name, port
 
 
 def fetch_member_row(member_id: int):
@@ -106,7 +114,7 @@ def fetch_member_row(member_id: int):
 
 
 def fetch_member_by_email(email: str):
-    for shard_id, _ in iter_shard_dbs():
+    for shard_id, _, _ in iter_shard_dbs():
         conn, cur = get_shard_db(shard_id=shard_id)
         try:
             cur.execute("SELECT * FROM Member WHERE Email = %s", (email,))
@@ -122,7 +130,7 @@ def fetch_member_by_email(email: str):
 def count_rows_across_shards(table: str, where_sql: str = "", params: tuple = ()) -> int:
     total = 0
     suffix = f" WHERE {where_sql}" if where_sql else ""
-    for shard_id, _ in iter_shard_dbs():
+    for shard_id, _, _ in iter_shard_dbs():
         conn, cur = get_shard_db(shard_id=shard_id)
         try:
             cur.execute(f"SELECT COUNT(*) AS c FROM {table}{suffix}", params)
@@ -135,7 +143,7 @@ def count_rows_across_shards(table: str, where_sql: str = "", params: tuple = ()
 def fetch_all_shard_rows(table: str, columns: str = "*", where_sql: str = "", params: tuple = ()):
     rows = []
     suffix = f" WHERE {where_sql}" if where_sql else ""
-    for shard_id, _ in iter_shard_dbs():
+    for shard_id, _, _ in iter_shard_dbs():
         conn, cur = get_shard_db(shard_id=shard_id)
         try:
             cur.execute(f"SELECT {columns} FROM {table}{suffix}", params)
@@ -162,7 +170,7 @@ def duplicate_ids_across_shards(table: str, id_column: str):
 
 def total_active_equipment_issued(equipment_id: int) -> int:
     total = 0
-    for shard_id, _ in iter_shard_dbs():
+    for shard_id, _, _ in iter_shard_dbs():
         conn, cur = get_shard_db(shard_id=shard_id)
         try:
             cur.execute(
@@ -181,7 +189,7 @@ def total_active_equipment_issued(equipment_id: int) -> int:
 
 def active_issue_row_count(equipment_id: int, member_id: int | None = None) -> int:
     total = 0
-    for shard_id, _ in iter_shard_dbs():
+    for shard_id, _, _ in iter_shard_dbs():
         conn, cur = get_shard_db(shard_id=shard_id)
         try:
             if member_id is None:
@@ -205,6 +213,10 @@ def active_issue_row_count(equipment_id: int, member_id: int | None = None) -> i
 
 
 def no_runtime_tables_in_meta():
+    if len(set(DB_TRACK_SHARDS)) == 1 and DB_TRACK_SHARDS[0] == DB_TRACK and len(set(SHARD_PORTS)) > 1:
+        # In the IITGN topology, shard 0 and the metadata DB intentionally share
+        # the same database name on different MySQL instances.
+        return []
     conn, cur = get_db(DB_TRACK)
     try:
         cur.execute(
@@ -214,9 +226,9 @@ def no_runtime_tables_in_meta():
             WHERE table_schema = %s
               AND table_name IN ('Member', 'TeamMember', 'PerformanceLog', 'MedicalRecord', 'EquipmentIssue')
             """,
-            (DB_TRACK,),
+                (DB_TRACK,),
         )
-        return [row["table_name"] for row in cur.fetchall()]
+        return [next(iter(row.values())) for row in cur.fetchall()]
     finally:
         close_db(conn, cur)
 

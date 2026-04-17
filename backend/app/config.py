@@ -38,15 +38,23 @@ DB_BASE_CONFIG = {
     "password": os.getenv("DB_PASSWORD", ""),
 }
 
-AUTH_DB_NAME = os.getenv("AUTH_DB_NAME", "olympia_auth")
-TRACK_META_DB = os.getenv("TRACK_META_DB", "olympia_track")
+TEAM_DB_NAME = os.getenv("TEAM_DB", "").strip() or None
+DEFAULT_TRACK_META_DB = TEAM_DB_NAME or "olympia_track"
+DEFAULT_TRACK_SHARD_DBS = (
+    ",".join([TEAM_DB_NAME] * 3)
+    if TEAM_DB_NAME
+    else "olympia_track_shard_0,olympia_track_shard_1,olympia_track_shard_2"
+)
+
+AUTH_DB_NAME = os.getenv("AUTH_DB_NAME", TEAM_DB_NAME or "olympia_auth")
+TRACK_META_DB = os.getenv("TRACK_META_DB", DEFAULT_TRACK_META_DB)
 TRACK_LEGACY_DB = os.getenv("TRACK_LEGACY_DB", "olympia_track_legacy")
 
 TRACK_SHARD_DBS = [
     database.strip()
     for database in os.getenv(
         "TRACK_SHARD_DBS",
-        "olympia_track_shard_0,olympia_track_shard_1,olympia_track_shard_2",
+        DEFAULT_TRACK_SHARD_DBS,
     ).split(",")
     if database.strip()
 ]

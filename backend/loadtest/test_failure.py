@@ -11,7 +11,7 @@ from helpers import (
     get_coach_member_id, create_test_team, add_member_to_team,
     total_active_equipment_issued,
 )
-from config import BASE_URL, DB_AUTH, DB_HOST, DB_PORT, DB_POOL_SIZE, DB_TRACK, DB_TRACK_SHARDS, DB_USER, DB_PASSWORD, REQUEST_TIMEOUT
+from config import BASE_URL, DB_AUTH, DB_HOST, DB_PORT, DB_POOL_SIZE, DB_TRACK, DB_TRACK_SHARDS, DB_USER, DB_PASSWORD, REQUEST_TIMEOUT, SHARD_PORTS
 from progress import ProgressBar, print_phase_progress
 from harness import get_active_harness
 import mysql.connector
@@ -36,27 +36,33 @@ def test_connection_kill():
     def connection_killer():
         """Periodically kill active connections to auth/meta/shard databases."""
         nonlocal kill_count
-        conn = mysql.connector.connect(
-            host=DB_HOST, port=DB_PORT, user=DB_USER, password=DB_PASSWORD,
-        )
-        cur = conn.cursor(dictionary=True)
-        while not stop_killing.is_set():
-            try:
-                cur.execute("SHOW PROCESSLIST")
-                procs = cur.fetchall()
-                for p in procs:
-                    if p.get("db") in tuple([DB_TRACK, DB_AUTH, *DB_TRACK_SHARDS]) and p["Id"] != conn.connection_id:
-                        if p.get("Command") != "Sleep":
-                            try:
-                                cur.execute(f"KILL {p['Id']}")
-                                kill_count += 1
-                            except Exception:
-                                pass
-            except Exception:
-                pass
-            time.sleep(0.1)
-        cur.close()
-        conn.close()
+        monitor_connections = []
+        try:
+            for port in sorted({DB_PORT, *SHARD_PORTS}):
+                conn = mysql.connector.connect(
+                    host=DB_HOST, port=port, user=DB_USER, password=DB_PASSWORD,
+                )
+                monitor_connections.append((conn, conn.cursor(dictionary=True)))
+            while not stop_killing.is_set():
+                for conn, cur in monitor_connections:
+                    try:
+                        cur.execute("SHOW PROCESSLIST")
+                        procs = cur.fetchall()
+                        for p in procs:
+                            if p.get("db") in tuple([DB_TRACK, DB_AUTH, *DB_TRACK_SHARDS]) and p["Id"] != conn.connection_id:
+                                if p.get("Command") != "Sleep":
+                                    try:
+                                        cur.execute(f"KILL {p['Id']}")
+                                        kill_count += 1
+                                    except Exception:
+                                        pass
+                    except Exception:
+                        pass
+                time.sleep(0.1)
+        finally:
+            for conn, cur in monitor_connections:
+                cur.close()
+                conn.close()
 
     results = {"success": 0, "fail": 0}
 
@@ -98,7 +104,7 @@ def test_connection_kill():
     print(f"  Connections killed: {kill_count}")
 
     # Verify: no partial records (Member without User)
-    conn, cur = get_db("olympia_auth")
+    conn, cur = get_db(DB_AUTH)
     test_orphans = []
     for email in emails_attempted:
         member = fetch_member_by_email(email)

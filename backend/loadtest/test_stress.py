@@ -13,6 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from config import (
     BASE_URL,
+    DB_AUTH,
+    DB_TRACK,
     LOAD_PROFILES,
     STRESS_FAILURE_THRESHOLD,
     STRESS_MAX_USERS,
@@ -174,7 +176,7 @@ def _verify_stress_correctness(fixtures: dict) -> dict:
     equip_id = fixtures["equip_id"]
     tournament_id = fixtures["tourney_id"]
 
-    conn, cur = get_db("olympia_track")
+    conn, cur = get_db(DB_TRACK)
     cur.execute("SELECT TotalQuantity FROM Equipment WHERE EquipmentID = %s", (equip_id,))
     equipment = cur.fetchone()
     issued = total_active_equipment_issued(equip_id)
@@ -204,7 +206,7 @@ def _verify_stress_correctness(fixtures: dict) -> dict:
     print(f"  Negative quantities - equipment={neg_equip}, issues={neg_issues} -> {'OK' if checks['no_negative_quantities'] else 'VIOLATED'}")
     close_db(conn, cur)
 
-    conn2, cur2 = get_db("olympia_auth")
+    conn2, cur2 = get_db(DB_AUTH)
     cur2.execute("SELECT member_id FROM users WHERE member_id IS NOT NULL")
     auth_member_ids = {row["member_id"] for row in cur2.fetchall()}
     close_db(conn2, cur2)

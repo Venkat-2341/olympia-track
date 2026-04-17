@@ -61,6 +61,7 @@ def demo_home():
         <section>
           <h2>Add Member Through UI Router</h2>
           <p>This form computes the target shard and inserts into the correct IITGN MySQL port.</p>
+          <p>Use a fresh <code>Member ID</code> and a fresh <code>Email</code> each time so the demo does not collide with previous inserts.</p>
           <form method="post" action="/ui/shard-demo/members">
             <label>Member ID</label>
             <input name="member_id" type="number" value="11" required>
@@ -69,7 +70,7 @@ def demo_home():
             <label>Age</label>
             <input name="age" type="number" value="22" min="1" required>
             <label>Email</label>
-            <input name="email" value="realtime.route.stava@iitgn.ac.in" required>
+            <input name="email" value="realtime.route+11.stava@iitgn.ac.in" required>
             <label>Contact Number</label>
             <input name="contact_number" value="9999999911" required>
             <label>Gender</label>

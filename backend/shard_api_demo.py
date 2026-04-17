@@ -83,6 +83,56 @@ def fetch_one(shard: Shard, sql: str, params: tuple) -> dict | None:
         conn.close()
 
 
+def sync_member_directory(body: MemberCreate, shard_id: int) -> None:
+    directory_shard = SHARDS[0]
+    directory_conn = connect(directory_shard)
+    directory_cursor = directory_conn.cursor(dictionary=True)
+    try:
+        directory_cursor.execute("SELECT member_id FROM member_directory WHERE member_id = %s", (body.member_id,))
+        existing = directory_cursor.fetchone()
+        if existing:
+            directory_cursor.execute(
+                """
+                UPDATE member_directory
+                SET shard_id = %s,
+                    name = %s,
+                    role = %s,
+                    email = %s
+                WHERE member_id = %s
+                """,
+                (shard_id, body.name, body.role, body.email, body.member_id),
+            )
+        else:
+            directory_cursor.execute(
+                """
+                INSERT INTO member_directory (member_id, shard_id, name, role, email)
+                VALUES (%s, %s, %s, %s, %s)
+                """,
+                (body.member_id, shard_id, body.name, body.role, body.email),
+            )
+        directory_conn.commit()
+    except Exception:
+        directory_conn.rollback()
+        raise
+    finally:
+        directory_cursor.close()
+        directory_conn.close()
+
+
+def delete_member_from_shard(shard: Shard, member_id: int) -> None:
+    conn = connect(shard)
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute("DELETE FROM Member WHERE MemberID = %s", (member_id,))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
+        conn.close()
+
+
 @app.get("/health")
 def health():
     statuses = []
@@ -115,6 +165,7 @@ def create_member(body: MemberCreate):
 
     conn = connect(shard)
     cursor = conn.cursor(dictionary=True)
+    inserted_member = False
     try:
         cursor.execute(
             """
@@ -136,6 +187,7 @@ def create_member(body: MemberCreate):
             ),
         )
         conn.commit()
+        inserted_member = True
     except Exception as exc:
         conn.rollback()
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -143,33 +195,15 @@ def create_member(body: MemberCreate):
         cursor.close()
         conn.close()
 
-    # Keep the directory on shard 0 in sync for the demo.
-    directory_shard = SHARDS[0]
-    directory_conn = connect(directory_shard)
-    directory_cursor = directory_conn.cursor(dictionary=True)
     try:
-        directory_cursor.execute(
-            """
-            INSERT INTO member_directory (member_id, shard_id, name, role, email)
-            VALUES (%s, %s, %s, %s, %s)
-            ON DUPLICATE KEY UPDATE
-                shard_id = VALUES(shard_id),
-                name = VALUES(name),
-                role = VALUES(role),
-                email = VALUES(email)
-            """,
-            (body.member_id, shard_id, body.name, body.role, body.email),
-        )
-        directory_conn.commit()
+        sync_member_directory(body, shard_id)
     except Exception as exc:
-        directory_conn.rollback()
+        if inserted_member:
+            delete_member_from_shard(shard, body.member_id)
         raise HTTPException(
             status_code=400,
-            detail=f"Member inserted on shard {shard_id}, but directory update failed: {exc}",
+            detail=f"Directory sync failed; shard insert was rolled back: {exc}",
         ) from exc
-    finally:
-        directory_cursor.close()
-        directory_conn.close()
 
     return {
         "success": True,

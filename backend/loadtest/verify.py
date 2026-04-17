@@ -120,14 +120,14 @@ def check_no_negative_quantities() -> bool:
 
 
 def check_no_orphan_member_rows() -> bool:
-    auth_conn, auth_cur = get_db(DB_AUTH)
-    auth_cur.execute("SELECT member_id FROM users WHERE member_id IS NOT NULL")
-    user_member_ids = {row["member_id"] for row in auth_cur.fetchall()}
-    close_db(auth_conn, auth_cur)
+    meta_conn, meta_cur = get_db(DB_TRACK)
+    meta_cur.execute("SELECT member_id FROM member_directory")
+    directory_ids = {row["member_id"] for row in meta_cur.fetchall()}
+    close_db(meta_conn, meta_cur)
     shard_member_ids = {row["MemberID"] for row in fetch_all_shard_rows("Member", columns="MemberID")}
-    orphans = sorted(shard_member_ids - user_member_ids)
+    orphans = sorted(shard_member_ids - directory_ids)
     return _check(
-        "Atomicity: no orphan shard Member rows",
+        "Directory coverage: every shard Member row has member_directory entry",
         len(orphans) == 0,
         f"{len(orphans)} orphan(s): {orphans[:5]}" if orphans else "",
     )

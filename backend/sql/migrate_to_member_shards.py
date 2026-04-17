@@ -41,6 +41,15 @@ SHARD_DBS = [
     ).split(",")
     if part.strip()
 ]
+SHARD_PORTS = [
+    int(part.strip())
+    for part in os.getenv(
+        "SHARD_PORTS",
+        ",".join([str(DB_CONFIG["port"])] * max(len(SHARD_DBS), 3)),
+    ).split(",")
+    if part.strip()
+]
+MULTI_INSTANCE_SAME_DB_TOPOLOGY = len(set(SHARD_DBS)) == 1 and len(set(SHARD_PORTS)) == len(SHARD_DBS)
 
 SHARDED_TABLES = {
     "Member": {
@@ -567,6 +576,13 @@ def main() -> None:
     parser.add_argument("--skip-archive", action="store_true", help="Stop after copy + verification.")
     parser.add_argument("--verify-only", action="store_true", help="Run verification against already-copied data.")
     args = parser.parse_args()
+
+    if MULTI_INSTANCE_SAME_DB_TOPOLOGY:
+        raise SystemExit(
+            "migrate_to_member_shards.py is the local monolith-to-shards migration tool. "
+            "Do not run it against the IITGN multi-instance topology where shard 0/meta/auth all use the same "
+            "database name on different MySQL ports."
+        )
 
     print("Preparing shard topology...")
     ensure_databases(include_legacy=not (args.skip_archive or args.verify_only))

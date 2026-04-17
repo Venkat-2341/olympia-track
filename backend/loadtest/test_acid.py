@@ -12,10 +12,10 @@ from helpers import (
     fetch_member_by_email,
     fetch_member_row,
     get_coach_member_id, create_test_team, add_member_to_team,
-    shard_db_name,
+    shard_db_name, shard_port,
     total_active_equipment_issued,
 )
-from config import BASE_URL
+from config import BASE_URL, DB_AUTH, DB_HOST, DB_PASSWORD, DB_TRACK, DB_USER
 from progress import ProgressBar, print_phase_progress
 from harness import get_active_harness
 
@@ -57,7 +57,7 @@ def test_atomicity_cross_db():
 
     if orphan:
         # Check if the user row exists for this member
-        conn2, cur2 = get_db("olympia_auth")
+        conn2, cur2 = get_db(DB_AUTH)
         cur2.execute("SELECT user_id FROM users WHERE member_id = %s", (orphan["MemberID"],))
         user_row = cur2.fetchone()
         close_db(conn2, cur2)
@@ -91,7 +91,7 @@ def test_consistency_invariants():
     checks = {}
 
     # Equipment: issued <= total
-    conn, cur = get_db("olympia_track")
+    conn, cur = get_db(DB_TRACK)
     cur.execute("SELECT EquipmentID, TotalQuantity FROM Equipment")
     equip_violations = [
         row for row in cur.fetchall()
@@ -166,52 +166,30 @@ def test_isolation_no_dirty_reads():
     def thread_a_work():
         """Direct DB transaction: issue equipment but delay commit."""
         import mysql.connector
-        from config import DB_HOST, DB_PORT, DB_USER, DB_PASSWORD
-        shard_db = shard_db_name(player_mid)
+        shard_id = compute_shard_id(player_mid)
         conn = mysql.connector.connect(
-            host=DB_HOST, port=DB_PORT, user=DB_USER, password=DB_PASSWORD,
-            database="olympia_track",
+            host=DB_HOST,
+            port=shard_port(shard_id),
+            user=DB_USER,
+            password=DB_PASSWORD,
+            database=shard_db_name(player_mid),
         )
         conn.autocommit = False
         cur = conn.cursor(dictionary=True)
         try:
-            # Lock and issue
             cur.execute(
-                "SELECT EquipmentID, TotalQuantity FROM Equipment WHERE EquipmentID=%s FOR UPDATE",
-                (equip_id,),
+                "SELECT COALESCE(MAX(IssueID), 0) + 1 AS nid FROM EquipmentIssue FOR UPDATE"
             )
-            equipment = cur.fetchone()
-            cur.execute(
-                f"SELECT COALESCE(SUM(Quantity),0) AS issued FROM {shard_db}.EquipmentIssue "
-                "WHERE EquipmentID=%s AND ReturnDate IS NULL",
-                (equip_id,),
-            )
-            issued = cur.fetchone()["issued"]
-            # Get next IssueID
-            cur.execute("SELECT next_id AS nid FROM olympia_track.id_counters WHERE entity_name = 'IssueID' FOR UPDATE")
             nid = cur.fetchone()["nid"]
-            if equipment["TotalQuantity"] - issued < 3:
-                raise RuntimeError("Not enough quantity available for isolation test")
-            cur.execute(
-                f"INSERT INTO {shard_db}.EquipmentIssue (IssueID, EquipmentID, MemberID, IssueDate, Quantity) "
-                "VALUES (%s,%s,%s,'2025-01-20',3)",
-                (nid, equip_id, player_mid),
-            )
-            cur.execute(
-                "UPDATE olympia_track.id_counters SET next_id = %s WHERE entity_name = 'IssueID'",
-                (nid + 1,),
-            )
             cur.execute(
                 """
-                INSERT INTO olympia_track.equipment_issue_locator (issue_id, member_id, shard_id)
-                VALUES (%s, %s, %s)
+                INSERT INTO EquipmentIssue (IssueID, EquipmentID, MemberID, IssueDate, Quantity)
+                VALUES (%s, %s, %s, '2025-01-20', 3)
                 """,
-                (nid, player_mid, compute_shard_id(player_mid)),
+                (nid, equip_id, player_mid),
             )
             thread_a_result["issued"] = True
-            # Signal thread B to read
             barrier.wait()
-            # Wait for signal to commit
             commit_event.wait(timeout=10)
             conn.commit()
             thread_a_result["committed"] = True

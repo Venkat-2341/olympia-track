@@ -1,0 +1,1492 @@
+<!DOCTYPE html><html><head>
+      <title>ASSIGNMENT4_LEARNING_GUIDE</title>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      
+      <link rel="stylesheet" href="file:///c:\Users\Tanish\.vscode\extensions\shd101wyy.markdown-preview-enhanced-0.8.22\crossnote\dependencies\katex\katex.min.css">
+      
+      
+      
+      
+      
+      <style>
+      code[class*=language-],pre[class*=language-]{color:#333;background:0 0;font-family:Consolas,"Liberation Mono",Menlo,Courier,monospace;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.4;-moz-tab-size:8;-o-tab-size:8;tab-size:8;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=language-]{padding:.8em;overflow:auto;border-radius:3px;background:#f5f5f5}:not(pre)>code[class*=language-]{padding:.1em;border-radius:.3em;white-space:normal;background:#f5f5f5}.token.blockquote,.token.comment{color:#969896}.token.cdata{color:#183691}.token.doctype,.token.macro.property,.token.punctuation,.token.variable{color:#333}.token.builtin,.token.important,.token.keyword,.token.operator,.token.rule{color:#a71d5d}.token.attr-value,.token.regex,.token.string,.token.url{color:#183691}.token.atrule,.token.boolean,.token.code,.token.command,.token.constant,.token.entity,.token.number,.token.property,.token.symbol{color:#0086b3}.token.prolog,.token.selector,.token.tag{color:#63a35c}.token.attr-name,.token.class,.token.class-name,.token.function,.token.id,.token.namespace,.token.pseudo-class,.token.pseudo-element,.token.url-reference .token.variable{color:#795da3}.token.entity{cursor:help}.token.title,.token.title .token.punctuation{font-weight:700;color:#1d3e81}.token.list{color:#ed6a43}.token.inserted{background-color:#eaffea;color:#55a532}.token.deleted{background-color:#ffecec;color:#bd2c00}.token.bold{font-weight:700}.token.italic{font-style:italic}.language-json .token.property{color:#183691}.language-markup .token.tag .token.punctuation{color:#333}.language-css .token.function,code.language-css{color:#0086b3}.language-yaml .token.atrule{color:#63a35c}code.language-yaml{color:#183691}.language-ruby .token.function{color:#333}.language-markdown .token.url{color:#795da3}.language-makefile .token.symbol{color:#795da3}.language-makefile .token.variable{color:#183691}.language-makefile .token.builtin{color:#0086b3}.language-bash .token.keyword{color:#0086b3}pre[data-line]{position:relative;padding:1em 0 1em 3em}pre[data-line] .line-highlight-wrapper{position:absolute;top:0;left:0;background-color:transparent;display:block;width:100%}pre[data-line] .line-highlight{position:absolute;left:0;right:0;padding:inherit 0;margin-top:1em;background:hsla(24,20%,50%,.08);background:linear-gradient(to right,hsla(24,20%,50%,.1) 70%,hsla(24,20%,50%,0));pointer-events:none;line-height:inherit;white-space:pre}pre[data-line] .line-highlight:before,pre[data-line] .line-highlight[data-end]:after{content:attr(data-start);position:absolute;top:.4em;left:.6em;min-width:1em;padding:0 .5em;background-color:hsla(24,20%,50%,.4);color:#f4f1ef;font:bold 65%/1.5 sans-serif;text-align:center;vertical-align:.3em;border-radius:999px;text-shadow:none;box-shadow:0 1px #fff}pre[data-line] .line-highlight[data-end]:after{content:attr(data-end);top:auto;bottom:.4em}html body{font-family:'Helvetica Neue',Helvetica,'Segoe UI',Arial,freesans,sans-serif;font-size:16px;line-height:1.6;color:#333;background-color:#fff;overflow:initial;box-sizing:border-box;word-wrap:break-word}html body>:first-child{margin-top:0}html body h1,html body h2,html body h3,html body h4,html body h5,html body h6{line-height:1.2;margin-top:1em;margin-bottom:16px;color:#000}html body h1{font-size:2.25em;font-weight:300;padding-bottom:.3em}html body h2{font-size:1.75em;font-weight:400;padding-bottom:.3em}html body h3{font-size:1.5em;font-weight:500}html body h4{font-size:1.25em;font-weight:600}html body h5{font-size:1.1em;font-weight:600}html body h6{font-size:1em;font-weight:600}html body h1,html body h2,html body h3,html body h4,html body h5{font-weight:600}html body h5{font-size:1em}html body h6{color:#5c5c5c}html body strong{color:#000}html body del{color:#5c5c5c}html body a:not([href]){color:inherit;text-decoration:none}html body a{color:#08c;text-decoration:none}html body a:hover{color:#00a3f5;text-decoration:none}html body img{max-width:100%}html body>p{margin-top:0;margin-bottom:16px;word-wrap:break-word}html body>ol,html body>ul{margin-bottom:16px}html body ol,html body ul{padding-left:2em}html body ol.no-list,html body ul.no-list{padding:0;list-style-type:none}html body ol ol,html body ol ul,html body ul ol,html body ul ul{margin-top:0;margin-bottom:0}html body li{margin-bottom:0}html body li.task-list-item{list-style:none}html body li>p{margin-top:0;margin-bottom:0}html body .task-list-item-checkbox{margin:0 .2em .25em -1.8em;vertical-align:middle}html body .task-list-item-checkbox:hover{cursor:pointer}html body blockquote{margin:16px 0;font-size:inherit;padding:0 15px;color:#5c5c5c;background-color:#f0f0f0;border-left:4px solid #d6d6d6}html body blockquote>:first-child{margin-top:0}html body blockquote>:last-child{margin-bottom:0}html body hr{height:4px;margin:32px 0;background-color:#d6d6d6;border:0 none}html body table{margin:10px 0 15px 0;border-collapse:collapse;border-spacing:0;display:block;width:100%;overflow:auto;word-break:normal;word-break:keep-all}html body table th{font-weight:700;color:#000}html body table td,html body table th{border:1px solid #d6d6d6;padding:6px 13px}html body dl{padding:0}html body dl dt{padding:0;margin-top:16px;font-size:1em;font-style:italic;font-weight:700}html body dl dd{padding:0 16px;margin-bottom:16px}html body code{font-family:Menlo,Monaco,Consolas,'Courier New',monospace;font-size:.85em;color:#000;background-color:#f0f0f0;border-radius:3px;padding:.2em 0}html body code::after,html body code::before{letter-spacing:-.2em;content:'\00a0'}html body pre>code{padding:0;margin:0;word-break:normal;white-space:pre;background:0 0;border:0}html body .highlight{margin-bottom:16px}html body .highlight pre,html body pre{padding:1em;overflow:auto;line-height:1.45;border:#d6d6d6;border-radius:3px}html body .highlight pre{margin-bottom:0;word-break:normal}html body pre code,html body pre tt{display:inline;max-width:initial;padding:0;margin:0;overflow:initial;line-height:inherit;word-wrap:normal;background-color:transparent;border:0}html body pre code:after,html body pre code:before,html body pre tt:after,html body pre tt:before{content:normal}html body blockquote,html body dl,html body ol,html body p,html body pre,html body ul{margin-top:0;margin-bottom:16px}html body kbd{color:#000;border:1px solid #d6d6d6;border-bottom:2px solid #c7c7c7;padding:2px 4px;background-color:#f0f0f0;border-radius:3px}@media print{html body{background-color:#fff}html body h1,html body h2,html body h3,html body h4,html body h5,html body h6{color:#000;page-break-after:avoid}html body blockquote{color:#5c5c5c}html body pre{page-break-inside:avoid}html body table{display:table}html body img{display:block;max-width:100%;max-height:100%}html body code,html body pre{word-wrap:break-word;white-space:pre}}.markdown-preview{width:100%;height:100%;box-sizing:border-box}.markdown-preview ul{list-style:disc}.markdown-preview ul ul{list-style:circle}.markdown-preview ul ul ul{list-style:square}.markdown-preview ol{list-style:decimal}.markdown-preview ol ol,.markdown-preview ul ol{list-style-type:lower-roman}.markdown-preview ol ol ol,.markdown-preview ol ul ol,.markdown-preview ul ol ol,.markdown-preview ul ul ol{list-style-type:lower-alpha}.markdown-preview .newpage,.markdown-preview .pagebreak{page-break-before:always}.markdown-preview pre.line-numbers{position:relative;padding-left:3.8em;counter-reset:linenumber}.markdown-preview pre.line-numbers>code{position:relative}.markdown-preview pre.line-numbers .line-numbers-rows{position:absolute;pointer-events:none;top:1em;font-size:100%;left:0;width:3em;letter-spacing:-1px;border-right:1px solid #999;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}.markdown-preview pre.line-numbers .line-numbers-rows>span{pointer-events:none;display:block;counter-increment:linenumber}.markdown-preview pre.line-numbers .line-numbers-rows>span:before{content:counter(linenumber);color:#999;display:block;padding-right:.8em;text-align:right}.markdown-preview .mathjax-exps .MathJax_Display{text-align:center!important}.markdown-preview:not([data-for=preview]) .code-chunk .code-chunk-btn-group{display:none}.markdown-preview:not([data-for=preview]) .code-chunk .status{display:none}.markdown-preview:not([data-for=preview]) .code-chunk .output-div{margin-bottom:16px}.markdown-preview .md-toc{padding:0}.markdown-preview .md-toc .md-toc-link-wrapper .md-toc-link{display:inline;padding:.25rem 0}.markdown-preview .md-toc .md-toc-link-wrapper .md-toc-link div,.markdown-preview .md-toc .md-toc-link-wrapper .md-toc-link p{display:inline}.markdown-preview .md-toc .md-toc-link-wrapper.highlighted .md-toc-link{font-weight:800}.scrollbar-style::-webkit-scrollbar{width:8px}.scrollbar-style::-webkit-scrollbar-track{border-radius:10px;background-color:transparent}.scrollbar-style::-webkit-scrollbar-thumb{border-radius:5px;background-color:rgba(150,150,150,.66);border:4px solid rgba(150,150,150,.66);background-clip:content-box}html body[for=html-export]:not([data-presentation-mode]){position:relative;width:100%;height:100%;top:0;left:0;margin:0;padding:0;overflow:auto}html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{position:relative;top:0;min-height:100vh}@media screen and (min-width:914px){html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{padding:2em calc(50% - 457px + 2em)}}@media screen and (max-width:914px){html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{padding:2em}}@media screen and (max-width:450px){html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{font-size:14px!important;padding:1em}}@media print{html body[for=html-export]:not([data-presentation-mode]) #sidebar-toc-btn{display:none}}html body[for=html-export]:not([data-presentation-mode]) #sidebar-toc-btn{position:fixed;bottom:8px;left:8px;font-size:28px;cursor:pointer;color:inherit;z-index:99;width:32px;text-align:center;opacity:.4}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] #sidebar-toc-btn{opacity:1}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc{position:fixed;top:0;left:0;width:300px;height:100%;padding:32px 0 48px 0;font-size:14px;box-shadow:0 0 4px rgba(150,150,150,.33);box-sizing:border-box;overflow:auto;background-color:inherit}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc::-webkit-scrollbar{width:8px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc::-webkit-scrollbar-track{border-radius:10px;background-color:transparent}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc::-webkit-scrollbar-thumb{border-radius:5px;background-color:rgba(150,150,150,.66);border:4px solid rgba(150,150,150,.66);background-clip:content-box}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc a{text-decoration:none}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc{padding:0 16px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper .md-toc-link{display:inline;padding:.25rem 0}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper .md-toc-link div,html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper .md-toc-link p{display:inline}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper.highlighted .md-toc-link{font-weight:800}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .markdown-preview{left:300px;width:calc(100% - 300px);padding:2em calc(50% - 457px - 300px / 2);margin:0;box-sizing:border-box}@media screen and (max-width:1274px){html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .markdown-preview{padding:2em}}@media screen and (max-width:450px){html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .markdown-preview{width:100%}}html body[for=html-export]:not([data-presentation-mode]):not([html-show-sidebar-toc]) .markdown-preview{left:50%;transform:translateX(-50%)}html body[for=html-export]:not([data-presentation-mode]):not([html-show-sidebar-toc]) .md-sidebar-toc{display:none}
+/* Please visit the URL below for more information: */
+/*   https://shd101wyy.github.io/markdown-preview-enhanced/#/customize-css */
+
+      </style>
+      <script type="text/javascript">
+  document.addEventListener("DOMContentLoaded", function () {
+    // your code here
+  });
+</script>
+    </head>
+    <body for="html-export">
+      <div class="crossnote markdown-preview  ">
+      
+<h1 id="assignment-4-learning-guide">Assignment 4 Learning Guide </h1>
+<p>This is a code-first learning document for Assignment 4: sharding of the developed application.</p>
+<p>It is intentionally focused on the work from commit <code>32fd51da2aa3980b13d37fcfa2f6ff6fd03dfb7f</code> onward, because that is where the project stops being "a sports management app" and becomes "a sharded sports management app."</p>
+<p>The goal here is not just to say what changed. The goal is to help you understand:</p>
+<ul>
+<li>what problem each new piece of code is solving</li>
+<li>why that problem appears in a sharded design</li>
+<li>how the implementation maps back to the assignment requirements</li>
+</ul>
+<p>If you browse old history, remember that before commit <code>ee72eb1</code>, this backend mostly lived under <code>Module_B/</code>. After that, it was moved under <code>backend/</code>.</p>
+<hr>
+<h2 id="0-how-to-use-this-guide">0. How To Use This Guide </h2>
+<p>Read this guide in two passes.</p>
+<p>First pass:</p>
+<ul>
+<li>read the headings and the "Why this exists" notes</li>
+<li>build the mental model of the architecture</li>
+</ul>
+<p>Second pass:</p>
+<ul>
+<li>look at the code snippets</li>
+<li>then open the referenced files and read the full function around that snippet</li>
+</ul>
+<p>That second pass is where the project starts to feel understandable instead of just "large."</p>
+<hr>
+<h2 id="1-what-the-assignment-actually-demands">1. What The Assignment Actually Demands </h2>
+<p>From the assignment PDF, the core technical pipeline is:</p>
+<ol>
+<li>choose a shard key</li>
+<li>partition data across at least three simulated shards</li>
+<li>modify application logic so queries route correctly</li>
+<li>analyze scalability and trade-offs</li>
+</ol>
+<p>The assignment also says you must verify:</p>
+<ul>
+<li>correct partitioning</li>
+<li>correct query routing</li>
+<li>no data loss or duplication</li>
+<li>a clear discussion of consistency, availability, and partition tolerance</li>
+</ul>
+<p>So if you want to judge whether this repo "does Assignment 4," these are the questions to keep asking.</p>
+<hr>
+<h2 id="2-what-existed-before-the-sharding-work">2. What Existed Before The Sharding Work </h2>
+<p>Before the sharding commits, the project already had:</p>
+<ul>
+<li>FastAPI routes for members, teams, events, tournaments, equipment, medical, and performance</li>
+<li>auth and role checks</li>
+<li>validation helpers</li>
+<li>audit logging</li>
+<li>a monolithic SQL schema, still visible in <code>Olympia.sql</code></li>
+</ul>
+<p>That older code matters, but mainly as the baseline.</p>
+<p>Assignment 4 is not about inventing new features. It is about preserving existing features after the storage model changes from one runtime database to multiple shards.</p>
+<p>So the right mental model is:</p>
+<ul>
+<li>old code gave the app its business features</li>
+<li>new code teaches those features how to live on sharded data</li>
+</ul>
+<hr>
+<h2 id="3-the-big-design-choice">3. The Big Design Choice </h2>
+<h2 id="31-shard-key">3.1 Shard Key </h2>
+<p>The chosen shard key is <code>MemberID</code>.</p>
+<p>You can see the routing rule in the shared sharding service:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">compute_shard_id</span><span class="token punctuation">(</span>member_id<span class="token punctuation">:</span> <span class="token builtin">int</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">int</span><span class="token punctuation">:</span>
+    <span class="token keyword keyword-return">return</span> member_id <span class="token operator">%</span> SHARD_COUNT
+</code></pre><p>File:</p>
+<ul>
+<li><code>backend/app/services/sharding.py</code></li>
+</ul>
+<h3 id="why-this-exists">Why this exists </h3>
+<p>Every sharded system needs one deterministic rule that answers:</p>
+<p>"Given this record, which shard owns it?"</p>
+<p>Without that rule, every lookup becomes expensive or ambiguous.</p>
+<h3 id="why-memberid-is-a-good-fit-for-the-assignment">Why <code>MemberID</code> is a good fit for the assignment </h3>
+<p>The PDF says the shard key should be:</p>
+<ul>
+<li>high-cardinality</li>
+<li>query-aligned</li>
+<li>stable</li>
+</ul>
+<p><code>MemberID</code> matches all three:</p>
+<ul>
+<li>High-cardinality: every member gets a unique ID, so the space of values grows naturally.</li>
+<li>Query-aligned: most of the newly sharded tables are member-owned tables.</li>
+<li>Stable: a member ID does not change after creation.</li>
+</ul>
+<h3 id="why-hash-based-partitioning-was-chosen">Why hash-based partitioning was chosen </h3>
+<p>The assignment allows range-based, hash-based, or directory-based partitioning.</p>
+<p>This repo chooses hash-based partitioning:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-return">return</span> member_id <span class="token operator">%</span> SHARD_COUNT
+</code></pre><p>That choice solves two problems at once:</p>
+<ul>
+<li>even-ish distribution for sequential IDs</li>
+<li>constant-time routing when <code>member_id</code> is already known</li>
+</ul>
+<h3 id="assignment-mapping">Assignment mapping </h3>
+<p>This is the answer to:</p>
+<ul>
+<li>SubTask 1: shard key selection</li>
+<li>SubTask 1: partitioning strategy choice and justification</li>
+</ul>
+<hr>
+<h2 id="4-the-sharded-data-model">4. The Sharded Data Model </h2>
+<p>The first major step after commit <code>32fd51d</code> is the SQL schema redesign.</p>
+<h2 id="41-simulated-shards">4.1 Simulated Shards </h2>
+<p>The project simulates three shards as three separate MySQL databases:</p>
+<pre data-role="codeBlock" data-info="sql" class="language-sql sql"><code><span class="token keyword keyword-CREATE">CREATE</span> <span class="token keyword keyword-DATABASE">DATABASE</span> <span class="token keyword keyword-IF">IF</span> <span class="token operator">NOT</span> <span class="token keyword keyword-EXISTS">EXISTS</span> olympia_track_shard_0<span class="token punctuation">;</span>
+<span class="token keyword keyword-CREATE">CREATE</span> <span class="token keyword keyword-DATABASE">DATABASE</span> <span class="token keyword keyword-IF">IF</span> <span class="token operator">NOT</span> <span class="token keyword keyword-EXISTS">EXISTS</span> olympia_track_shard_1<span class="token punctuation">;</span>
+<span class="token keyword keyword-CREATE">CREATE</span> <span class="token keyword keyword-DATABASE">DATABASE</span> <span class="token keyword keyword-IF">IF</span> <span class="token operator">NOT</span> <span class="token keyword keyword-EXISTS">EXISTS</span> olympia_track_shard_2<span class="token punctuation">;</span>
+</code></pre><p>File:</p>
+<ul>
+<li><code>backend/sql/00_admin_prereqs.sql</code></li>
+</ul>
+<p>It also keeps:</p>
+<ul>
+<li><code>olympia_track</code> as the metadata/global DB</li>
+<li><code>olympia_track_legacy</code> as the archive for old monolithic runtime tables</li>
+</ul>
+<h3 id="why-this-exists-1">Why this exists </h3>
+<p>The assignment explicitly allows:</p>
+<ul>
+<li>Dockerized shard instances, or</li>
+<li>multiple databases on one server</li>
+</ul>
+<p>This project uses the second option.</p>
+<p>That means the repo satisfies the assignment requirement without needing true multi-host deployment.</p>
+<h3 id="assignment-mapping-1">Assignment mapping </h3>
+<p>This is part of:</p>
+<ul>
+<li>SubTask 2: create at least three simulated shard tables/nodes</li>
+</ul>
+<hr>
+<h2 id="42-which-tables-stay-global-and-which-tables-move">4.2 Which Tables Stay Global And Which Tables Move </h2>
+<p>One of the most important design decisions in a sharded system is not just "what is the shard key?" but also:</p>
+<p>"Which tables should actually be partitioned, and which should stay global?"</p>
+<p>In <code>backend/sql/02_project_tables.sql</code>, the project splits the schema into two categories.</p>
+<p>Global tables stay in <code>olympia_track</code>:</p>
+<ul>
+<li><code>Sport</code></li>
+<li><code>Venue</code></li>
+<li><code>Tournament</code></li>
+<li><code>Event</code></li>
+<li><code>Participation</code></li>
+<li><code>Equipment</code></li>
+<li><code>PracticeSession</code></li>
+<li>metadata tables</li>
+</ul>
+<p>Member-owned tables are sharded:</p>
+<ul>
+<li><code>Member</code></li>
+<li><code>TeamMember</code></li>
+<li><code>PerformanceLog</code></li>
+<li><code>MedicalRecord</code></li>
+<li><code>EquipmentIssue</code></li>
+</ul>
+<h3 id="why-this-exists-2">Why this exists </h3>
+<p>If the project had sharded everything, lots of simple global coordination logic would become much harder:</p>
+<ul>
+<li>event management</li>
+<li>tournament management</li>
+<li>global equipment inventory</li>
+<li>team headers</li>
+</ul>
+<p>Instead, the design shards only the tables that are naturally anchored to one member.</p>
+<p>That is why this is called a broad member-centric sharding design in <code>backend/docs/ARCHITECTURE.md</code>.</p>
+<h3 id="assignment-mapping-2">Assignment mapping </h3>
+<p>This is part of:</p>
+<ul>
+<li>SubTask 2: implement data partitioning</li>
+</ul>
+<p>It also supports:</p>
+<ul>
+<li>SubTask 3: query routing</li>
+</ul>
+<p>because keeping some tables global makes cross-shard joins manageable.</p>
+<hr>
+<h2 id="43-metadata-tables-the-hidden-backbone-of-the-design">4.3 Metadata Tables: The Hidden Backbone Of The Design </h2>
+<p>The most important new metadata tables are created here:</p>
+<pre data-role="codeBlock" data-info="sql" class="language-sql sql"><code><span class="token keyword keyword-CREATE">CREATE</span> <span class="token keyword keyword-TABLE">TABLE</span> member_directory <span class="token punctuation">(</span>
+    member_id <span class="token keyword keyword-INT">INT</span> <span class="token keyword keyword-PRIMARY">PRIMARY</span> <span class="token keyword keyword-KEY">KEY</span><span class="token punctuation">,</span>
+    shard_id  <span class="token keyword keyword-INT">INT</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    name      <span class="token keyword keyword-VARCHAR">VARCHAR</span><span class="token punctuation">(</span><span class="token number">100</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    role      <span class="token keyword keyword-ENUM">ENUM</span><span class="token punctuation">(</span><span class="token string">'Player'</span><span class="token punctuation">,</span><span class="token string">'Coach'</span><span class="token punctuation">,</span><span class="token string">'Admin'</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    email     <span class="token keyword keyword-VARCHAR">VARCHAR</span><span class="token punctuation">(</span><span class="token number">100</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span> <span class="token keyword keyword-UNIQUE">UNIQUE</span><span class="token punctuation">,</span>
+    <span class="token keyword keyword-CHECK">CHECK</span> <span class="token punctuation">(</span>shard_id <span class="token operator">BETWEEN</span> <span class="token number">0</span> <span class="token operator">AND</span> <span class="token number">2</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword keyword-CREATE">CREATE</span> <span class="token keyword keyword-TABLE">TABLE</span> performance_log_locator <span class="token punctuation">(</span>
+    log_id    <span class="token keyword keyword-INT">INT</span> <span class="token keyword keyword-PRIMARY">PRIMARY</span> <span class="token keyword keyword-KEY">KEY</span><span class="token punctuation">,</span>
+    member_id <span class="token keyword keyword-INT">INT</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    shard_id  <span class="token keyword keyword-INT">INT</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    <span class="token keyword keyword-CHECK">CHECK</span> <span class="token punctuation">(</span>shard_id <span class="token operator">BETWEEN</span> <span class="token number">0</span> <span class="token operator">AND</span> <span class="token number">2</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword keyword-CREATE">CREATE</span> <span class="token keyword keyword-TABLE">TABLE</span> medical_record_locator <span class="token punctuation">(</span>
+    record_id <span class="token keyword keyword-INT">INT</span> <span class="token keyword keyword-PRIMARY">PRIMARY</span> <span class="token keyword keyword-KEY">KEY</span><span class="token punctuation">,</span>
+    member_id <span class="token keyword keyword-INT">INT</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    shard_id  <span class="token keyword keyword-INT">INT</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    <span class="token keyword keyword-CHECK">CHECK</span> <span class="token punctuation">(</span>shard_id <span class="token operator">BETWEEN</span> <span class="token number">0</span> <span class="token operator">AND</span> <span class="token number">2</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword keyword-CREATE">CREATE</span> <span class="token keyword keyword-TABLE">TABLE</span> equipment_issue_locator <span class="token punctuation">(</span>
+    issue_id  <span class="token keyword keyword-INT">INT</span> <span class="token keyword keyword-PRIMARY">PRIMARY</span> <span class="token keyword keyword-KEY">KEY</span><span class="token punctuation">,</span>
+    member_id <span class="token keyword keyword-INT">INT</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    shard_id  <span class="token keyword keyword-INT">INT</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    <span class="token keyword keyword-CHECK">CHECK</span> <span class="token punctuation">(</span>shard_id <span class="token operator">BETWEEN</span> <span class="token number">0</span> <span class="token operator">AND</span> <span class="token number">2</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword keyword-CREATE">CREATE</span> <span class="token keyword keyword-TABLE">TABLE</span> id_counters <span class="token punctuation">(</span>
+    entity_name <span class="token keyword keyword-VARCHAR">VARCHAR</span><span class="token punctuation">(</span><span class="token number">50</span><span class="token punctuation">)</span> <span class="token keyword keyword-PRIMARY">PRIMARY</span> <span class="token keyword keyword-KEY">KEY</span><span class="token punctuation">,</span>
+    next_id     <span class="token keyword keyword-INT">INT</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span> <span class="token keyword keyword-CHECK">CHECK</span> <span class="token punctuation">(</span>next_id <span class="token operator">&gt;=</span> <span class="token number">1</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><p>File:</p>
+<ul>
+<li><code>backend/sql/02_project_tables.sql</code></li>
+</ul>
+<h3 id="why-this-exists-3">Why this exists </h3>
+<p>Once the data is no longer in one runtime table, the app loses some old conveniences.</p>
+<p>In a monolithic DB:</p>
+<ul>
+<li><code>SELECT * FROM PerformanceLog WHERE LogID = ?</code> was enough</li>
+</ul>
+<p>In a sharded DB:</p>
+<ul>
+<li><code>LogID</code> alone does not tell you which shard to query</li>
+</ul>
+<p>So the system adds locator tables.</p>
+<h4 id="member_directory"><code>member_directory</code> </h4>
+<p>This solves:</p>
+<ul>
+<li>"Where does member <code>X</code> live?"</li>
+<li>"What basic member identity do I need without fanning out to all shards?"</li>
+</ul>
+<h4 id="locator-tables">locator tables </h4>
+<p>These solve:</p>
+<ul>
+<li>"Given <code>log_id</code> or <code>record_id</code> or <code>issue_id</code>, which shard owns the row?"</li>
+</ul>
+<h4 id="id_counters"><code>id_counters</code> </h4>
+<p>This solves:</p>
+<ul>
+<li>"How do we prevent duplicate IDs across shards?"</li>
+</ul>
+<h3 id="why-this-matters-for-learning">Why this matters for learning </h3>
+<p>These tables are easy to overlook because they are not user-facing. But they are the reason the rest of the routing layer can exist.</p>
+<p>If you understand these metadata tables, the router code becomes much easier to read.</p>
+<h3 id="assignment-mapping-3">Assignment mapping </h3>
+<p>These tables support:</p>
+<ul>
+<li>SubTask 2: safe partitioning</li>
+<li>SubTask 3: correct lookup and insert routing</li>
+</ul>
+<hr>
+<h2 id="44-the-actual-shard-tables">4.4 The Actual Shard Tables </h2>
+<p>Each shard gets its own copy of the member-owned tables.</p>
+<p>Example:</p>
+<pre data-role="codeBlock" data-info="sql" class="language-sql sql"><code><span class="token keyword keyword-USE">USE</span> olympia_track_shard_0<span class="token punctuation">;</span>
+
+<span class="token keyword keyword-CREATE">CREATE</span> <span class="token keyword keyword-TABLE">TABLE</span> Member <span class="token punctuation">(</span>
+    MemberID      <span class="token keyword keyword-INT">INT</span> <span class="token keyword keyword-PRIMARY">PRIMARY</span> <span class="token keyword keyword-KEY">KEY</span><span class="token punctuation">,</span>
+    Name          <span class="token keyword keyword-VARCHAR">VARCHAR</span><span class="token punctuation">(</span><span class="token number">100</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    Image         <span class="token keyword keyword-VARCHAR">VARCHAR</span><span class="token punctuation">(</span><span class="token number">255</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    Age           <span class="token keyword keyword-INT">INT</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span> <span class="token keyword keyword-CHECK">CHECK</span> <span class="token punctuation">(</span>Age <span class="token operator">&gt;</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    Email         <span class="token keyword keyword-VARCHAR">VARCHAR</span><span class="token punctuation">(</span><span class="token number">100</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span> <span class="token keyword keyword-UNIQUE">UNIQUE</span><span class="token punctuation">,</span>
+    ContactNumber <span class="token keyword keyword-VARCHAR">VARCHAR</span><span class="token punctuation">(</span><span class="token number">20</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    Gender        <span class="token keyword keyword-ENUM">ENUM</span><span class="token punctuation">(</span><span class="token string">'M'</span><span class="token punctuation">,</span><span class="token string">'F'</span><span class="token punctuation">,</span><span class="token string">'O'</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    Role          <span class="token keyword keyword-ENUM">ENUM</span><span class="token punctuation">(</span><span class="token string">'Player'</span><span class="token punctuation">,</span><span class="token string">'Coach'</span><span class="token punctuation">,</span><span class="token string">'Admin'</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    JoinDate      <span class="token keyword keyword-DATE">DATE</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword keyword-CREATE">CREATE</span> <span class="token keyword keyword-TABLE">TABLE</span> TeamMember <span class="token punctuation">(</span>
+    TeamID    <span class="token keyword keyword-INT">INT</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    MemberID  <span class="token keyword keyword-INT">INT</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    JoinDate  <span class="token keyword keyword-DATE">DATE</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    Position  <span class="token keyword keyword-VARCHAR">VARCHAR</span><span class="token punctuation">(</span><span class="token number">30</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    IsCaptain <span class="token keyword keyword-BOOLEAN">BOOLEAN</span> <span class="token keyword keyword-DEFAULT">DEFAULT</span> <span class="token boolean">FALSE</span><span class="token punctuation">,</span>
+    <span class="token keyword keyword-PRIMARY">PRIMARY</span> <span class="token keyword keyword-KEY">KEY</span> <span class="token punctuation">(</span>TeamID<span class="token punctuation">,</span> MemberID<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token keyword keyword-FOREIGN">FOREIGN</span> <span class="token keyword keyword-KEY">KEY</span> <span class="token punctuation">(</span>MemberID<span class="token punctuation">)</span> <span class="token keyword keyword-REFERENCES">REFERENCES</span> Member<span class="token punctuation">(</span>MemberID<span class="token punctuation">)</span>
+        <span class="token keyword keyword-ON">ON</span> <span class="token keyword keyword-DELETE">DELETE</span> <span class="token keyword keyword-CASCADE">CASCADE</span> <span class="token keyword keyword-ON">ON</span> <span class="token keyword keyword-UPDATE">UPDATE</span> <span class="token keyword keyword-CASCADE">CASCADE</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><p>Then shard 1 and shard 2 copy the same structure using <code>CREATE TABLE ... LIKE</code>.</p>
+<h3 id="why-this-exists-4">Why this exists </h3>
+<p>This is the physical implementation of logical partitioning.</p>
+<p>The app does not merely "tag rows with shard IDs" inside one table. It actually places rows into separate databases, which is closer to how horizontal sharding works in practice.</p>
+<h3 id="assignment-mapping-4">Assignment mapping </h3>
+<p>This is the core of:</p>
+<ul>
+<li>SubTask 2: implement data partitioning across simulated shards</li>
+</ul>
+<hr>
+<h2 id="45-seed-data-that-demonstrates-the-rule">4.5 Seed Data That Demonstrates The Rule </h2>
+<p>The bootstrap SQL shows the partitioning rule in concrete form.</p>
+<p>Example member rows:</p>
+<pre data-role="codeBlock" data-info="sql" class="language-sql sql"><code><span class="token keyword keyword-INSERT">INSERT</span> <span class="token keyword keyword-INTO">INTO</span> olympia_track_shard_0<span class="token punctuation">.</span>Member <span class="token keyword keyword-VALUES">VALUES</span>
+<span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">,</span>  <span class="token string">'Rohan Das'</span><span class="token punctuation">,</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">(</span><span class="token number">6</span><span class="token punctuation">,</span>  <span class="token string">'Kavya Iyer'</span><span class="token punctuation">,</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">(</span><span class="token number">9</span><span class="token punctuation">,</span>  <span class="token string">'Siddharth Nair'</span><span class="token punctuation">,</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword keyword-INSERT">INSERT</span> <span class="token keyword keyword-INTO">INTO</span> olympia_track_shard_1<span class="token punctuation">.</span>Member <span class="token keyword keyword-VALUES">VALUES</span>
+<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span>  <span class="token string">'Aarav Sharma'</span><span class="token punctuation">,</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">(</span><span class="token number">4</span><span class="token punctuation">,</span>  <span class="token string">'Priya Singh'</span><span class="token punctuation">,</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">(</span><span class="token number">7</span><span class="token punctuation">,</span>  <span class="token string">'Vikash Yadav'</span><span class="token punctuation">,</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword keyword-INSERT">INSERT</span> <span class="token keyword keyword-INTO">INTO</span> olympia_track_shard_2<span class="token punctuation">.</span>Member <span class="token keyword keyword-VALUES">VALUES</span>
+<span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span>  <span class="token string">'Meera Patel'</span><span class="token punctuation">,</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">,</span>  <span class="token string">'Arjun Mehta'</span><span class="token punctuation">,</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">(</span><span class="token number">8</span><span class="token punctuation">,</span>  <span class="token string">'Ananya Joshi'</span><span class="token punctuation">,</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><h3 id="why-this-exists-5">Why this exists </h3>
+<p>This is not just test data. It teaches you the rule visually:</p>
+<ul>
+<li>IDs congruent to <code>0 mod 3</code> go to shard 0</li>
+<li>IDs congruent to <code>1 mod 3</code> go to shard 1</li>
+<li>IDs congruent to <code>2 mod 3</code> go to shard 2</li>
+</ul>
+<p>When you later read the router code, you can mentally verify whether it is targeting the correct shard.</p>
+<h3 id="assignment-mapping-5">Assignment mapping </h3>
+<p>This supports:</p>
+<ul>
+<li>SubTask 2: ensure each shard contains only its designated subset</li>
+</ul>
+<hr>
+<h2 id="46-bootstrapping-the-metadata-from-existing-rows">4.6 Bootstrapping The Metadata From Existing Rows </h2>
+<p>The SQL also builds locator and directory tables from the seeded shard data:</p>
+<pre data-role="codeBlock" data-info="sql" class="language-sql sql"><code><span class="token keyword keyword-INSERT">INSERT</span> <span class="token keyword keyword-INTO">INTO</span> member_directory <span class="token punctuation">(</span>member_id<span class="token punctuation">,</span> shard_id<span class="token punctuation">,</span> name<span class="token punctuation">,</span> role<span class="token punctuation">,</span> email<span class="token punctuation">)</span>
+<span class="token keyword keyword-SELECT">SELECT</span> MemberID<span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">,</span> Name<span class="token punctuation">,</span> Role<span class="token punctuation">,</span> Email <span class="token keyword keyword-FROM">FROM</span> olympia_track_shard_0<span class="token punctuation">.</span>Member
+<span class="token keyword keyword-UNION">UNION</span> <span class="token keyword keyword-ALL">ALL</span>
+<span class="token keyword keyword-SELECT">SELECT</span> MemberID<span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> Name<span class="token punctuation">,</span> Role<span class="token punctuation">,</span> Email <span class="token keyword keyword-FROM">FROM</span> olympia_track_shard_1<span class="token punctuation">.</span>Member
+<span class="token keyword keyword-UNION">UNION</span> <span class="token keyword keyword-ALL">ALL</span>
+<span class="token keyword keyword-SELECT">SELECT</span> MemberID<span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> Name<span class="token punctuation">,</span> Role<span class="token punctuation">,</span> Email <span class="token keyword keyword-FROM">FROM</span> olympia_track_shard_2<span class="token punctuation">.</span>Member<span class="token punctuation">;</span>
+
+<span class="token keyword keyword-INSERT">INSERT</span> <span class="token keyword keyword-INTO">INTO</span> performance_log_locator <span class="token punctuation">(</span>log_id<span class="token punctuation">,</span> member_id<span class="token punctuation">,</span> shard_id<span class="token punctuation">)</span>
+<span class="token keyword keyword-SELECT">SELECT</span> LogID<span class="token punctuation">,</span> MemberID<span class="token punctuation">,</span> <span class="token number">0</span> <span class="token keyword keyword-FROM">FROM</span> olympia_track_shard_0<span class="token punctuation">.</span>PerformanceLog
+<span class="token keyword keyword-UNION">UNION</span> <span class="token keyword keyword-ALL">ALL</span>
+<span class="token keyword keyword-SELECT">SELECT</span> LogID<span class="token punctuation">,</span> MemberID<span class="token punctuation">,</span> <span class="token number">1</span> <span class="token keyword keyword-FROM">FROM</span> olympia_track_shard_1<span class="token punctuation">.</span>PerformanceLog
+<span class="token keyword keyword-UNION">UNION</span> <span class="token keyword keyword-ALL">ALL</span>
+<span class="token keyword keyword-SELECT">SELECT</span> LogID<span class="token punctuation">,</span> MemberID<span class="token punctuation">,</span> <span class="token number">2</span> <span class="token keyword keyword-FROM">FROM</span> olympia_track_shard_2<span class="token punctuation">.</span>PerformanceLog<span class="token punctuation">;</span>
+</code></pre><h3 id="why-this-exists-6">Why this exists </h3>
+<p>After sharding, the runtime rows are fragmented across multiple databases, but the router still needs a global map.</p>
+<p>These statements create that map.</p>
+<h3 id="what-problem-it-solves">What problem it solves </h3>
+<p>Without <code>member_directory</code>:</p>
+<ul>
+<li>the app would have to fan out across all shards just to find one member's home shard</li>
+</ul>
+<p>Without locators:</p>
+<ul>
+<li>update/delete by child ID would require checking every shard</li>
+</ul>
+<p>So these metadata tables are an optimization and a correctness layer at the same time.</p>
+<hr>
+<h2 id="5-migration-moving-from-monolith-to-shards">5. Migration: Moving From Monolith To Shards </h2>
+<p>The most assignment-specific file in the entire repo is:</p>
+<ul>
+<li><code>backend/sql/migrate_to_member_shards.py</code></li>
+</ul>
+<p>This is the real migration script, not just static bootstrap SQL.</p>
+<h2 id="51-the-routing-rule-inside-the-migration">5.1 The Routing Rule Inside The Migration </h2>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">shard_id_for</span><span class="token punctuation">(</span>member_id<span class="token punctuation">:</span> <span class="token builtin">int</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">int</span><span class="token punctuation">:</span>
+    <span class="token keyword keyword-return">return</span> member_id <span class="token operator">%</span> <span class="token builtin">len</span><span class="token punctuation">(</span>SHARD_DBS<span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-7">Why this exists </h3>
+<p>The migration script must use the exact same rule as the runtime router.</p>
+<p>If migration used one rule and the API used another, data would be placed on one shard and searched on another. That would be catastrophic.</p>
+<p>This is a good example of why sharding rules should be centralized and simple.</p>
+<hr>
+<h2 id="52-the-core-copy-loop">5.2 The Core Copy Loop </h2>
+<p>Here is the heart of the migration:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-for">for</span> row <span class="token keyword keyword-in">in</span> source_members<span class="token punctuation">:</span>
+    shard_id <span class="token operator">=</span> shard_id_for<span class="token punctuation">(</span>row<span class="token punctuation">[</span><span class="token string">"MemberID"</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+    shard_cursors<span class="token punctuation">[</span>shard_id<span class="token punctuation">]</span><span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+        <span class="token triple-quoted-string string">"""
+        INSERT INTO Member
+            (MemberID, Name, Image, Age, Email, ContactNumber, Gender, Role, JoinDate)
+        VALUES (%(MemberID)s, %(Name)s, %(Image)s, %(Age)s, %(Email)s, %(ContactNumber)s,
+                %(Gender)s, %(Role)s, %(JoinDate)s)
+        """</span><span class="token punctuation">,</span>
+        row<span class="token punctuation">,</span>
+    <span class="token punctuation">)</span>
+    meta_cur<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+        <span class="token triple-quoted-string string">"""
+        INSERT INTO member_directory (member_id, shard_id, name, role, email)
+        VALUES (%s, %s, %s, %s, %s)
+        """</span><span class="token punctuation">,</span>
+        <span class="token punctuation">(</span>row<span class="token punctuation">[</span><span class="token string">"MemberID"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> shard_id<span class="token punctuation">,</span> row<span class="token punctuation">[</span><span class="token string">"Name"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> row<span class="token punctuation">[</span><span class="token string">"Role"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> row<span class="token punctuation">[</span><span class="token string">"Email"</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span>
+</code></pre><p>And for child tables:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-for">for</span> row <span class="token keyword keyword-in">in</span> rows<span class="token punctuation">:</span>
+    shard_id <span class="token operator">=</span> shard_id_for<span class="token punctuation">(</span>row<span class="token punctuation">[</span><span class="token string">"MemberID"</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+    shard_cursors<span class="token punctuation">[</span>shard_id<span class="token punctuation">]</span><span class="token punctuation">.</span>execute<span class="token punctuation">(</span>insert_sql<span class="token punctuation">,</span> row<span class="token punctuation">)</span>
+    meta_cur<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+        <span class="token string-interpolation"><span class="token string">f"INSERT INTO </span><span class="token interpolation"><span class="token punctuation">{</span>locator_table<span class="token punctuation">}</span></span><span class="token string"> (</span><span class="token interpolation"><span class="token punctuation">{</span>locator_id_column<span class="token punctuation">}</span></span><span class="token string">, member_id, shard_id) VALUES (%s, %s, %s)"</span></span><span class="token punctuation">,</span>
+        <span class="token punctuation">(</span>row<span class="token punctuation">[</span>columns<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">,</span> row<span class="token punctuation">[</span><span class="token string">"MemberID"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> shard_id<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span>
+</code></pre><h3 id="what-this-is-doing">What this is doing </h3>
+<p>For each source row:</p>
+<ol>
+<li>compute the owner shard from <code>MemberID</code></li>
+<li>insert the actual row into that shard</li>
+<li>insert routing metadata into the central metadata DB</li>
+</ol>
+<h3 id="why-this-exists-8">Why this exists </h3>
+<p>Sharding is not only "copy the row somewhere else."</p>
+<p>It is also:</p>
+<ul>
+<li>preserve discoverability</li>
+<li>preserve lookup-by-ID behavior</li>
+<li>preserve the ability to create future IDs safely</li>
+</ul>
+<p>That is why the migration writes both runtime data and routing metadata.</p>
+<h3 id="assignment-mapping-6">Assignment mapping </h3>
+<p>This directly satisfies:</p>
+<ul>
+<li>SubTask 2: migrate existing data into the appropriate shards</li>
+<li>SubTask 2: ensure each shard contains only its designated subset</li>
+</ul>
+<hr>
+<h2 id="53-seeding-future-id-allocation">5.3 Seeding Future ID Allocation </h2>
+<p>At the end of migration:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code>id_values <span class="token operator">=</span> <span class="token punctuation">{</span>
+    <span class="token string">"MemberID"</span><span class="token punctuation">:</span> <span class="token builtin">max</span><span class="token punctuation">(</span><span class="token punctuation">(</span>row<span class="token punctuation">[</span><span class="token string">"MemberID"</span><span class="token punctuation">]</span> <span class="token keyword keyword-for">for</span> row <span class="token keyword keyword-in">in</span> source_members<span class="token punctuation">)</span><span class="token punctuation">,</span> default<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">,</span>
+    <span class="token string">"LogID"</span><span class="token punctuation">:</span> <span class="token builtin">max</span><span class="token punctuation">(</span><span class="token punctuation">(</span>row<span class="token punctuation">[</span><span class="token string">"LogID"</span><span class="token punctuation">]</span> <span class="token keyword keyword-for">for</span> row <span class="token keyword keyword-in">in</span> source_performance<span class="token punctuation">)</span><span class="token punctuation">,</span> default<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">,</span>
+    <span class="token string">"RecordID"</span><span class="token punctuation">:</span> <span class="token builtin">max</span><span class="token punctuation">(</span><span class="token punctuation">(</span>row<span class="token punctuation">[</span><span class="token string">"RecordID"</span><span class="token punctuation">]</span> <span class="token keyword keyword-for">for</span> row <span class="token keyword keyword-in">in</span> source_medical<span class="token punctuation">)</span><span class="token punctuation">,</span> default<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">,</span>
+    <span class="token string">"IssueID"</span><span class="token punctuation">:</span> <span class="token builtin">max</span><span class="token punctuation">(</span><span class="token punctuation">(</span>row<span class="token punctuation">[</span><span class="token string">"IssueID"</span><span class="token punctuation">]</span> <span class="token keyword keyword-for">for</span> row <span class="token keyword keyword-in">in</span> source_issues<span class="token punctuation">)</span><span class="token punctuation">,</span> default<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span>
+<span class="token keyword keyword-for">for</span> entity_name<span class="token punctuation">,</span> next_id <span class="token keyword keyword-in">in</span> id_values<span class="token punctuation">.</span>items<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    meta_cur<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+        <span class="token string">"INSERT INTO id_counters (entity_name, next_id) VALUES (%s, %s)"</span><span class="token punctuation">,</span>
+        <span class="token punctuation">(</span>entity_name<span class="token punctuation">,</span> next_id<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-9">Why this exists </h3>
+<p>Migration is not complete if the old rows are copied but future inserts are broken.</p>
+<p>The system needs to know the next safe global ID for every sharded entity.</p>
+<p>This code solves that by reading the maximum existing ID and storing the next value centrally.</p>
+<h3 id="what-problem-it-prevents">What problem it prevents </h3>
+<p>Without this step:</p>
+<ul>
+<li>a new <code>LogID</code> on shard 0 could collide with an existing <code>LogID</code> on shard 2</li>
+<li>locator tables would no longer uniquely identify records</li>
+</ul>
+<hr>
+<h2 id="54-verification-after-migration">5.4 Verification After Migration </h2>
+<p>The verification pass is one of the strongest parts of the design:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-if">if</span> <span class="token keyword keyword-not">not</span> archived <span class="token keyword keyword-and">and</span> combined <span class="token operator">!=</span> source_counts<span class="token punctuation">[</span>table<span class="token punctuation">]</span><span class="token punctuation">:</span>
+    <span class="token keyword keyword-raise">raise</span> RuntimeError<span class="token punctuation">(</span>
+        <span class="token string-interpolation"><span class="token string">f"Count mismatch for </span><span class="token interpolation"><span class="token punctuation">{</span>table<span class="token punctuation">}</span></span><span class="token string">: source=</span><span class="token interpolation"><span class="token punctuation">{</span>source_counts<span class="token punctuation">[</span>table<span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string"> combined_shards=</span><span class="token interpolation"><span class="token punctuation">{</span>combined<span class="token punctuation">}</span></span><span class="token string">"</span></span>
+    <span class="token punctuation">)</span>
+
+<span class="token keyword keyword-if">if</span> row<span class="token punctuation">[</span>id_col<span class="token punctuation">]</span> <span class="token keyword keyword-in">in</span> seen_ids<span class="token punctuation">:</span>
+    <span class="token keyword keyword-raise">raise</span> RuntimeError<span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"Duplicate </span><span class="token interpolation"><span class="token punctuation">{</span>id_col<span class="token punctuation">}</span></span><span class="token string"> </span><span class="token interpolation"><span class="token punctuation">{</span>row<span class="token punctuation">[</span>id_col<span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string"> found across shards for </span><span class="token interpolation"><span class="token punctuation">{</span>table<span class="token punctuation">}</span></span><span class="token string">"</span></span><span class="token punctuation">)</span>
+
+<span class="token keyword keyword-if">if</span> shard_id_for<span class="token punctuation">(</span>row<span class="token punctuation">[</span><span class="token string">"MemberID"</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">!=</span> SHARD_DBS<span class="token punctuation">.</span>index<span class="token punctuation">(</span>shard_db<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword keyword-raise">raise</span> RuntimeError<span class="token punctuation">(</span>
+        <span class="token string-interpolation"><span class="token string">f"Incorrect shard placement for </span><span class="token interpolation"><span class="token punctuation">{</span>table<span class="token punctuation">}</span></span><span class="token string"> </span><span class="token interpolation"><span class="token punctuation">{</span>row<span class="token punctuation">[</span>id_col<span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string"> / member </span><span class="token interpolation"><span class="token punctuation">{</span>row<span class="token punctuation">[</span><span class="token string">'MemberID'</span><span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string">"</span></span>
+    <span class="token punctuation">)</span>
+</code></pre><p>Later it also verifies:</p>
+<ul>
+<li><code>member_directory</code></li>
+<li>locator tables</li>
+<li>post-archive cutover safety</li>
+</ul>
+<h3 id="why-this-exists-10">Why this exists </h3>
+<p>The assignment explicitly says you must verify:</p>
+<ul>
+<li>no loss</li>
+<li>no duplication</li>
+<li>correct partitioning</li>
+</ul>
+<p>This script turns those report requirements into executable checks.</p>
+<p>That is much stronger than simply claiming "the migration worked."</p>
+<h3 id="assignment-mapping-7">Assignment mapping </h3>
+<p>This is the answer to:</p>
+<ul>
+<li>SubTask 2: verify no records are lost or duplicated</li>
+<li>"What to Verify" section in the PDF</li>
+</ul>
+<hr>
+<h2 id="55-archive-cutover">5.5 Archive Cutover </h2>
+<p>After migration and verification, the script archives the old runtime tables:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code>rename_pairs <span class="token operator">=</span> <span class="token string">", "</span><span class="token punctuation">.</span>join<span class="token punctuation">(</span>
+    <span class="token string-interpolation"><span class="token string">f"</span><span class="token interpolation"><span class="token punctuation">{</span>fq<span class="token punctuation">(</span>META_DB<span class="token punctuation">,</span> table<span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string"> TO </span><span class="token interpolation"><span class="token punctuation">{</span>fq<span class="token punctuation">(</span>LEGACY_DB<span class="token punctuation">,</span> <span class="token string-interpolation"><span class="token string">f'</span><span class="token interpolation"><span class="token punctuation">{</span>table<span class="token punctuation">}</span></span><span class="token string">_legacy'</span></span><span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string">"</span></span> <span class="token keyword keyword-for">for</span> table <span class="token keyword keyword-in">in</span> SHARDED_TABLES
+<span class="token punctuation">)</span>
+cur<span class="token punctuation">.</span>execute<span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"RENAME TABLE </span><span class="token interpolation"><span class="token punctuation">{</span>rename_pairs<span class="token punctuation">}</span></span><span class="token string">"</span></span><span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-11">Why this exists </h3>
+<p>This solves an easy-to-miss problem:</p>
+<p>If the old monolithic tables remain in <code>olympia_track</code>, developers might accidentally keep reading from them. Then the app would appear to work while silently bypassing the shards.</p>
+<p>Moving them into <code>olympia_track_legacy</code> forces the runtime app to use the new topology.</p>
+<h3 id="why-this-matters-for-learning-1">Why this matters for learning </h3>
+<p>This is a good example of "designing for correctness, not just functionality."</p>
+<p>The migration is not considered complete until the old path is hard to use accidentally.</p>
+<hr>
+<h2 id="6-runtime-routing-how-the-app-talks-to-shards">6. Runtime Routing: How The App Talks To Shards </h2>
+<p>The SQL layout solves storage. The next problem is:</p>
+<p>"How does the running FastAPI app know where to query?"</p>
+<p>The answer is spread across:</p>
+<ul>
+<li><code>backend/app/config.py</code></li>
+<li><code>backend/app/database.py</code></li>
+<li><code>backend/app/services/sharding.py</code></li>
+</ul>
+<h2 id="61-configuring-the-topology">6.1 Configuring The Topology </h2>
+<p>In <code>backend/app/config.py</code>, the new environment variables define the topology:</p>
+<ul>
+<li><code>TRACK_SHARD_DBS</code></li>
+<li><code>SHARD_COUNT</code></li>
+<li><code>SHARD_DEBUG</code></li>
+<li><code>DB_CONFIG_SHARDS</code></li>
+</ul>
+<h3 id="why-this-exists-12">Why this exists </h3>
+<p>In a monolithic app, DB config is just:</p>
+<ul>
+<li>host</li>
+<li>port</li>
+<li>user</li>
+<li>password</li>
+<li>one database name</li>
+</ul>
+<p>In a sharded app, topology itself becomes configuration.</p>
+<p>The code needs to know:</p>
+<ul>
+<li>how many shards exist</li>
+<li>what each shard database is called</li>
+<li>whether routing should be exposed in debug headers</li>
+</ul>
+<p>This is the first runtime place where sharding becomes visible.</p>
+<hr>
+<h2 id="62-one-connection-pool-per-role">6.2 One Connection Pool Per Role </h2>
+<p><code>backend/app/database.py</code> creates separate pools:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">get_meta_pool</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+    _meta_pool <span class="token operator">=</span> mysql<span class="token punctuation">.</span>connector<span class="token punctuation">.</span>pooling<span class="token punctuation">.</span>MySQLConnectionPool<span class="token punctuation">(</span>
+        pool_name<span class="token operator">=</span><span class="token string">"olympia_track_meta_pool"</span><span class="token punctuation">,</span>
+        pool_size<span class="token operator">=</span>META_DB_POOL_SIZE<span class="token punctuation">,</span>
+        <span class="token operator">**</span>DB_CONFIG_META<span class="token punctuation">,</span>
+    <span class="token punctuation">)</span>
+
+<span class="token keyword keyword-def">def</span> <span class="token function">get_shard_pool</span><span class="token punctuation">(</span>shard_id<span class="token punctuation">:</span> <span class="token builtin">int</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+    _shard_pools<span class="token punctuation">[</span>shard_id<span class="token punctuation">]</span> <span class="token operator">=</span> mysql<span class="token punctuation">.</span>connector<span class="token punctuation">.</span>pooling<span class="token punctuation">.</span>MySQLConnectionPool<span class="token punctuation">(</span>
+        pool_name<span class="token operator">=</span><span class="token string-interpolation"><span class="token string">f"olympia_track_shard_</span><span class="token interpolation"><span class="token punctuation">{</span>shard_id<span class="token punctuation">}</span></span><span class="token string">_pool"</span></span><span class="token punctuation">,</span>
+        pool_size<span class="token operator">=</span>SHARD_DB_POOL_SIZE<span class="token punctuation">,</span>
+        <span class="token operator">**</span>DB_CONFIG_SHARDS<span class="token punctuation">[</span>shard_id<span class="token punctuation">]</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-13">Why this exists </h3>
+<p>Once the storage is split, the app cannot treat all database traffic the same way.</p>
+<p>Some queries should go to:</p>
+<ul>
+<li>auth DB</li>
+<li>metadata DB</li>
+<li>exactly one shard</li>
+</ul>
+<p>Separate pools make that possible cleanly.</p>
+<h3 id="what-problem-it-solves-1">What problem it solves </h3>
+<p>Without this separation:</p>
+<ul>
+<li>shard-specific traffic would be mixed with metadata traffic</li>
+<li>routing logic would be messy and fragile</li>
+</ul>
+<p>It also sets the stage for scaling, because each shard can now have its own connection usage pattern.</p>
+<hr>
+<h2 id="63-api-context-for-trigger-safety">6.3 API Context For Trigger Safety </h2>
+<p>Also in <code>backend/app/database.py</code>:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">apply_api_context</span><span class="token punctuation">(</span>cursor<span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token boolean">None</span><span class="token punctuation">:</span>
+    <span class="token keyword keyword-if">if</span> _api_secret<span class="token punctuation">:</span>
+        cursor<span class="token punctuation">.</span>execute<span class="token punctuation">(</span><span class="token string">"SET @api_context = %s"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span>_api_secret<span class="token punctuation">,</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-14">Why this exists </h3>
+<p>The tamper-detection triggers need a way to distinguish:</p>
+<ul>
+<li>legitimate writes coming from the API</li>
+<li>direct writes done manually in the database</li>
+</ul>
+<p>So every DB cursor opened by the app sets an agreed-upon session variable.</p>
+<h3 id="why-this-matters-here">Why this matters here </h3>
+<p>This is not the core sharding mechanism, but it is important because sharding multiplies the number of runtime tables. The old protection mechanism had to be made shard-aware too.</p>
+<hr>
+<h2 id="64-cross-db-transactions-for-mixed-writes">6.4 Cross-DB Transactions For Mixed Writes </h2>
+<p>One subtle addition is:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">get_cross_db</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">"""Single-connection cursor for auth + metadata + shard writes on one MySQL server.
+
+    Default DB: olympia_auth, so auth tables can remain unqualified.
+    Metadata/shard tables should be referenced with fully qualified names.
+    """</span>
+    conn <span class="token operator">=</span> get_auth_pool<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>get_connection<span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token keyword keyword-yield">yield</span> <span class="token keyword keyword-from">from</span> _yield_cursor<span class="token punctuation">(</span>conn<span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-15">Why this exists </h3>
+<p>Some operations now touch more than one database.</p>
+<p>For example, creating a member touches:</p>
+<ul>
+<li>auth DB: <code>users</code></li>
+<li>metadata DB: <code>member_directory</code></li>
+<li>one shard DB: <code>Member</code></li>
+</ul>
+<p>The app needs a way to coordinate those writes together.</p>
+<h3 id="what-problem-it-solves-2">What problem it solves </h3>
+<p>Without <code>get_cross_db()</code>, the app could insert the shard member row successfully and then fail before creating the auth user, leaving orphaned data.</p>
+<p>This is one of the first places where sharding creates a consistency problem that did not exist before.</p>
+<hr>
+<h2 id="65-health-check-for-the-full-topology">6.5 Health Check For The Full Topology </h2>
+<p>The health path now uses:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">ping_track_topology</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">dict</span><span class="token punctuation">[</span><span class="token builtin">str</span><span class="token punctuation">,</span> <span class="token builtin">str</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+    statuses <span class="token operator">=</span> <span class="token punctuation">{</span>DB_CONFIG_META<span class="token punctuation">[</span><span class="token string">"database"</span><span class="token punctuation">]</span><span class="token punctuation">:</span> <span class="token string">"ok"</span><span class="token punctuation">}</span>
+    ping_database<span class="token punctuation">(</span>get_meta_pool<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    <span class="token keyword keyword-for">for</span> shard_id <span class="token keyword keyword-in">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token builtin">len</span><span class="token punctuation">(</span>DB_CONFIG_SHARDS<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        ping_database<span class="token punctuation">(</span>get_shard_pool<span class="token punctuation">(</span>shard_id<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        statuses<span class="token punctuation">[</span>get_shard_db_name<span class="token punctuation">(</span>shard_id<span class="token punctuation">)</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token string">"ok"</span>
+    <span class="token keyword keyword-return">return</span> statuses
+</code></pre><h3 id="why-this-exists-16">Why this exists </h3>
+<p>A monolithic app only asks "is the database up?"</p>
+<p>A sharded app has to ask:</p>
+<ul>
+<li>is metadata DB up?</li>
+<li>is shard 0 up?</li>
+<li>is shard 1 up?</li>
+<li>is shard 2 up?</li>
+</ul>
+<p>This directly supports the assignment's availability discussion, because it makes the topology visible.</p>
+<hr>
+<h2 id="7-the-shared-sharding-service">7. The Shared Sharding Service </h2>
+<p>The most important runtime file for understanding sharding behavior is:</p>
+<ul>
+<li><code>backend/app/services/sharding.py</code></li>
+</ul>
+<p>This file is worth studying carefully because it is where routing patterns are standardized.</p>
+<h2 id="71-the-smallest-possible-routing-primitive">7.1 The Smallest Possible Routing Primitive </h2>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">compute_shard_id</span><span class="token punctuation">(</span>member_id<span class="token punctuation">:</span> <span class="token builtin">int</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">int</span><span class="token punctuation">:</span>
+    <span class="token keyword keyword-return">return</span> member_id <span class="token operator">%</span> SHARD_COUNT
+</code></pre><p>This is simple on purpose.</p>
+<h3 id="why-this-exists-17">Why this exists </h3>
+<p>Good sharding logic should be deterministic and easy to reproduce:</p>
+<ul>
+<li>in SQL migration</li>
+<li>in API routes</li>
+<li>in tests</li>
+<li>in benchmark tools</li>
+</ul>
+<p>The moment this rule becomes complicated or inconsistent, everything else becomes harder.</p>
+<hr>
+<h2 id="72-single-shard-helpers">7.2 Single-Shard Helpers </h2>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">query_shard_all</span><span class="token punctuation">(</span>shard_id<span class="token punctuation">:</span> <span class="token builtin">int</span><span class="token punctuation">,</span> sql<span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">,</span> params<span class="token punctuation">:</span> <span class="token builtin">tuple</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">list</span><span class="token punctuation">[</span><span class="token builtin">dict</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+    <span class="token keyword keyword-with">with</span> shard_cursor<span class="token punctuation">(</span>shard_id<span class="token punctuation">)</span> <span class="token keyword keyword-as">as</span> <span class="token punctuation">(</span>_<span class="token punctuation">,</span> db<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>sql<span class="token punctuation">,</span> params<span class="token punctuation">)</span>
+        <span class="token keyword keyword-return">return</span> db<span class="token punctuation">.</span>fetchall<span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+<span class="token keyword keyword-def">def</span> <span class="token function">query_shard_one</span><span class="token punctuation">(</span>shard_id<span class="token punctuation">:</span> <span class="token builtin">int</span><span class="token punctuation">,</span> sql<span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">,</span> params<span class="token punctuation">:</span> <span class="token builtin">tuple</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">dict</span> <span class="token operator">|</span> <span class="token boolean">None</span><span class="token punctuation">:</span>
+    <span class="token keyword keyword-with">with</span> shard_cursor<span class="token punctuation">(</span>shard_id<span class="token punctuation">)</span> <span class="token keyword keyword-as">as</span> <span class="token punctuation">(</span>_<span class="token punctuation">,</span> db<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>sql<span class="token punctuation">,</span> params<span class="token punctuation">)</span>
+        <span class="token keyword keyword-return">return</span> db<span class="token punctuation">.</span>fetchone<span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-18">Why this exists </h3>
+<p>Many requests already know the target shard.</p>
+<p>Examples:</p>
+<ul>
+<li>"show medical records for member 13"</li>
+<li>"show performance logs for member 7"</li>
+</ul>
+<p>In those cases, the right answer is not to fan out. It is to hit exactly one shard.</p>
+<p>These helpers encode that pattern.</p>
+<h3 id="assignment-mapping-8">Assignment mapping </h3>
+<p>This solves:</p>
+<ul>
+<li>SubTask 3: lookup queries and single-key routing</li>
+</ul>
+<hr>
+<h2 id="73-fan-out-helpers">7.3 Fan-Out Helpers </h2>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">fanout_rows</span><span class="token punctuation">(</span>sql<span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">,</span> params<span class="token punctuation">:</span> <span class="token builtin">tuple</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> shard_subset<span class="token punctuation">:</span> Optional<span class="token punctuation">[</span>Iterable<span class="token punctuation">[</span><span class="token builtin">int</span><span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token boolean">None</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">list</span><span class="token punctuation">[</span><span class="token builtin">dict</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+    rows<span class="token punctuation">:</span> <span class="token builtin">list</span><span class="token punctuation">[</span><span class="token builtin">dict</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
+    <span class="token keyword keyword-for">for</span> shard_id <span class="token keyword keyword-in">in</span> shard_subset <span class="token keyword keyword-or">or</span> shard_ids<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        rows<span class="token punctuation">.</span>extend<span class="token punctuation">(</span>query_shard_all<span class="token punctuation">(</span>shard_id<span class="token punctuation">,</span> sql<span class="token punctuation">,</span> params<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    <span class="token keyword keyword-return">return</span> rows
+</code></pre><h3 id="why-this-exists-19">Why this exists </h3>
+<p>Not every request can be routed to one shard.</p>
+<p>Examples:</p>
+<ul>
+<li>"list all members" for an admin</li>
+<li>"show team roster" when team members may be spread across shards</li>
+<li>"show all active equipment issues"</li>
+</ul>
+<p>That means the app needs a standard way to:</p>
+<ol>
+<li>query many shards</li>
+<li>gather rows</li>
+<li>merge and sort them later</li>
+</ol>
+<h3 id="why-this-is-important">Why this is important </h3>
+<p>This helper is where the assignment's "range queries / query each shard and merge the results" idea appears in runtime code.</p>
+<hr>
+<h2 id="74-grouping-ids-by-shard">7.4 Grouping IDs By Shard </h2>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">group_member_ids_by_shard</span><span class="token punctuation">(</span>member_ids<span class="token punctuation">:</span> Iterable<span class="token punctuation">[</span><span class="token builtin">int</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">dict</span><span class="token punctuation">[</span><span class="token builtin">int</span><span class="token punctuation">,</span> <span class="token builtin">list</span><span class="token punctuation">[</span><span class="token builtin">int</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+    grouped<span class="token punctuation">:</span> <span class="token builtin">dict</span><span class="token punctuation">[</span><span class="token builtin">int</span><span class="token punctuation">,</span> <span class="token builtin">list</span><span class="token punctuation">[</span><span class="token builtin">int</span><span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">=</span> defaultdict<span class="token punctuation">(</span><span class="token builtin">list</span><span class="token punctuation">)</span>
+    seen<span class="token punctuation">:</span> <span class="token builtin">set</span><span class="token punctuation">[</span><span class="token builtin">int</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token builtin">set</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token keyword keyword-for">for</span> member_id <span class="token keyword keyword-in">in</span> member_ids<span class="token punctuation">:</span>
+        <span class="token keyword keyword-if">if</span> member_id <span class="token keyword keyword-in">in</span> seen<span class="token punctuation">:</span>
+            <span class="token keyword keyword-continue">continue</span>
+        seen<span class="token punctuation">.</span>add<span class="token punctuation">(</span>member_id<span class="token punctuation">)</span>
+        grouped<span class="token punctuation">[</span>compute_shard_id<span class="token punctuation">(</span>member_id<span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">.</span>append<span class="token punctuation">(</span>member_id<span class="token punctuation">)</span>
+    <span class="token keyword keyword-return">return</span> <span class="token builtin">dict</span><span class="token punctuation">(</span>grouped<span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-20">Why this exists </h3>
+<p>This is an optimization that matters a lot.</p>
+<p>Imagine a coach manages players on only two shards. Without grouping:</p>
+<ul>
+<li>the app might still fan out to all three shards</li>
+</ul>
+<p>With grouping:</p>
+<ul>
+<li>the app queries only the shards that could possibly contain those members</li>
+</ul>
+<h3 id="what-problem-it-solves-3">What problem it solves </h3>
+<p>This reduces unnecessary fan-out.</p>
+<p>It is a nice example of using the shard key not only for correctness, but also for efficiency.</p>
+<hr>
+<h2 id="75-locator-lookups">7.5 Locator Lookups </h2>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">locator_lookup</span><span class="token punctuation">(</span>track_db<span class="token punctuation">,</span> table_name<span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">,</span> id_column<span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">,</span> value<span class="token punctuation">:</span> <span class="token builtin">int</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">dict</span> <span class="token operator">|</span> <span class="token boolean">None</span><span class="token punctuation">:</span>
+    track_db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+        <span class="token string-interpolation"><span class="token string">f"SELECT * FROM </span><span class="token interpolation"><span class="token punctuation">{</span>table_name<span class="token punctuation">}</span></span><span class="token string"> WHERE </span><span class="token interpolation"><span class="token punctuation">{</span>id_column<span class="token punctuation">}</span></span><span class="token string"> = %s"</span></span><span class="token punctuation">,</span>
+        <span class="token punctuation">(</span>value<span class="token punctuation">,</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span>
+    <span class="token keyword keyword-return">return</span> track_db<span class="token punctuation">.</span>fetchone<span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-21">Why this exists </h3>
+<p>Some API requests do not start with <code>member_id</code>.</p>
+<p>They start with:</p>
+<ul>
+<li><code>log_id</code></li>
+<li><code>record_id</code></li>
+<li><code>issue_id</code></li>
+</ul>
+<p>At that point the app cannot compute the shard from the URL alone.</p>
+<p>So it first consults a locator table in the metadata DB, then jumps to the owning shard.</p>
+<h3 id="assignment-mapping-9">Assignment mapping </h3>
+<p>This is a direct solution for:</p>
+<ul>
+<li>SubTask 3: route lookup queries to the correct shard</li>
+</ul>
+<hr>
+<h2 id="76-aggregating-cross-shard-equipment-state">7.6 Aggregating Cross-Shard Equipment State </h2>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">active_equipment_issue_totals</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">dict</span><span class="token punctuation">[</span><span class="token builtin">int</span><span class="token punctuation">,</span> <span class="token builtin">int</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+    totals<span class="token punctuation">:</span> <span class="token builtin">dict</span><span class="token punctuation">[</span><span class="token builtin">int</span><span class="token punctuation">,</span> <span class="token builtin">int</span><span class="token punctuation">]</span> <span class="token operator">=</span> defaultdict<span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">)</span>
+    sql <span class="token operator">=</span> <span class="token triple-quoted-string string">"""
+        SELECT EquipmentID, SUM(Quantity) AS issued
+        FROM EquipmentIssue
+        WHERE ReturnDate IS NULL
+        GROUP BY EquipmentID
+    """</span>
+    <span class="token keyword keyword-for">for</span> row <span class="token keyword keyword-in">in</span> fanout_rows<span class="token punctuation">(</span>sql<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        totals<span class="token punctuation">[</span>row<span class="token punctuation">[</span><span class="token string">"EquipmentID"</span><span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">+=</span> <span class="token builtin">int</span><span class="token punctuation">(</span>row<span class="token punctuation">[</span><span class="token string">"issued"</span><span class="token punctuation">]</span> <span class="token keyword keyword-or">or</span> <span class="token number">0</span><span class="token punctuation">)</span>
+    <span class="token keyword keyword-return">return</span> <span class="token builtin">dict</span><span class="token punctuation">(</span>totals<span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-22">Why this exists </h3>
+<p><code>Equipment</code> is global, but <code>EquipmentIssue</code> is sharded.</p>
+<p>So "How many footballs are currently issued?" can no longer be answered from one table.</p>
+<p>The app must aggregate active issue counts across all shards.</p>
+<h3 id="what-problem-it-solves-4">What problem it solves </h3>
+<p>This preserves a global business invariant in a sharded world:</p>
+<ul>
+<li>total issued quantity must never exceed total stock</li>
+</ul>
+<p>This is one of the clearest examples of cross-shard logic introduced by sharding.</p>
+<hr>
+<h2 id="8-router-patterns-how-the-api-actually-uses-the-shards">8. Router Patterns: How The API Actually Uses The Shards </h2>
+<p>Now that the helpers exist, the routers become much easier to understand.</p>
+<p>The key thing to notice is that the routers mostly reuse a small set of patterns:</p>
+<ul>
+<li>direct routing by <code>member_id</code></li>
+<li>locator-based routing by child ID</li>
+<li>fan-out for admin/global views</li>
+</ul>
+<h2 id="81-members-router">8.1 Members Router </h2>
+<p>File:</p>
+<ul>
+<li><code>backend/app/routers/members.py</code></li>
+</ul>
+<h3 id="pattern-a-compute-the-shard-from-member_id">Pattern A: compute the shard from <code>member_id</code> </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">_member_table</span><span class="token punctuation">(</span>member_id<span class="token punctuation">:</span> <span class="token builtin">int</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">str</span><span class="token punctuation">:</span>
+    <span class="token keyword keyword-return">return</span> <span class="token string-interpolation"><span class="token string">f"</span><span class="token interpolation"><span class="token punctuation">{</span>TRACK_SHARD_DBS<span class="token punctuation">[</span>compute_shard_id<span class="token punctuation">(</span>member_id<span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string">.Member"</span></span>
+</code></pre><h3 id="why-this-exists-23">Why this exists </h3>
+<p>Any write to the <code>Member</code> table must land in the correct physical database.</p>
+<p>This helper turns the logical idea "member 13 belongs to shard 1" into an actual fully qualified table name.</p>
+<hr>
+<h3 id="pattern-b-member-owned-reads-stay-on-one-shard">Pattern B: member-owned reads stay on one shard </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">_member_performance_rows</span><span class="token punctuation">(</span>member_id<span class="token punctuation">:</span> <span class="token builtin">int</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">list</span><span class="token punctuation">[</span><span class="token builtin">dict</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+    shard_id <span class="token operator">=</span> compute_shard_id<span class="token punctuation">(</span>member_id<span class="token punctuation">)</span>
+    rows <span class="token operator">=</span> query_shard_all<span class="token punctuation">(</span>
+        shard_id<span class="token punctuation">,</span>
+        <span class="token string-interpolation"><span class="token string">f"""
+        SELECT pl.*, s.SportName
+        FROM PerformanceLog pl
+        JOIN </span><span class="token interpolation"><span class="token punctuation">{</span>meta_table<span class="token punctuation">(</span><span class="token string">"Sport"</span><span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string"> s ON pl.SportID = s.SportID
+        WHERE pl.MemberID = %s
+        ORDER BY pl.RecordDate DESC
+        """</span></span><span class="token punctuation">,</span>
+        <span class="token punctuation">(</span>member_id<span class="token punctuation">,</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-24">Why this exists </h3>
+<p>This is the ideal sharded read:</p>
+<ul>
+<li>the request has <code>member_id</code></li>
+<li>the shard is computed immediately</li>
+<li>only one shard is hit</li>
+</ul>
+<h3 id="why-it-matches-the-assignment">Why it matches the assignment </h3>
+<p>This is the cleanest example of:</p>
+<ul>
+<li>SubTask 3: route single-key lookups to the correct shard</li>
+</ul>
+<hr>
+<h3 id="pattern-c-admin-list-fans-out">Pattern C: admin list fans out </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">list_members</span><span class="token punctuation">(</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+    attach_debug_headers<span class="token punctuation">(</span>request<span class="token punctuation">,</span> fanout<span class="token operator">=</span><span class="token builtin">range</span><span class="token punctuation">(</span><span class="token builtin">len</span><span class="token punctuation">(</span>TRACK_SHARD_DBS<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    rows <span class="token operator">=</span> list_members_for_role<span class="token punctuation">(</span>current_user<span class="token punctuation">[</span><span class="token string">"role"</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-25">Why this exists </h3>
+<p>An admin member list is global by nature.</p>
+<p>No single shard can answer "list all members."</p>
+<p>So the app must:</p>
+<ol>
+<li>query all shards</li>
+<li>merge results</li>
+<li>return a logically unified response</li>
+</ol>
+<p>This is exactly the assignment's multi-shard routing case.</p>
+<hr>
+<h3 id="pattern-d-cross-db-member-creation">Pattern D: cross-DB member creation </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code>member_id <span class="token operator">=</span> allocate_global_id<span class="token punctuation">(</span>cross_db<span class="token punctuation">,</span> <span class="token string">"MemberID"</span><span class="token punctuation">,</span> requested_id<span class="token operator">=</span>member_id<span class="token punctuation">)</span>
+shard_id <span class="token operator">=</span> compute_shard_id<span class="token punctuation">(</span>member_id<span class="token punctuation">)</span>
+
+cross_db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+    <span class="token string-interpolation"><span class="token string">f"""
+    INSERT INTO </span><span class="token interpolation"><span class="token punctuation">{</span>_member_table<span class="token punctuation">(</span>member_id<span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string">
+        (MemberID, Name, Image, Age, Email, ContactNumber, Gender, Role, JoinDate)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+    """</span></span><span class="token punctuation">,</span>
+    <span class="token punctuation">(</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+
+cross_db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+    <span class="token string">"INSERT INTO users (username, password_hash, role, member_id) VALUES (%s, %s, %s, %s)"</span><span class="token punctuation">,</span>
+    <span class="token punctuation">(</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+
+cross_db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+    <span class="token string-interpolation"><span class="token string">f"""
+    INSERT INTO </span><span class="token interpolation"><span class="token punctuation">{</span>TRACK_META_DB<span class="token punctuation">}</span></span><span class="token string">.member_directory
+        (member_id, shard_id, name, role, email)
+    VALUES (%s, %s, %s, %s, %s)
+    """</span></span><span class="token punctuation">,</span>
+    <span class="token punctuation">(</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-26">Why this exists </h3>
+<p>Creating a member now means creating:</p>
+<ul>
+<li>the runtime row on one shard</li>
+<li>the auth user</li>
+<li>the routing metadata</li>
+</ul>
+<p>This is much more complex than pre-sharding creation.</p>
+<h3 id="what-problem-it-solves-5">What problem it solves </h3>
+<p>It ensures that a new member is:</p>
+<ul>
+<li>stored on the right shard</li>
+<li>visible to auth</li>
+<li>discoverable by the routing layer</li>
+</ul>
+<h3 id="assignment-mapping-10">Assignment mapping </h3>
+<p>This directly answers:</p>
+<ul>
+<li>SubTask 3: insert operations must go to the correct shard</li>
+</ul>
+<hr>
+<h2 id="82-performance-router">8.2 Performance Router </h2>
+<p>File:</p>
+<ul>
+<li><code>backend/app/routers/performance.py</code></li>
+</ul>
+<p>This file is one of the best examples of all three routing styles.</p>
+<h3 id="pattern-a-list-queries-change-behavior-by-scope">Pattern A: list queries change behavior by scope </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">_list_logs</span><span class="token punctuation">(</span>member_ids<span class="token punctuation">:</span> Optional<span class="token punctuation">[</span><span class="token builtin">list</span><span class="token punctuation">[</span><span class="token builtin">int</span><span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token boolean">None</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">list</span><span class="token punctuation">[</span><span class="token builtin">dict</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+    <span class="token keyword keyword-if">if</span> member_ids <span class="token keyword keyword-is">is</span> <span class="token boolean">None</span><span class="token punctuation">:</span>
+        rows <span class="token operator">=</span> fanout_rows<span class="token punctuation">(</span>sql<span class="token punctuation">)</span>
+    <span class="token keyword keyword-elif">elif</span> member_ids<span class="token punctuation">:</span>
+        <span class="token keyword keyword-for">for</span> shard_id<span class="token punctuation">,</span> shard_member_ids <span class="token keyword keyword-in">in</span> group_member_ids_by_shard<span class="token punctuation">(</span>member_ids<span class="token punctuation">)</span><span class="token punctuation">.</span>items<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+            rows<span class="token punctuation">.</span>extend<span class="token punctuation">(</span>
+                fanout_rows<span class="token punctuation">(</span>
+                    sql <span class="token operator">+</span> <span class="token string-interpolation"><span class="token string">f" WHERE pl.MemberID IN (</span><span class="token interpolation"><span class="token punctuation">{</span>placeholders<span class="token punctuation">(</span>shard_member_ids<span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string">)"</span></span><span class="token punctuation">,</span>
+                    <span class="token builtin">tuple</span><span class="token punctuation">(</span>shard_member_ids<span class="token punctuation">)</span><span class="token punctuation">,</span>
+                    shard_subset<span class="token operator">=</span><span class="token punctuation">[</span>shard_id<span class="token punctuation">]</span><span class="token punctuation">,</span>
+                <span class="token punctuation">)</span>
+            <span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-27">Why this exists </h3>
+<p>Different users need different scopes:</p>
+<ul>
+<li>admin: all logs across all shards</li>
+<li>coach: logs only for managed players</li>
+<li>player: logs only for self</li>
+</ul>
+<p>This function makes the routing match the scope instead of using one blunt strategy for every case.</p>
+<h3 id="what-problem-it-solves-6">What problem it solves </h3>
+<p>It avoids unnecessary full fan-out for coach/player flows.</p>
+<p>That is both a correctness improvement and a scalability improvement.</p>
+<hr>
+<h3 id="pattern-b-insert-with-direct-routing-and-locator-write">Pattern B: insert with direct routing and locator write </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code>require_member<span class="token punctuation">(</span>body<span class="token punctuation">.</span>member_id<span class="token punctuation">)</span>
+shard_id <span class="token operator">=</span> compute_shard_id<span class="token punctuation">(</span>body<span class="token punctuation">.</span>member_id<span class="token punctuation">)</span>
+log_id <span class="token operator">=</span> allocate_global_id<span class="token punctuation">(</span>track_db<span class="token punctuation">,</span> <span class="token string">"LogID"</span><span class="token punctuation">,</span> requested_id<span class="token operator">=</span>log_id<span class="token punctuation">)</span>
+
+track_db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+    <span class="token string-interpolation"><span class="token string">f"""
+    INSERT INTO </span><span class="token interpolation"><span class="token punctuation">{</span>_performance_table<span class="token punctuation">(</span>shard_id<span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string">
+        (LogID, MemberID, SportID, MetricName, MetricValue, RecordDate)
+    VALUES (%s, %s, %s, %s, %s, %s)
+    """</span></span><span class="token punctuation">,</span>
+    <span class="token punctuation">(</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+track_db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+    <span class="token string-interpolation"><span class="token string">f"""
+    INSERT INTO </span><span class="token interpolation"><span class="token punctuation">{</span>TRACK_META_DB<span class="token punctuation">}</span></span><span class="token string">.</span><span class="token interpolation"><span class="token punctuation">{</span>PERFORMANCE_LOCATOR_TABLE<span class="token punctuation">}</span></span><span class="token string"> (log_id, member_id, shard_id)
+    VALUES (%s, %s, %s)
+    """</span></span><span class="token punctuation">,</span>
+    <span class="token punctuation">(</span>log_id<span class="token punctuation">,</span> body<span class="token punctuation">.</span>member_id<span class="token punctuation">,</span> shard_id<span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-28">Why this exists </h3>
+<p>This is the canonical sharded insert flow:</p>
+<ol>
+<li>validate owner member</li>
+<li>compute target shard</li>
+<li>allocate globally unique ID</li>
+<li>insert real row into shard</li>
+<li>insert locator metadata into global DB</li>
+</ol>
+<h3 id="why-it-matters">Why it matters </h3>
+<p>If step 5 were skipped, later lookup by <code>log_id</code> would become expensive or impossible.</p>
+<p>So locator maintenance is not optional bookkeeping. It is part of the write path itself.</p>
+<hr>
+<h3 id="pattern-c-updatedelete-by-locator">Pattern C: update/delete by locator </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code>locator <span class="token operator">=</span> require_locator<span class="token punctuation">(</span>track_db<span class="token punctuation">,</span> PERFORMANCE_LOCATOR_TABLE<span class="token punctuation">,</span> <span class="token string">"log_id"</span><span class="token punctuation">,</span> log_id<span class="token punctuation">,</span> <span class="token string">"Log not found"</span><span class="token punctuation">)</span>
+attach_debug_headers<span class="token punctuation">(</span>request<span class="token punctuation">,</span> target<span class="token operator">=</span>locator<span class="token punctuation">[</span><span class="token string">"shard_id"</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+
+track_db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+    <span class="token string-interpolation"><span class="token string">f"UPDATE </span><span class="token interpolation"><span class="token punctuation">{</span>_performance_table<span class="token punctuation">(</span>locator<span class="token punctuation">[</span><span class="token string">'shard_id'</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string"> SET </span><span class="token interpolation"><span class="token punctuation">{</span>set_clause<span class="token punctuation">}</span></span><span class="token string"> WHERE LogID = %s"</span></span><span class="token punctuation">,</span>
+    <span class="token builtin">list</span><span class="token punctuation">(</span>fields<span class="token punctuation">.</span>values<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token punctuation">[</span>log_id<span class="token punctuation">]</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-29">Why this exists </h3>
+<p>The request gives <code>log_id</code>, not <code>member_id</code>.</p>
+<p>So the app:</p>
+<ol>
+<li>asks the locator table where the row lives</li>
+<li>jumps directly to that shard</li>
+<li>performs the update there</li>
+</ol>
+<h3 id="assignment-mapping-11">Assignment mapping </h3>
+<p>This is exactly:</p>
+<ul>
+<li>SubTask 3: lookup queries routed to the right shard</li>
+</ul>
+<hr>
+<h2 id="83-medical-router">8.3 Medical Router </h2>
+<p>File:</p>
+<ul>
+<li><code>backend/app/routers/medical.py</code></li>
+</ul>
+<p>This file mirrors the performance router closely, which is a good thing. Consistent routing patterns make the system easier to reason about.</p>
+<h3 id="record-lookup-by-locator">Record lookup by locator </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code>locator <span class="token operator">=</span> require_locator<span class="token punctuation">(</span>track_db<span class="token punctuation">,</span> MEDICAL_LOCATOR_TABLE<span class="token punctuation">,</span> <span class="token string">"record_id"</span><span class="token punctuation">,</span> record_id<span class="token punctuation">,</span> <span class="token string">"Record not found"</span><span class="token punctuation">)</span>
+attach_debug_headers<span class="token punctuation">(</span>request<span class="token punctuation">,</span> target<span class="token operator">=</span>locator<span class="token punctuation">[</span><span class="token string">"shard_id"</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+record <span class="token operator">=</span> _get_medical_record_row<span class="token punctuation">(</span>locator<span class="token punctuation">[</span><span class="token string">"shard_id"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> record_id<span class="token punctuation">)</span>
+</code></pre><h3 id="member-scoped-lookup-by-direct-shard-computation">Member-scoped lookup by direct shard computation </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code>shard_id <span class="token operator">=</span> compute_shard_id<span class="token punctuation">(</span>member_id<span class="token punctuation">)</span>
+rows <span class="token operator">=</span> query_shard_all<span class="token punctuation">(</span>
+    shard_id<span class="token punctuation">,</span>
+    <span class="token triple-quoted-string string">"""
+    SELECT *
+    FROM MedicalRecord
+    WHERE MemberID = %s
+    ORDER BY DiagnosisDate DESC, RecordID DESC
+    """</span><span class="token punctuation">,</span>
+    <span class="token punctuation">(</span>member_id<span class="token punctuation">,</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-30">Why this exists </h3>
+<p>This file is a nice demonstration that the routing model is general, not special-case.</p>
+<p>The same logic works for any child table that is member-owned:</p>
+<ul>
+<li>direct member-based route when <code>member_id</code> is known</li>
+<li>locator-based route when only child ID is known</li>
+</ul>
+<p>This is a sign of a good sharding design: one reusable pattern, many entities.</p>
+<hr>
+<h2 id="84-teams-router">8.4 Teams Router </h2>
+<p>File:</p>
+<ul>
+<li><code>backend/app/routers/teams.py</code></li>
+</ul>
+<p>This is one of the most educational files in the repo because it shows a hybrid object:</p>
+<ul>
+<li><code>Team</code> is global</li>
+<li><code>TeamMember</code> is sharded</li>
+</ul>
+<p>That means one logical team can span multiple shards.</p>
+<h3 id="synchronizing-roster-rows-across-shards">Synchronizing roster rows across shards </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">_sync_team_members</span><span class="token punctuation">(</span>track_db<span class="token punctuation">,</span> team_id<span class="token punctuation">:</span> <span class="token builtin">int</span><span class="token punctuation">,</span> members<span class="token punctuation">:</span> <span class="token builtin">list</span><span class="token punctuation">[</span>TeamMemberEntry<span class="token punctuation">]</span><span class="token punctuation">,</span> captain_id<span class="token punctuation">:</span> Optional<span class="token punctuation">[</span><span class="token builtin">int</span><span class="token punctuation">]</span><span class="token punctuation">,</span> join_date<span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token boolean">None</span><span class="token punctuation">:</span>
+    existing_rows <span class="token operator">=</span> _existing_team_members<span class="token punctuation">(</span>track_db<span class="token punctuation">,</span> team_id<span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+    <span class="token keyword keyword-for">for</span> entry <span class="token keyword keyword-in">in</span> members<span class="token punctuation">:</span>
+        shard_id <span class="token operator">=</span> compute_shard_id<span class="token punctuation">(</span>entry<span class="token punctuation">.</span>member_id<span class="token punctuation">)</span>
+        <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+        track_db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+            <span class="token string-interpolation"><span class="token string">f"""
+            INSERT INTO </span><span class="token interpolation"><span class="token punctuation">{</span>_team_member_table<span class="token punctuation">(</span>shard_id<span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string">
+                (TeamID, MemberID, JoinDate, Position, IsCaptain)
+            VALUES (%s, %s, %s, %s, %s)
+            """</span></span><span class="token punctuation">,</span>
+            <span class="token punctuation">(</span>team_id<span class="token punctuation">,</span> entry<span class="token punctuation">.</span>member_id<span class="token punctuation">,</span> join_date<span class="token punctuation">,</span> position<span class="token punctuation">,</span> is_captain<span class="token punctuation">)</span><span class="token punctuation">,</span>
+        <span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-31">Why this exists </h3>
+<p>A team roster is no longer stored in one table in one DB.</p>
+<p>So when the roster changes, the app must:</p>
+<ul>
+<li>inspect all existing shard-local roster rows</li>
+<li>determine what to delete, update, or insert</li>
+<li>send each row to the shard that owns that member</li>
+</ul>
+<h3 id="what-problem-it-solves-7">What problem it solves </h3>
+<p>Without this logic, a global <code>Team</code> row and the shard-local <code>TeamMember</code> rows would drift apart.</p>
+<p>This is the main complexity introduced by sharding composite objects.</p>
+<hr>
+<h3 id="fan-out-team-detail-reads">Fan-out team detail reads </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">get_team</span><span class="token punctuation">(</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    attach_debug_headers<span class="token punctuation">(</span>request<span class="token punctuation">,</span> fanout<span class="token operator">=</span>shard_ids<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    team <span class="token operator">=</span> _get_team_or_404<span class="token punctuation">(</span>track_db<span class="token punctuation">,</span> team_id<span class="token punctuation">)</span>
+    roster <span class="token operator">=</span> list_team_roster<span class="token punctuation">(</span>team_id<span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-32">Why this exists </h3>
+<p>No single shard owns the full roster of a team.</p>
+<p>So a team detail view must:</p>
+<ul>
+<li>read the team header from the metadata DB</li>
+<li>fan out across shards for roster rows</li>
+<li>merge them into one response</li>
+</ul>
+<h3 id="assignment-mapping-12">Assignment mapping </h3>
+<p>This is the best example of the assignment's instruction:</p>
+<ul>
+<li>identify all shards that may contain relevant records, query each, and merge the results</li>
+</ul>
+<hr>
+<h2 id="85-equipment-router">8.5 Equipment Router </h2>
+<p>File:</p>
+<ul>
+<li><code>backend/app/routers/equipment.py</code></li>
+</ul>
+<p>This is arguably the richest sharding example in the codebase, because it mixes:</p>
+<ul>
+<li>one global table</li>
+<li>one sharded table</li>
+<li>a cross-shard invariant</li>
+</ul>
+<h3 id="availability-computed-from-all-shards">Availability computed from all shards </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">_apply_availability</span><span class="token punctuation">(</span>rows<span class="token punctuation">:</span> <span class="token builtin">list</span><span class="token punctuation">[</span><span class="token builtin">dict</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">list</span><span class="token punctuation">[</span><span class="token builtin">dict</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+    issued_totals <span class="token operator">=</span> active_equipment_issue_totals<span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token keyword keyword-for">for</span> row <span class="token keyword keyword-in">in</span> rows<span class="token punctuation">:</span>
+        issued_quantity <span class="token operator">=</span> <span class="token builtin">int</span><span class="token punctuation">(</span>issued_totals<span class="token punctuation">.</span>get<span class="token punctuation">(</span>row<span class="token punctuation">[</span><span class="token string">"EquipmentID"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+        row<span class="token punctuation">[</span><span class="token string">"IssuedQuantity"</span><span class="token punctuation">]</span> <span class="token operator">=</span> issued_quantity
+        row<span class="token punctuation">[</span><span class="token string">"AvailableQuantity"</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token builtin">int</span><span class="token punctuation">(</span>row<span class="token punctuation">[</span><span class="token string">"TotalQuantity"</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">-</span> issued_quantity
+    <span class="token keyword keyword-return">return</span> rows
+</code></pre><h3 id="why-this-exists-33">Why this exists </h3>
+<p>Before sharding, availability could be computed from one <code>EquipmentIssue</code> table.</p>
+<p>After sharding, issue rows are distributed by member.</p>
+<p>So "available quantity" becomes a derived cross-shard value.</p>
+<h3 id="what-problem-it-solves-8">What problem it solves </h3>
+<p>It lets the app preserve a global user-facing concept from fragmented underlying data.</p>
+<hr>
+<h3 id="locked-cross-shard-stock-check">Locked cross-shard stock check </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">_locked_active_issue_quantity</span><span class="token punctuation">(</span>track_db<span class="token punctuation">,</span> equipment_id<span class="token punctuation">:</span> <span class="token builtin">int</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">int</span><span class="token punctuation">:</span>
+    issued <span class="token operator">=</span> <span class="token number">0</span>
+    <span class="token keyword keyword-for">for</span> shard_id <span class="token keyword keyword-in">in</span> shard_ids<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        track_db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+            <span class="token string-interpolation"><span class="token string">f"""
+            SELECT COALESCE(SUM(Quantity), 0) AS issued
+            FROM </span><span class="token interpolation"><span class="token punctuation">{</span>_equipment_issue_table<span class="token punctuation">(</span>shard_id<span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string">
+            WHERE EquipmentID = %s AND ReturnDate IS NULL
+            """</span></span><span class="token punctuation">,</span>
+            <span class="token punctuation">(</span>equipment_id<span class="token punctuation">,</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        <span class="token punctuation">)</span>
+        issued <span class="token operator">+=</span> <span class="token builtin">int</span><span class="token punctuation">(</span>track_db<span class="token punctuation">.</span>fetchone<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token string">"issued"</span><span class="token punctuation">]</span> <span class="token keyword keyword-or">or</span> <span class="token number">0</span><span class="token punctuation">)</span>
+    <span class="token keyword keyword-return">return</span> issued
+</code></pre><h3 id="why-this-exists-34">Why this exists </h3>
+<p>When issuing equipment, the app must prevent over-issuing.</p>
+<p>That requires checking active issues across every shard, not just the target member's shard.</p>
+<h3 id="what-problem-it-solves-9">What problem it solves </h3>
+<p>It preserves the global stock invariant:</p>
+<ul>
+<li>active issued quantity across all shards must be less than or equal to total stock</li>
+</ul>
+<p>This is a good example of application-level consistency replacing monolithic-table simplicity.</p>
+<hr>
+<h3 id="issue-creation">Issue creation </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code>require_member<span class="token punctuation">(</span>body<span class="token punctuation">.</span>member_id<span class="token punctuation">)</span>
+shard_id <span class="token operator">=</span> compute_shard_id<span class="token punctuation">(</span>body<span class="token punctuation">.</span>member_id<span class="token punctuation">)</span>
+
+track_db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+    <span class="token string">"SELECT EquipmentID, TotalQuantity FROM Equipment WHERE EquipmentID = %s FOR UPDATE"</span><span class="token punctuation">,</span>
+    <span class="token punctuation">(</span>body<span class="token punctuation">.</span>equipment_id<span class="token punctuation">,</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+
+issued <span class="token operator">=</span> _locked_active_issue_quantity<span class="token punctuation">(</span>track_db<span class="token punctuation">,</span> body<span class="token punctuation">.</span>equipment_id<span class="token punctuation">)</span>
+available <span class="token operator">=</span> <span class="token builtin">int</span><span class="token punctuation">(</span>stock<span class="token punctuation">[</span><span class="token string">"TotalQuantity"</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">-</span> issued
+
+issue_id <span class="token operator">=</span> allocate_global_id<span class="token punctuation">(</span>track_db<span class="token punctuation">,</span> <span class="token string">"IssueID"</span><span class="token punctuation">,</span> requested_id<span class="token operator">=</span>issue_id<span class="token punctuation">)</span>
+track_db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+    <span class="token string-interpolation"><span class="token string">f"""
+    INSERT INTO </span><span class="token interpolation"><span class="token punctuation">{</span>_equipment_issue_table<span class="token punctuation">(</span>shard_id<span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string">
+        (IssueID, EquipmentID, MemberID, IssueDate, ReturnDate, Quantity)
+    VALUES (%s, %s, %s, %s, %s, %s)
+    """</span></span><span class="token punctuation">,</span>
+    <span class="token punctuation">(</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+track_db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+    <span class="token string-interpolation"><span class="token string">f"""
+    INSERT INTO </span><span class="token interpolation"><span class="token punctuation">{</span>TRACK_META_DB<span class="token punctuation">}</span></span><span class="token string">.</span><span class="token interpolation"><span class="token punctuation">{</span>EQUIPMENT_ISSUE_LOCATOR_TABLE<span class="token punctuation">}</span></span><span class="token string"> (issue_id, member_id, shard_id)
+    VALUES (%s, %s, %s)
+    """</span></span><span class="token punctuation">,</span>
+    <span class="token punctuation">(</span>issue_id<span class="token punctuation">,</span> body<span class="token punctuation">.</span>member_id<span class="token punctuation">,</span> shard_id<span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-35">Why this exists </h3>
+<p>This operation mixes:</p>
+<ul>
+<li>global row locking in <code>Equipment</code></li>
+<li>cross-shard aggregate checking</li>
+<li>direct shard write</li>
+<li>locator maintenance</li>
+</ul>
+<p>It is almost a miniature case study in why sharding makes write paths more complex.</p>
+<h3 id="assignment-mapping-13">Assignment mapping </h3>
+<p>This addresses:</p>
+<ul>
+<li>SubTask 3: insert to correct shard</li>
+<li>SubTask 4: consistency trade-offs</li>
+</ul>
+<p>because it shows that consistency is now maintained by app logic across global and shard-local data.</p>
+<hr>
+<h3 id="issue-return">Issue return </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code>locator <span class="token operator">=</span> require_locator<span class="token punctuation">(</span>track_db<span class="token punctuation">,</span> EQUIPMENT_ISSUE_LOCATOR_TABLE<span class="token punctuation">,</span> <span class="token string">"issue_id"</span><span class="token punctuation">,</span> issue_id<span class="token punctuation">,</span> <span class="token string">"Issue record not found"</span><span class="token punctuation">)</span>
+
+track_db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+    <span class="token string-interpolation"><span class="token string">f"""
+    SELECT IssueID, MemberID, IssueDate, ReturnDate
+    FROM </span><span class="token interpolation"><span class="token punctuation">{</span>_equipment_issue_table<span class="token punctuation">(</span>locator<span class="token punctuation">[</span><span class="token string">'shard_id'</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string">
+    WHERE IssueID = %s
+    """</span></span><span class="token punctuation">,</span>
+    <span class="token punctuation">(</span>issue_id<span class="token punctuation">,</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+</code></pre><h3 id="why-this-exists-36">Why this exists </h3>
+<p>Returning an issued item starts from <code>issue_id</code>, not <code>member_id</code>.</p>
+<p>So the app uses the locator table to recover the owning shard, then updates that exact row.</p>
+<p>Again, this is the locator pattern doing real work.</p>
+<hr>
+<h2 id="9-global-id-allocation">9. Global ID Allocation </h2>
+<p>File:</p>
+<ul>
+<li><code>backend/app/services/id_generation.py</code></li>
+</ul>
+<p>The core function is:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">allocate_global_id</span><span class="token punctuation">(</span>db<span class="token punctuation">,</span> entity_name<span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">,</span> requested_id<span class="token punctuation">:</span> <span class="token builtin">int</span> <span class="token operator">|</span> <span class="token boolean">None</span> <span class="token operator">=</span> <span class="token boolean">None</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">int</span><span class="token punctuation">:</span>
+    db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+        <span class="token string-interpolation"><span class="token string">f"SELECT next_id FROM </span><span class="token interpolation"><span class="token punctuation">{</span>TRACK_META_DB<span class="token punctuation">}</span></span><span class="token string">.id_counters WHERE entity_name = %s FOR UPDATE"</span></span><span class="token punctuation">,</span>
+        <span class="token punctuation">(</span>entity_name<span class="token punctuation">,</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span>
+    row <span class="token operator">=</span> db<span class="token punctuation">.</span>fetchone<span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+    db<span class="token punctuation">.</span>execute<span class="token punctuation">(</span>
+        <span class="token string-interpolation"><span class="token string">f"UPDATE </span><span class="token interpolation"><span class="token punctuation">{</span>TRACK_META_DB<span class="token punctuation">}</span></span><span class="token string">.id_counters SET next_id = %s WHERE entity_name = %s"</span></span><span class="token punctuation">,</span>
+        <span class="token punctuation">(</span>current_next_id <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">,</span> entity_name<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span>
+    <span class="token keyword keyword-return">return</span> current_next_id
+</code></pre><h3 id="why-this-exists-37">Why this exists </h3>
+<p>In a monolithic DB, IDs were simpler because one table owned one ID space.</p>
+<p>After sharding, <code>LogID</code>, <code>RecordID</code>, <code>IssueID</code>, and <code>MemberID</code> must remain unique across all shards.</p>
+<p>Otherwise:</p>
+<ul>
+<li>locators become ambiguous</li>
+<li>updates by child ID become unsafe</li>
+<li>duplicate-key bugs appear only after the system grows</li>
+</ul>
+<h3 id="why-for-update-matters">Why <code>FOR UPDATE</code> matters </h3>
+<p>This is not just reading the next number. It is locking the row while incrementing it.</p>
+<p>That prevents two concurrent requests from being handed the same ID.</p>
+<h3 id="assignment-mapping-14">Assignment mapping </h3>
+<p>This is not explicitly named in the assignment, but it is a crucial implementation detail that makes SubTask 2 and SubTask 3 safe under concurrency.</p>
+<hr>
+<h2 id="10-debuggability-making-routing-visible">10. Debuggability: Making Routing Visible </h2>
+<p>In <code>backend/app/main.py</code>:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token decorator annotation punctuation">@app<span class="token punctuation">.</span>middleware</span><span class="token punctuation">(</span><span class="token string">"http"</span><span class="token punctuation">)</span>
+<span class="token keyword keyword-async">async</span> <span class="token keyword keyword-def">def</span> <span class="token function">shard_debug_headers</span><span class="token punctuation">(</span>request<span class="token punctuation">:</span> Request<span class="token punctuation">,</span> call_next<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    response <span class="token operator">=</span> <span class="token keyword keyword-await">await</span> call_next<span class="token punctuation">(</span>request<span class="token punctuation">)</span>
+    <span class="token keyword keyword-if">if</span> SHARD_DEBUG<span class="token punctuation">:</span>
+        shard_target <span class="token operator">=</span> <span class="token builtin">getattr</span><span class="token punctuation">(</span>request<span class="token punctuation">.</span>state<span class="token punctuation">,</span> <span class="token string">"shard_target"</span><span class="token punctuation">,</span> <span class="token boolean">None</span><span class="token punctuation">)</span>
+        shard_fanout <span class="token operator">=</span> <span class="token builtin">getattr</span><span class="token punctuation">(</span>request<span class="token punctuation">.</span>state<span class="token punctuation">,</span> <span class="token string">"shard_fanout"</span><span class="token punctuation">,</span> <span class="token boolean">None</span><span class="token punctuation">)</span>
+        <span class="token keyword keyword-if">if</span> shard_target<span class="token punctuation">:</span>
+            response<span class="token punctuation">.</span>headers<span class="token punctuation">[</span><span class="token string">"X-Shard-Target"</span><span class="token punctuation">]</span> <span class="token operator">=</span> shard_target
+        <span class="token keyword keyword-if">if</span> shard_fanout<span class="token punctuation">:</span>
+            response<span class="token punctuation">.</span>headers<span class="token punctuation">[</span><span class="token string">"X-Shard-Fanout"</span><span class="token punctuation">]</span> <span class="token operator">=</span> shard_fanout
+    <span class="token keyword keyword-return">return</span> response
+</code></pre><h3 id="why-this-exists-38">Why this exists </h3>
+<p>Sharding bugs are hard to reason about if routing is invisible.</p>
+<p>This middleware makes it obvious whether a request:</p>
+<ul>
+<li>hit one shard, or</li>
+<li>fanned out across many shards</li>
+</ul>
+<h3 id="why-this-matters-for-the-assignment">Why this matters for the assignment </h3>
+<p>The assignment asks for a demo/video showing routing behavior. These headers are built exactly for that kind of explanation.</p>
+<p>They also make debugging much easier during development.</p>
+<hr>
+<h2 id="11-verification-and-testing">11. Verification And Testing </h2>
+<p>The assignment does not only ask you to shard the system. It asks you to verify that the sharded system is correct.</p>
+<p>The repo's testing and verification updates are a strong answer to that.</p>
+<h2 id="111-load-test-helpers-became-shard-aware">11.1 Load-Test Helpers Became Shard-Aware </h2>
+<p>In <code>backend/loadtest/helpers.py</code>:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">compute_shard_id</span><span class="token punctuation">(</span>member_id<span class="token punctuation">:</span> <span class="token builtin">int</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">int</span><span class="token punctuation">:</span>
+    <span class="token keyword keyword-return">return</span> member_id <span class="token operator">%</span> <span class="token builtin">len</span><span class="token punctuation">(</span>DB_TRACK_SHARDS<span class="token punctuation">)</span>
+
+<span class="token keyword keyword-def">def</span> <span class="token function">fetch_all_shard_rows</span><span class="token punctuation">(</span>table<span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">,</span> columns<span class="token punctuation">:</span> <span class="token builtin">str</span> <span class="token operator">=</span> <span class="token string">"*"</span><span class="token punctuation">,</span> where_sql<span class="token punctuation">:</span> <span class="token builtin">str</span> <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">,</span> params<span class="token punctuation">:</span> <span class="token builtin">tuple</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    rows <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
+    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+    <span class="token keyword keyword-for">for</span> shard_id<span class="token punctuation">,</span> _ <span class="token keyword keyword-in">in</span> iter_shard_dbs<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+        <span class="token keyword keyword-for">for</span> row <span class="token keyword keyword-in">in</span> shard_rows<span class="token punctuation">:</span>
+            row<span class="token punctuation">[</span><span class="token string">"_shard_id"</span><span class="token punctuation">]</span> <span class="token operator">=</span> shard_id
+        rows<span class="token punctuation">.</span>extend<span class="token punctuation">(</span>shard_rows<span class="token punctuation">)</span>
+    <span class="token keyword keyword-return">return</span> rows
+</code></pre><h3 id="why-this-exists-39">Why this exists </h3>
+<p>To verify sharding, tests must understand shards too.</p>
+<p>A monolithic verifier could not answer:</p>
+<ul>
+<li>which shard a row is actually on</li>
+<li>whether the placement rule is correct</li>
+<li>whether duplicates exist across shards</li>
+</ul>
+<p>These helpers make those questions testable.</p>
+<hr>
+<h2 id="112-the-consistency-verifier-mirrors-the-pdf">11.2 The Consistency Verifier Mirrors The PDF </h2>
+<p>In <code>backend/loadtest/verify.py</code>, there are explicit checks for the assignment's concerns.</p>
+<p>Example:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">check_correct_shard_placement</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">bool</span><span class="token punctuation">:</span>
+    violations <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
+    <span class="token keyword keyword-for">for</span> table<span class="token punctuation">,</span> id_col <span class="token keyword keyword-in">in</span> <span class="token punctuation">(</span>
+        <span class="token punctuation">(</span><span class="token string">"Member"</span><span class="token punctuation">,</span> <span class="token string">"MemberID"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        <span class="token punctuation">(</span><span class="token string">"TeamMember"</span><span class="token punctuation">,</span> <span class="token boolean">None</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        <span class="token punctuation">(</span><span class="token string">"PerformanceLog"</span><span class="token punctuation">,</span> <span class="token string">"LogID"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        <span class="token punctuation">(</span><span class="token string">"MedicalRecord"</span><span class="token punctuation">,</span> <span class="token string">"RecordID"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        <span class="token punctuation">(</span><span class="token string">"EquipmentIssue"</span><span class="token punctuation">,</span> <span class="token string">"IssueID"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token keyword keyword-for">for</span> row <span class="token keyword keyword-in">in</span> fetch_all_shard_rows<span class="token punctuation">(</span>table<span class="token punctuation">,</span> columns<span class="token operator">=</span><span class="token string">"*"</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+            expected <span class="token operator">=</span> row<span class="token punctuation">[</span><span class="token string">"MemberID"</span><span class="token punctuation">]</span> <span class="token operator">%</span> <span class="token number">3</span>
+            <span class="token keyword keyword-if">if</span> row<span class="token punctuation">[</span><span class="token string">"_shard_id"</span><span class="token punctuation">]</span> <span class="token operator">!=</span> expected<span class="token punctuation">:</span>
+                <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+</code></pre><p>And locator validation:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">check_locator_integrity</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">&gt;</span> <span class="token builtin">bool</span><span class="token punctuation">:</span>
+    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+    <span class="token keyword keyword-for">for</span> row <span class="token keyword keyword-in">in</span> meta_cur<span class="token punctuation">.</span>fetchall<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        candidates <span class="token operator">=</span> <span class="token punctuation">[</span>
+            candidate
+            <span class="token keyword keyword-for">for</span> candidate <span class="token keyword keyword-in">in</span> fetch_all_shard_rows<span class="token punctuation">(</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span>
+            <span class="token keyword keyword-if">if</span> candidate<span class="token punctuation">[</span>shard_id_col<span class="token punctuation">]</span> <span class="token operator">==</span> row<span class="token punctuation">[</span>locator_id_col<span class="token punctuation">]</span> <span class="token keyword keyword-and">and</span> candidate<span class="token punctuation">[</span><span class="token string">"MemberID"</span><span class="token punctuation">]</span> <span class="token operator">==</span> row<span class="token punctuation">[</span><span class="token string">"member_id"</span><span class="token punctuation">]</span>
+        <span class="token punctuation">]</span>
+        <span class="token keyword keyword-if">if</span> <span class="token builtin">len</span><span class="token punctuation">(</span>candidates<span class="token punctuation">)</span> <span class="token operator">!=</span> <span class="token number">1</span> <span class="token keyword keyword-or">or</span> candidates<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token string">"_shard_id"</span><span class="token punctuation">]</span> <span class="token operator">!=</span> row<span class="token punctuation">[</span><span class="token string">"shard_id"</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+            <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+</code></pre><h3 id="why-this-exists-40">Why this exists </h3>
+<p>This turns the assignment's checklist into executable database validation.</p>
+<p>It proves:</p>
+<ul>
+<li>rows are placed correctly</li>
+<li>locators are trustworthy</li>
+<li>duplicates are absent</li>
+<li>cross-DB consistency is maintained</li>
+</ul>
+<h3 id="assignment-mapping-15">Assignment mapping </h3>
+<p>This is a direct answer to:</p>
+<ul>
+<li>"What to Verify"</li>
+<li>SubTask 2 verification</li>
+<li>parts of SubTask 4 consistency analysis</li>
+</ul>
+<hr>
+<h2 id="12-indexes-after-sharding">12. Indexes After Sharding </h2>
+<p>In <code>backend/sql/05_indexes.sql</code>:</p>
+<pre data-role="codeBlock" data-info="sql" class="language-sql sql"><code><span class="token keyword keyword-CREATE">CREATE</span> <span class="token keyword keyword-INDEX">INDEX</span> idx_member_directory_role_shard
+    <span class="token keyword keyword-ON">ON</span> member_directory<span class="token punctuation">(</span>role<span class="token punctuation">,</span> shard_id<span class="token punctuation">,</span> member_id<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword keyword-CREATE">CREATE</span> <span class="token keyword keyword-INDEX">INDEX</span> idx_perf_locator_member_shard
+    <span class="token keyword keyword-ON">ON</span> performance_log_locator<span class="token punctuation">(</span>member_id<span class="token punctuation">,</span> shard_id<span class="token punctuation">,</span> log_id<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword keyword-CREATE">CREATE</span> <span class="token keyword keyword-INDEX">INDEX</span> idx_perflog_member_date
+    <span class="token keyword keyword-ON">ON</span> PerformanceLog<span class="token punctuation">(</span>MemberID<span class="token punctuation">,</span> RecordDate <span class="token keyword keyword-DESC">DESC</span><span class="token punctuation">,</span> LogID <span class="token keyword keyword-DESC">DESC</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword keyword-CREATE">CREATE</span> <span class="token keyword keyword-INDEX">INDEX</span> idx_medical_member_date
+    <span class="token keyword keyword-ON">ON</span> MedicalRecord<span class="token punctuation">(</span>MemberID<span class="token punctuation">,</span> DiagnosisDate <span class="token keyword keyword-DESC">DESC</span><span class="token punctuation">,</span> RecordID <span class="token keyword keyword-DESC">DESC</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><h3 id="why-this-exists-41">Why this exists </h3>
+<p>Sharding changes the query patterns.</p>
+<p>Before sharding, the app often queried one large table.</p>
+<p>After sharding, it often does:</p>
+<ul>
+<li>direct lookup inside one shard</li>
+<li>locator lookup in metadata</li>
+<li>fan-out scan across many shard-local tables</li>
+</ul>
+<p>The indexes are aligned with those new access patterns.</p>
+<h3 id="what-problem-it-solves-10">What problem it solves </h3>
+<p>Without new indexes:</p>
+<ul>
+<li>locator lookups get slower</li>
+<li>member/date queries inside shards get slower</li>
+<li>fan-out merges become more expensive</li>
+</ul>
+<p>So indexing had to evolve alongside routing.</p>
+<h3 id="assignment-mapping-16">Assignment mapping </h3>
+<p>This supports:</p>
+<ul>
+<li>SubTask 3: practical routing performance</li>
+<li>SubTask 4: scalability analysis</li>
+</ul>
+<hr>
+<h2 id="13-benchmarks-and-trade-off-analysis">13. Benchmarks And Trade-Off Analysis </h2>
+<p>The assignment asks for more than just correctness. It asks for scalability and trade-offs analysis.</p>
+<p>The repo handles that in:</p>
+<ul>
+<li><code>backend/benchmark/benchmark.py</code></li>
+</ul>
+<h2 id="131-benchmark-workloads-now-match-the-sharded-reality">13.1 Benchmark Workloads Now Match The Sharded Reality </h2>
+<p>Example:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token string">"GET /api/members [admin]"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span><span class="token string">"db"</span><span class="token punctuation">:</span> db_name<span class="token punctuation">,</span> <span class="token string">"label"</span><span class="token punctuation">:</span> <span class="token string-interpolation"><span class="token string">f"</span><span class="token interpolation"><span class="token punctuation">{</span>db_name<span class="token punctuation">}</span></span><span class="token string">.Member fanout"</span></span><span class="token punctuation">,</span> <span class="token string">"sql"</span><span class="token punctuation">:</span> <span class="token string">"SELECT * FROM Member ORDER BY MemberID"</span><span class="token punctuation">}</span>
+    <span class="token keyword keyword-for">for</span> db_name <span class="token keyword keyword-in">in</span> TRACK_SHARD_DBS
+<span class="token punctuation">]</span><span class="token punctuation">,</span>
+</code></pre><p>Versus a direct member lookup:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token string-interpolation"><span class="token string">f"GET /api/members/</span><span class="token interpolation"><span class="token punctuation">{</span>player_id<span class="token punctuation">}</span></span><span class="token string"> [admin]"</span></span><span class="token punctuation">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span><span class="token string">"db"</span><span class="token punctuation">:</span> player_shard<span class="token punctuation">,</span> <span class="token string">"label"</span><span class="token punctuation">:</span> <span class="token string">"member lookup"</span><span class="token punctuation">,</span> <span class="token string">"sql"</span><span class="token punctuation">:</span> <span class="token string">"SELECT * FROM Member WHERE MemberID = %s"</span><span class="token punctuation">,</span> <span class="token string">"params"</span><span class="token punctuation">:</span> <span class="token punctuation">(</span>player_id<span class="token punctuation">,</span><span class="token punctuation">)</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+<span class="token punctuation">]</span>
+</code></pre><p>And a fan-out team roster:</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token operator">*</span><span class="token punctuation">[</span><span class="token punctuation">{</span>
+    <span class="token string">"db"</span><span class="token punctuation">:</span> db_name<span class="token punctuation">,</span>
+    <span class="token string">"label"</span><span class="token punctuation">:</span> <span class="token string-interpolation"><span class="token string">f"</span><span class="token interpolation"><span class="token punctuation">{</span>db_name<span class="token punctuation">}</span></span><span class="token string">.roster shard"</span></span><span class="token punctuation">,</span>
+    <span class="token string">"sql"</span><span class="token punctuation">:</span> <span class="token string">"SELECT tm.*, m.Name, m.Role, m.Email FROM TeamMember tm JOIN Member m ON tm.MemberID = m.MemberID WHERE tm.TeamID = %s"</span><span class="token punctuation">,</span>
+    <span class="token string">"params"</span><span class="token punctuation">:</span> <span class="token punctuation">(</span>team_id<span class="token punctuation">,</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span> <span class="token keyword keyword-for">for</span> db_name <span class="token keyword keyword-in">in</span> TRACK_SHARD_DBS<span class="token punctuation">]</span>
+</code></pre><h3 id="why-this-exists-42">Why this exists </h3>
+<p>Sharding changes performance in a non-uniform way.</p>
+<p>Some workloads improve:</p>
+<ul>
+<li>direct member-keyed lookups</li>
+</ul>
+<p>Some workloads become more expensive:</p>
+<ul>
+<li>admin/global fan-out views</li>
+<li>cross-shard aggregation</li>
+</ul>
+<p>The benchmark code was updated to reflect those real routing patterns instead of pretending the system is still monolithic.</p>
+<h3 id="assignment-mapping-17">Assignment mapping </h3>
+<p>This directly supports:</p>
+<ul>
+<li>SubTask 4: scalability analysis</li>
+</ul>
+<hr>
+<h2 id="132-the-real-trade-off-story">13.2 The Real Trade-Off Story </h2>
+<p>This codebase makes the trade-offs concrete.</p>
+<h3 id="horizontal-vs-vertical-scaling">Horizontal vs vertical scaling </h3>
+<p>Horizontal scaling here means:</p>
+<ul>
+<li>member-owned runtime data is split across shard DBs</li>
+</ul>
+<p>Vertical scaling would have meant:</p>
+<ul>
+<li>keep one DB and just make that one database stronger</li>
+</ul>
+<h3 id="consistency">Consistency </h3>
+<p>Consistency is still strong in many places, but now it depends on app logic:</p>
+<ul>
+<li>locator rows must match shard rows</li>
+<li><code>member_directory</code> must match <code>Member</code></li>
+<li>equipment invariants must aggregate all shards</li>
+<li>cross-DB member creation must stay atomic enough</li>
+</ul>
+<h3 id="availability">Availability </h3>
+<p>If one shard is down:</p>
+<ul>
+<li>direct requests for members on that shard fail</li>
+<li>some fan-out requests become incomplete or fail</li>
+</ul>
+<p>This is why <code>ping_track_topology()</code> and shard-aware health are useful.</p>
+<h3 id="partition-tolerance">Partition tolerance </h3>
+<p>This repo simulates shards on one MySQL server, so it is not a fully independent distributed cluster.</p>
+<p>That is a limitation, but also a deliberate assignment-friendly simplification.</p>
+<h3 id="why-this-matters">Why this matters </h3>
+<p>This is the material you should use in the written analysis section of the report.</p>
+<p>The code is already showing the answers:</p>
+<ul>
+<li>direct shard reads are efficient</li>
+<li>fan-out reads are more complex</li>
+<li>consistency is no longer "free"</li>
+<li>some coordination remains centralized in metadata/global tables</li>
+</ul>
+<hr>
+<h2 id="14-what-the-older-code-still-does">14. What The Older Code Still Does </h2>
+<p>The older code is still important, just not the main focus of Assignment 4.</p>
+<p>Examples:</p>
+<ul>
+<li>auth and refresh-token handling still live in <code>backend/app/auth/</code></li>
+<li>validation still lives in <code>backend/app/services/validation.py</code></li>
+<li>role checks still live in <code>backend/app/services/rbac.py</code></li>
+<li>audit logging still lives in <code>backend/app/services/audit.py</code></li>
+<li>many global routes like tournaments and events still mostly use <code>olympia_track</code></li>
+</ul>
+<h3 id="why-mention-this-at-all">Why mention this at all </h3>
+<p>Because it helps you separate:</p>
+<ul>
+<li>the business feature layer</li>
+<li>the sharding adaptation layer</li>
+</ul>
+<p>That distinction is useful when explaining the code in a report or viva.</p>
+<hr>
+<h2 id="15-suggested-reading-order">15. Suggested Reading Order </h2>
+<p>If you want to study the repo efficiently, use this order:</p>
+<ol>
+<li><code>backend/docs/ARCHITECTURE.md</code></li>
+<li><code>backend/sql/02_project_tables.sql</code></li>
+<li><code>backend/sql/migrate_to_member_shards.py</code></li>
+<li><code>backend/app/config.py</code></li>
+<li><code>backend/app/database.py</code></li>
+<li><code>backend/app/services/sharding.py</code></li>
+<li><code>backend/app/routers/members.py</code></li>
+<li><code>backend/app/routers/performance.py</code></li>
+<li><code>backend/app/routers/medical.py</code></li>
+<li><code>backend/app/routers/teams.py</code></li>
+<li><code>backend/app/routers/equipment.py</code></li>
+<li><code>backend/loadtest/verify.py</code></li>
+<li><code>backend/benchmark/benchmark.py</code></li>
+</ol>
+<p>Why this order works:</p>
+<ul>
+<li>first understand the storage model</li>
+<li>then understand migration</li>
+<li>then understand runtime routing</li>
+<li>then understand correctness verification</li>
+<li>then understand performance and trade-offs</li>
+</ul>
+<hr>
+<h2 id="16-final-mental-model">16. Final Mental Model </h2>
+<p>If you remember nothing else, remember this:</p>
+<ul>
+<li><code>olympia_track</code> is the global coordination and metadata DB</li>
+<li><code>olympia_track_shard_0/1/2</code> store member-owned runtime rows</li>
+<li>the routing rule is <code>MemberID % 3</code></li>
+<li>if the app knows <code>member_id</code>, it can jump directly to one shard</li>
+<li>if the app only knows <code>log_id</code> or <code>record_id</code> or <code>issue_id</code>, it first uses a locator table</li>
+<li>if the request is global, it fans out across shards and merges results</li>
+<li>migration code moves old rows into shards and proves the move was correct</li>
+<li>benchmark and verification code exist because sharding is not just about placement, but also about proving correctness and understanding trade-offs</li>
+</ul>
+<p>That is the real story of how this codebase fits Assignment 4.</p>
+
+      </div>
+      
+      
+    
+    
+    
+    
+    
+    
+  
+    </body></html>

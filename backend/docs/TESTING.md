@@ -16,11 +16,24 @@ otherwise.
 - `backend/.env` defines the shard topology:
 
   ```env
+  AUTH_DB_NAME=olympia_auth
   TRACK_META_DB=olympia_track
   TRACK_LEGACY_DB=olympia_track_legacy
   TRACK_SHARD_DBS=olympia_track_shard_0,olympia_track_shard_1,olympia_track_shard_2
+  SHARD_PORTS=3306,3306,3306
   SHARD_COUNT=3
   SHARD_DEBUG=false
+  ```
+
+- For the IITGN multi-instance topology, use:
+
+  ```env
+  AUTH_DB_NAME=Stava
+  TEAM_DB=Stava
+  TRACK_META_DB=Stava
+  TRACK_SHARD_DBS=Stava,Stava,Stava
+  SHARD_PORTS=3307,3308,3309
+  SHARD_COUNT=3
   ```
 
 ## Fresh Bootstrap

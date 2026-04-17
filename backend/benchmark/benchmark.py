@@ -26,42 +26,77 @@ BASE_URL = os.getenv("TEST_BASE_URL", "http://localhost:8000")
 RESULTS_DIR = Path(__file__).parent / "results"
 RESULTS_DIR.mkdir(exist_ok=True)
 
+TEAM_DB = os.getenv("TEAM_DB", "").strip() or None
+DB_PORT = int(os.getenv("DB_PORT", "3306"))
+
+
+def _env_int_list(name: str, default: str) -> list[int]:
+    return [int(item.strip()) for item in os.getenv(name, default).split(",") if item.strip()]
+
+
 DB_CONFIG = {
     "host": os.getenv("DB_HOST", "127.0.0.1"),
     "user": os.getenv("DB_USER", "olympia_app"),
     "password": os.getenv("DB_PASSWORD", "olympia_pass"),
-    "port": int(os.getenv("DB_PORT", "3306")),
 }
-TRACK_META_DB = os.getenv("TRACK_META_DB", "olympia_track")
+AUTH_DB_NAME = os.getenv("AUTH_DB_NAME", TEAM_DB or "olympia_auth")
+TRACK_META_DB = os.getenv("TRACK_META_DB", TEAM_DB or "olympia_track")
 TRACK_SHARD_DBS = [
     db.strip()
     for db in os.getenv(
         "TRACK_SHARD_DBS",
-        "olympia_track_shard_0,olympia_track_shard_1,olympia_track_shard_2",
+        ",".join([TEAM_DB] * 3) if TEAM_DB else "olympia_track_shard_0,olympia_track_shard_1,olympia_track_shard_2",
     ).split(",")
     if db.strip()
 ]
+SHARD_PORTS = _env_int_list(
+    "SHARD_PORTS",
+    ",".join(str(DB_PORT) for _ in range(len(TRACK_SHARD_DBS) or 3)),
+)
+if len(SHARD_PORTS) != len(TRACK_SHARD_DBS):
+    raise RuntimeError("SHARD_PORTS must contain exactly one port per shard database.")
 
 CREDENTIALS = {
-    "admin": {"username": "vikram_admin", "password": "admin123"},
-    "coach": {"username": "raj_coach", "password": "coach123"},
-    "player": {"username": "aarav_player", "password": "player123"},
+    "admin": {
+        "username": os.getenv("ADMIN_USERNAME", "vikram_admin"),
+        "password": os.getenv("ADMIN_PASSWORD", "admin123"),
+    },
+    "coach": {
+        "username": os.getenv("COACH_USERNAME", "raj_coach"),
+        "password": os.getenv("COACH_PASSWORD", "coach123"),
+    },
+    "player": {
+        "username": os.getenv("PLAYER_USERNAME", "aarav_player"),
+        "password": os.getenv("PLAYER_PASSWORD", "player123"),
+    },
 }
 
 N_REQUESTS = 100
 
 
-def connect_db(database: str):
-    return mysql.connector.connect(**DB_CONFIG, database=database)
+def connect_db(database: str, *, port: int | None = None):
+    return mysql.connector.connect(**DB_CONFIG, port=port or DB_PORT, database=database)
 
 
 def compute_shard_id(member_id: int) -> int:
     return member_id % len(TRACK_SHARD_DBS)
 
 
+def meta_target() -> dict:
+    return {"db": TRACK_META_DB, "port": DB_PORT}
+
+
+def auth_target() -> dict:
+    return {"db": AUTH_DB_NAME, "port": DB_PORT}
+
+
+def shard_target(shard_id: int) -> dict:
+    return {"db": TRACK_SHARD_DBS[shard_id], "port": SHARD_PORTS[shard_id], "shard_id": shard_id}
+
+
 def get_sample_ids() -> dict:
     ids = {}
-    conn = connect_db(TRACK_META_DB)
+    conn = connect_db(TRACK_META_DB, port=DB_PORT)
     cur = conn.cursor(dictionary=True)
     try:
         for table, col in [
@@ -138,15 +173,17 @@ def bench(session: requests.Session, method: str, url: str, n: int = N_REQUESTS)
 
 
 def execute_workload(workload: list[dict]) -> None:
-    conns: dict[str, mysql.connector.MySQLConnection] = {}
-    cursors: dict[str, mysql.connector.cursor.MySQLCursor] = {}
+    conns: dict[tuple[str, int], mysql.connector.MySQLConnection] = {}
+    cursors: dict[tuple[str, int], mysql.connector.cursor.MySQLCursor] = {}
     try:
         for item in workload:
             db_name = item["db"]
-            if db_name not in conns:
-                conns[db_name] = connect_db(db_name)
-                cursors[db_name] = conns[db_name].cursor(dictionary=True)
-            cursor = cursors[db_name]
+            port = item.get("port", DB_PORT)
+            target_key = (db_name, port)
+            if target_key not in conns:
+                conns[target_key] = connect_db(db_name, port=port)
+                cursors[target_key] = conns[target_key].cursor(dictionary=True)
+            cursor = cursors[target_key]
             cursor.execute(item["sql"], item.get("params", ()))
             cursor.fetchall()
     finally:
@@ -175,13 +212,14 @@ def measure_sql_workload(workload: list[dict], n: int = N_REQUESTS) -> dict:
 def run_explain_workload(workload: list[dict]) -> list[dict]:
     plans = []
     for item in workload:
-        conn = connect_db(item["db"])
+        conn = connect_db(item["db"], port=item.get("port", DB_PORT))
         cur = conn.cursor(dictionary=True)
         try:
             cur.execute(f"EXPLAIN {item['sql']}", item.get("params", ()))
             plans.append(
                 {
                     "db": item["db"],
+                    "port": item.get("port", DB_PORT),
                     "label": item.get("label"),
                     "sql": item["sql"],
                     "plan": cur.fetchall(),
@@ -198,7 +236,10 @@ def fmt_explain(plans: list[dict]) -> str:
         return "  (no rows)"
     lines = []
     for plan_entry in plans:
-        lines.append(f"[db={plan_entry['db']}] {plan_entry.get('label') or ''}".rstrip())
+        lines.append(
+            f"[db={plan_entry['db']} port={plan_entry.get('port', DB_PORT)}] "
+            f"{plan_entry.get('label') or ''}".rstrip()
+        )
         for row in plan_entry["plan"]:
             lines.append(
                 f"  table={row.get('table')} | type={row.get('type')} | "
@@ -244,17 +285,18 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
     team_id = ids["Team"]
     event_id = ids["Event"]
     tournament_id = ids["Tournament"]
-    player_shard = TRACK_SHARD_DBS[compute_shard_id(player_id)]
+    player_shard_id = compute_shard_id(player_id)
+    player_shard = shard_target(player_shard_id)
 
     workloads = {
         "GET /api/members [admin]": [
-            {"db": db_name, "label": f"{db_name}.Member fanout", "sql": "SELECT * FROM Member ORDER BY MemberID"}
-            for db_name in TRACK_SHARD_DBS
+            {**shard_target(shard_id), "label": f"shard_{shard_id}.Member fanout", "sql": "SELECT * FROM Member ORDER BY MemberID"}
+            for shard_id in range(len(TRACK_SHARD_DBS))
         ],
         f"GET /api/members/{player_id} [admin]": [
-            {"db": player_shard, "label": "member lookup", "sql": "SELECT * FROM Member WHERE MemberID = %s", "params": (player_id,)},
+            {**player_shard, "label": "member lookup", "sql": "SELECT * FROM Member WHERE MemberID = %s", "params": (player_id,)},
             {
-                "db": player_shard,
+                **player_shard,
                 "label": "member teams",
                 "sql": f"""
                     SELECT t.TeamID, t.TeamName, tm.Position, tm.IsCaptain, s.SportName
@@ -266,7 +308,7 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
                 "params": (player_id,),
             },
             {
-                "db": player_shard,
+                **player_shard,
                 "label": "member performance",
                 "sql": f"""
                     SELECT pl.*, s.SportName
@@ -278,7 +320,7 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
                 "params": (player_id,),
             },
             {
-                "db": player_shard,
+                **player_shard,
                 "label": "member medical",
                 "sql": "SELECT * FROM MedicalRecord WHERE MemberID = %s ORDER BY DiagnosisDate DESC",
                 "params": (player_id,),
@@ -286,7 +328,7 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
         ],
         "GET /api/teams [admin]": [
             {
-                "db": TRACK_META_DB,
+                **meta_target(),
                 "label": "global teams",
                 "sql": """
                     SELECT t.*, s.SportName, md.name AS CoachName
@@ -299,7 +341,7 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
         ],
         f"GET /api/teams/{team_id} [admin]": [
             {
-                "db": TRACK_META_DB,
+                **meta_target(),
                 "label": "team header",
                 "sql": """
                     SELECT t.*, s.SportName, md.name AS CoachName
@@ -312,17 +354,17 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
             },
             *[
                 {
-                    "db": db_name,
-                    "label": f"{db_name}.roster shard",
+                    **shard_target(shard_id),
+                    "label": f"shard_{shard_id}.roster shard",
                     "sql": "SELECT tm.*, m.Name, m.Role, m.Email FROM TeamMember tm JOIN Member m ON tm.MemberID = m.MemberID WHERE tm.TeamID = %s",
                     "params": (team_id,),
                 }
-                for db_name in TRACK_SHARD_DBS
+                for shard_id in range(len(TRACK_SHARD_DBS))
             ],
         ],
         "GET /api/events [admin]": [
             {
-                "db": TRACK_META_DB,
+                **meta_target(),
                 "label": "events list",
                 "sql": """
                     SELECT e.*, s.SportName, v.VenueName, t.TournamentName
@@ -336,7 +378,7 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
         ],
         f"GET /api/events?tournament_id={tournament_id}": [
             {
-                "db": TRACK_META_DB,
+                **meta_target(),
                 "label": "events by tournament",
                 "sql": """
                     SELECT e.*, s.SportName, v.VenueName, t.TournamentName
@@ -352,7 +394,7 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
         ],
         "GET /api/events?sport_id=1": [
             {
-                "db": TRACK_META_DB,
+                **meta_target(),
                 "label": "events by sport",
                 "sql": """
                     SELECT e.*, s.SportName, v.VenueName, t.TournamentName
@@ -367,7 +409,7 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
         ],
         f"GET /api/events/{event_id} [admin]": [
             {
-                "db": TRACK_META_DB,
+                **meta_target(),
                 "label": "event detail",
                 "sql": """
                     SELECT e.*, s.SportName, v.VenueName, t.TournamentName
@@ -383,8 +425,8 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
         "GET /api/equipment/issues [admin]": [
             *[
                 {
-                    "db": db_name,
-                    "label": f"{db_name}.issue fanout",
+                    **shard_target(shard_id),
+                    "label": f"shard_{shard_id}.issue fanout",
                     "sql": f"""
                         SELECT ei.*, e.EquipmentName, m.Name AS MemberName
                         FROM EquipmentIssue ei
@@ -393,12 +435,12 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
                         ORDER BY ei.IssueDate DESC
                     """,
                 }
-                for db_name in TRACK_SHARD_DBS
+                for shard_id in range(len(TRACK_SHARD_DBS))
             ]
         ],
         "GET /api/equipment/issues [player]": [
             {
-                "db": player_shard,
+                **player_shard,
                 "label": "player issue lookup",
                 "sql": f"""
                     SELECT ei.*, e.EquipmentName, m.Name AS MemberName
@@ -414,8 +456,8 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
         "GET /api/performance-logs [admin]": [
             *[
                 {
-                    "db": db_name,
-                    "label": f"{db_name}.performance fanout",
+                    **shard_target(shard_id),
+                    "label": f"shard_{shard_id}.performance fanout",
                     "sql": f"""
                         SELECT pl.*, m.Name AS MemberName, s.SportName
                         FROM PerformanceLog pl
@@ -424,14 +466,14 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
                         ORDER BY pl.RecordDate DESC
                     """,
                 }
-                for db_name in TRACK_SHARD_DBS
+                for shard_id in range(len(TRACK_SHARD_DBS))
             ]
         ],
         "GET /api/performance-logs [coach]": [
             *[
                 {
-                    "db": db_name,
-                    "label": f"{db_name}.coach performance",
+                    **shard_target(shard_id),
+                    "label": f"shard_{shard_id}.coach performance",
                     "sql": f"""
                         SELECT pl.*, m.Name AS MemberName, s.SportName
                         FROM PerformanceLog pl
@@ -447,12 +489,12 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
                     """,
                     "params": (coach_id,),
                 }
-                for db_name in TRACK_SHARD_DBS
+                for shard_id in range(len(TRACK_SHARD_DBS))
             ]
         ],
         "GET /api/performance-logs [player]": [
             {
-                "db": player_shard,
+                **player_shard,
                 "label": "player performance",
                 "sql": f"""
                     SELECT pl.*, m.Name AS MemberName, s.SportName
@@ -467,14 +509,14 @@ def build_sql_workloads(ids: dict) -> dict[str, list[dict]]:
         ],
         f"GET /api/medical-records/{player_id} [admin]": [
             {
-                "db": player_shard,
+                **player_shard,
                 "label": "player medical",
                 "sql": "SELECT * FROM MedicalRecord WHERE MemberID = %s ORDER BY DiagnosisDate DESC",
                 "params": (player_id,),
             }
         ],
         "GET /admin/audit-log": [
-            {"db": "olympia_auth", "label": "audit log", "sql": "SELECT * FROM audit_log ORDER BY log_id DESC LIMIT %s", "params": (100,)}
+            {**auth_target(), "label": "audit log", "sql": "SELECT * FROM audit_log ORDER BY log_id DESC LIMIT %s", "params": (100,)}
         ],
     }
     return workloads

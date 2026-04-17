@@ -48,10 +48,25 @@ def connect(shard: Shard):
     )
 
 
+def _delete_member_from_shard(shard: Shard, member_id: int) -> None:
+    conn = connect(shard)
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute("DELETE FROM Member WHERE MemberID = %s", (member_id,))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
+        conn.close()
+
+
 def insert_member(member: dict) -> dict:
     shard = shard_for_member(member["member_id"])
     conn = connect(shard)
     cursor = conn.cursor(dictionary=True)
+    inserted_member = False
     try:
         cursor.execute(
             """
@@ -73,6 +88,7 @@ def insert_member(member: dict) -> dict:
             ),
         )
         conn.commit()
+        inserted_member = True
     except Exception:
         conn.rollback()
         raise
@@ -80,7 +96,12 @@ def insert_member(member: dict) -> dict:
         cursor.close()
         conn.close()
 
-    sync_member_directory(member, shard.shard_id)
+    try:
+        sync_member_directory(member, shard.shard_id)
+    except Exception:
+        if inserted_member:
+            _delete_member_from_shard(shard, member["member_id"])
+        raise
     return {"shard_id": shard.shard_id, "port": shard.port}
 
 
@@ -89,18 +110,28 @@ def sync_member_directory(member: dict, shard_id: int) -> None:
     conn = connect(directory_shard)
     cursor = conn.cursor(dictionary=True)
     try:
-        cursor.execute(
-            """
-            INSERT INTO member_directory (member_id, shard_id, name, role, email)
-            VALUES (%s, %s, %s, %s, %s)
-            ON DUPLICATE KEY UPDATE
-                shard_id = VALUES(shard_id),
-                name = VALUES(name),
-                role = VALUES(role),
-                email = VALUES(email)
-            """,
-            (member["member_id"], shard_id, member["name"], member["role"], member["email"]),
-        )
+        cursor.execute("SELECT member_id FROM member_directory WHERE member_id = %s", (member["member_id"],))
+        existing = cursor.fetchone()
+        if existing:
+            cursor.execute(
+                """
+                UPDATE member_directory
+                SET shard_id = %s,
+                    name = %s,
+                    role = %s,
+                    email = %s
+                WHERE member_id = %s
+                """,
+                (shard_id, member["name"], member["role"], member["email"], member["member_id"]),
+            )
+        else:
+            cursor.execute(
+                """
+                INSERT INTO member_directory (member_id, shard_id, name, role, email)
+                VALUES (%s, %s, %s, %s, %s)
+                """,
+                (member["member_id"], shard_id, member["name"], member["role"], member["email"]),
+            )
         conn.commit()
     except Exception:
         conn.rollback()
