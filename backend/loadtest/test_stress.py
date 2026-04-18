@@ -73,8 +73,9 @@ def _aggregate_p95(histogram: dict[float, int], total_requests: int) -> float:
 
 
 def _run_locust(*, users: int, spawn_rate: int, duration: str, csv_prefix: Path, html_report: Path) -> dict:
+    python_exe = os.environ.get("TEST_PYTHON") or sys.executable
     cmd = [
-        "../.venv/bin/python",
+        python_exe,
         "-m",
         "locust",
         "-f",

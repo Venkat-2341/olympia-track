@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -57,8 +58,9 @@ class ManagedHarness:
         env = os.environ.copy()
         env["TEST_BASE_URL"] = self.base_url
         env["DB_POOL_SIZE"] = str(self.pool_size)
+        python_exe = env.get("TEST_PYTHON") or sys.executable
         cmd = [
-            "../.venv/bin/python",
+            python_exe,
             "-m",
             "uvicorn",
             "app.main:app",

@@ -830,3 +830,52 @@ In the local course-project topology, **database name** was enough to identify a
 In the IITGN topology, **database name + port** is the real shard identity.
 
 That one shift explains most of the fixes.
+
+---
+
+## 8. Live Cleanup Outcome
+
+After the analysis above, the remaining live `Stava` drift was repaired on `2026-04-17`.
+
+### What was cleaned up
+
+- `member_directory.member_id = 18` was corrected from `shard_id = 1` to `shard_id = 0`
+- orphan `MemberID 130` was removed from shard 1 instead of being added to `member_directory`
+- `EquipmentIssue.issue_id = 21` was inserted onto shard 1 and removed from shard 0
+
+### Why `MemberID 130` was deleted instead of backfilled
+
+At first glance it looked like this row only needed a missing `member_directory` entry.
+
+But the live row used the same email as `MemberID 18`:
+
+```text
+realtime.route.stava@iitgn.ac.in
+```
+
+And `member_directory` enforces:
+
+```sql
+PRIMARY KEY (member_id)
+UNIQUE KEY email (email)
+```
+
+So there was no clean way to represent both `18` and `130` in metadata without inventing a new email in shared demo data.
+
+Since `130` also had:
+
+- no auth row
+- no `TeamMember` rows
+- no `PerformanceLog` rows
+- no `MedicalRecord` rows
+- no `EquipmentIssue` rows
+
+it matched the exact pattern of an orphaned half-write from the old demo flow. Deleting it was the most faithful repair.
+
+### Final verification result
+
+After the cleanup, the verifier reported:
+
+```text
+11/11 checks passed.
+```
