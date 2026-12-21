@@ -288,7 +288,7 @@ def create_member(
     """Create the member through the routed shard connection.
 
     Auth and metadata live on the primary connection; member rows live on the
-    computed member shard, which may be a different MySQL port in IITGN setup.
+    computed member shard, which is a different MySQL server.
     """
     import bcrypt
 

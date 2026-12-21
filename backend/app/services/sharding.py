@@ -193,7 +193,7 @@ def fanout_rows(
 
 
 def fanout_rows_sequential(sql: str, params: tuple = (), shard_subset: Optional[Iterable[int]] = None) -> list[dict]:
-    """Old serial implementation, kept for the fan-out benchmark."""
+    """Serial baseline, used by the fan-out benchmark."""
     rows: list[dict] = []
     for shard_id in shard_subset if shard_subset is not None else shard_ids():
         rows.extend(query_shard_all(shard_id, sql, params))

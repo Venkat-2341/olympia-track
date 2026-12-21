@@ -580,7 +580,7 @@ def main() -> None:
     if MULTI_INSTANCE_SAME_DB_TOPOLOGY:
         raise SystemExit(
             "migrate_to_member_shards.py is the local monolith-to-shards migration tool. "
-            "Do not run it against the IITGN multi-instance topology where shard 0/meta/auth all use the same "
+            "Do not run it against a multi-instance topology where shard 0/meta/auth all use the same "
             "database name on different MySQL ports."
         )
 

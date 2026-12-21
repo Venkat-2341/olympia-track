@@ -235,8 +235,8 @@ def active_issue_row_count(equipment_id: int, member_id: int | None = None) -> i
 
 def no_runtime_tables_in_meta():
     if len(set(DB_TRACK_SHARDS)) == 1 and DB_TRACK_SHARDS[0] == DB_TRACK and len(set(SHARD_PORTS)) > 1:
-        # In the IITGN topology, shard 0 and the metadata DB intentionally share
-        # the same database name on different MySQL instances.
+        # Multi-instance topology: shard 0 and the metadata DB share the same
+        # database name on different MySQL instances.
         return []
     conn, cur = get_db(DB_TRACK)
     try:

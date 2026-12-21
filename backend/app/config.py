@@ -151,7 +151,7 @@ DB_CONFIG_SHARDS = [node.primary.as_connect_kwargs() for node in SHARD_NODES]
 INITIAL_ACTIVE_SHARDS = [int(s) for s in _env_list("INITIAL_ACTIVE_SHARDS", "0,1,2")]
 
 # Fixed virtual-bucket count. 48 is divisible by 2, 3, 4, 6, 8, 12 and 16, so
-# the initial layout (bucket % 3) is identical to the old MemberID % 3 scheme
+# the initial 3-shard layout (bucket % 3) equals plain MemberID % 3
 # and the keyspace splits evenly for most cluster sizes.
 VIRTUAL_BUCKETS = _env_int("VIRTUAL_BUCKETS", 48)
 

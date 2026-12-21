@@ -229,14 +229,14 @@ INSERT INTO Sport VALUES
 (8, 'Swimming',   'Individual', NULL);
 
 INSERT INTO Venue VALUES
-(1, 'Main Athletic Track',   'Central Sports Complex, IITGN', 2000, 'Synthetic'),
-(2, 'Football Ground',       'North Campus, IITGN',           3000, 'Natural Grass'),
-(3, 'Indoor Badminton Hall', 'Sports Block A, IITGN',         500,  'Wooden'),
-(4, 'Cricket Stadium',       'East Campus, IITGN',            5000, 'Natural Grass'),
-(5, 'Basketball Court',      'Sports Block B, IITGN',         800,  'Concrete'),
-(6, 'Tennis Courts',         'South Campus, IITGN',           400,  'Clay'),
-(7, 'Volleyball Arena',      'Sports Block A, IITGN',         600,  'Wooden'),
-(8, 'Swimming Pool Complex', 'Aquatic Center, IITGN',         300,  'Tile');
+(1, 'Main Athletic Track',   'Central Sports Complex', 2000, 'Synthetic'),
+(2, 'Football Ground',       'North Campus',           3000, 'Natural Grass'),
+(3, 'Indoor Badminton Hall', 'Sports Block A',         500,  'Wooden'),
+(4, 'Cricket Stadium',       'East Campus',            5000, 'Natural Grass'),
+(5, 'Basketball Court',      'Sports Block B',         800,  'Concrete'),
+(6, 'Tennis Courts',         'South Campus',           400,  'Clay'),
+(7, 'Volleyball Arena',      'Sports Block A',         600,  'Wooden'),
+(8, 'Swimming Pool Complex', 'Aquatic Center',         300,  'Tile');
 
 INSERT INTO Tournament VALUES
 (1, 'Winter Sports Championship', '2025-02-01', '2025-02-28', 'Internal college championship', 'Completed'),
@@ -252,8 +252,8 @@ INSERT INTO Team VALUES
 (6,  'Tennis Aces (Priya)',       16, 4, 6, '2024-09-05'),
 (7,  'Tennis Aces (Ananya)',      16, 8, 6, '2024-09-05'),
 (8,  'Aqua Sharks (Diya)',        14, 12, 8, '2024-09-15'),
-(9,  'IITGN FC Alpha',            15, 7, 2, '2024-08-10'),
-(10, 'IITGN FC Beta',             15, 3, 2, '2024-10-01'),
+(9,  'Olympia FC Alpha',            15, 7, 2, '2024-08-10'),
+(10, 'Olympia FC Beta',             15, 3, 2, '2024-10-01'),
 (11, 'Cricket XI Lions',          17, 11, 4, '2024-08-12'),
 (12, 'Hoop Warriors',             16, 1, 5, '2024-09-01'),
 (13, 'Volley Vipers',             13, 2, 7, '2024-09-10'),
@@ -337,30 +337,30 @@ INSERT INTO PracticeSession VALUES
 (18, 11, 4, '2025-04-03', '07:00:00', '10:00:00');
 
 INSERT INTO olympia_track_shard_0.Member VALUES
-(3,  'Rohan Das',       'img/rohan.jpg',      21, 'rohan.das@iitgn.ac.in',      '9876543203', 'M', 'Player', '2024-08-15'),
-(6,  'Kavya Iyer',      'img/kavya.jpg',      20, 'kavya.iyer@iitgn.ac.in',     '9876543206', 'F', 'Player', '2024-08-20'),
-(9,  'Siddharth Nair',  'img/siddharth.jpg',  23, 'siddharth.nair@iitgn.ac.in', '9876543209', 'M', 'Player', '2024-08-05'),
-(12, 'Diya Kapoor',     'img/diya.jpg',       18, 'diya.kapoor@iitgn.ac.in',    '9876543212', 'F', 'Player', '2024-10-01'),
-(15, 'Deepak Verma',    'img/deepak.jpg',     42, 'deepak.verma@iitgn.ac.in',   '9876543215', 'M', 'Coach',  '2023-05-20'),
-(18, 'Vikram Reddy',    'img/vikram.jpg',     40, 'vikram.reddy@iitgn.ac.in',   '9876543218', 'M', 'Admin',  '2023-01-10');
+(3,  'Rohan Das',       'img/rohan.jpg',      21, 'rohan.das@olympia.club',      '9876543203', 'M', 'Player', '2024-08-15'),
+(6,  'Kavya Iyer',      'img/kavya.jpg',      20, 'kavya.iyer@olympia.club',     '9876543206', 'F', 'Player', '2024-08-20'),
+(9,  'Siddharth Nair',  'img/siddharth.jpg',  23, 'siddharth.nair@olympia.club', '9876543209', 'M', 'Player', '2024-08-05'),
+(12, 'Diya Kapoor',     'img/diya.jpg',       18, 'diya.kapoor@olympia.club',    '9876543212', 'F', 'Player', '2024-10-01'),
+(15, 'Deepak Verma',    'img/deepak.jpg',     42, 'deepak.verma@olympia.club',   '9876543215', 'M', 'Coach',  '2023-05-20'),
+(18, 'Vikram Reddy',    'img/vikram.jpg',     40, 'vikram.reddy@olympia.club',   '9876543218', 'M', 'Admin',  '2023-01-10');
 
 INSERT INTO olympia_track_shard_1.Member VALUES
-(1,  'Aarav Sharma',    'img/aarav.jpg',      19, 'aarav.sharma@iitgn.ac.in',   '9876543201', 'M', 'Player', '2024-08-01'),
-(4,  'Priya Singh',     'img/priya.jpg',      19, 'priya.singh@iitgn.ac.in',    '9876543204', 'F', 'Player', '2024-09-01'),
-(7,  'Vikash Yadav',    'img/vikash.jpg',     21, 'vikash.yadav@iitgn.ac.in',   '9876543207', 'M', 'Player', '2024-09-05'),
-(10, 'Riya Gupta',      'img/riya.jpg',       20, 'riya.gupta@iitgn.ac.in',     '9876543210', 'F', 'Player', '2024-08-25'),
-(13, 'Raj Kumar',       'img/raj.jpg',        38, 'raj.kumar@iitgn.ac.in',      '9876543213', 'M', 'Coach',  '2023-06-15'),
-(16, 'Pooja Rathi',     'img/pooja.jpg',      36, 'pooja.rathi@iitgn.ac.in',    '9876543216', 'F', 'Coach',  '2023-08-10'),
-(19, 'Neha Agarwal',    'img/neha.jpg',       32, 'neha.agarwal@iitgn.ac.in',   '9876543219', 'F', 'Admin',  '2023-02-15');
+(1,  'Aarav Sharma',    'img/aarav.jpg',      19, 'aarav.sharma@olympia.club',   '9876543201', 'M', 'Player', '2024-08-01'),
+(4,  'Priya Singh',     'img/priya.jpg',      19, 'priya.singh@olympia.club',    '9876543204', 'F', 'Player', '2024-09-01'),
+(7,  'Vikash Yadav',    'img/vikash.jpg',     21, 'vikash.yadav@olympia.club',   '9876543207', 'M', 'Player', '2024-09-05'),
+(10, 'Riya Gupta',      'img/riya.jpg',       20, 'riya.gupta@olympia.club',     '9876543210', 'F', 'Player', '2024-08-25'),
+(13, 'Raj Kumar',       'img/raj.jpg',        38, 'raj.kumar@olympia.club',      '9876543213', 'M', 'Coach',  '2023-06-15'),
+(16, 'Pooja Rathi',     'img/pooja.jpg',      36, 'pooja.rathi@olympia.club',    '9876543216', 'F', 'Coach',  '2023-08-10'),
+(19, 'Neha Agarwal',    'img/neha.jpg',       32, 'neha.agarwal@olympia.club',   '9876543219', 'F', 'Admin',  '2023-02-15');
 
 INSERT INTO olympia_track_shard_2.Member VALUES
-(2,  'Meera Patel',     'img/meera.jpg',      20, 'meera.patel@iitgn.ac.in',    '9876543202', 'F', 'Player', '2024-08-01'),
-(5,  'Arjun Mehta',     'img/arjun.jpg',      22, 'arjun.mehta@iitgn.ac.in',    '9876543205', 'M', 'Player', '2024-08-10'),
-(8,  'Ananya Joshi',    'img/ananya.jpg',     19, 'ananya.joshi@iitgn.ac.in',   '9876543208', 'F', 'Player', '2024-09-10'),
-(11, 'Harsh Pandey',    'img/harsh.jpg',      22, 'harsh.pandey@iitgn.ac.in',   '9876543211', 'M', 'Player', '2024-09-15'),
-(14, 'Sunita Nair',     'img/sunita.jpg',     35, 'sunita.nair@iitgn.ac.in',    '9876543214', 'F', 'Coach',  '2023-07-01'),
-(17, 'Manoj Tiwari',    'img/manoj.jpg',      45, 'manoj.tiwari@iitgn.ac.in',   '9876543217', 'M', 'Coach',  '2023-04-01'),
-(20, 'Amit Choudhary',  'img/amit.jpg',       34, 'amit.choudhary@iitgn.ac.in', '9876543220', 'M', 'Admin',  '2023-03-01');
+(2,  'Meera Patel',     'img/meera.jpg',      20, 'meera.patel@olympia.club',    '9876543202', 'F', 'Player', '2024-08-01'),
+(5,  'Arjun Mehta',     'img/arjun.jpg',      22, 'arjun.mehta@olympia.club',    '9876543205', 'M', 'Player', '2024-08-10'),
+(8,  'Ananya Joshi',    'img/ananya.jpg',     19, 'ananya.joshi@olympia.club',   '9876543208', 'F', 'Player', '2024-09-10'),
+(11, 'Harsh Pandey',    'img/harsh.jpg',      22, 'harsh.pandey@olympia.club',   '9876543211', 'M', 'Player', '2024-09-15'),
+(14, 'Sunita Nair',     'img/sunita.jpg',     35, 'sunita.nair@olympia.club',    '9876543214', 'F', 'Coach',  '2023-07-01'),
+(17, 'Manoj Tiwari',    'img/manoj.jpg',      45, 'manoj.tiwari@olympia.club',   '9876543217', 'M', 'Coach',  '2023-04-01'),
+(20, 'Amit Choudhary',  'img/amit.jpg',       34, 'amit.choudhary@olympia.club', '9876543220', 'M', 'Admin',  '2023-03-01');
 
 INSERT INTO olympia_track_shard_0.TeamMember VALUES
 (3, 9,  '2024-08-15', 'Long Distance', TRUE),

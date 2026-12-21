@@ -46,7 +46,7 @@ class _AuditWriter:
     Every request appends an audit entry, and entries must be chained in
     order, so they serialise on ``audit_chain_head``. Committing each entry
     separately puts one fsync inside that global critical section, which
-    capped the whole API at ~30 req/s on a Docker volume.
+    would cap the whole API at ~30 req/s on a Docker volume.
 
     Requests enqueue their entry and block until it is durable. A single
     writer thread drains everything that queued up meanwhile and appends the
@@ -158,12 +158,11 @@ def write_audit_log(
 ) -> None:
     """Append one entry to the hash chain and wait until it is durable.
 
-    Bug fixed: the original version read the latest ``entry_hash`` without
-    a lock inside the request's transaction and serialised only with a
-    process-local ``threading.Lock``. Concurrent requests could read the same
-    previous hash, forking the chain so ``verify_audit_chain`` reported
-    tampering that never happened. Entries are now appended under a row lock
-    on ``audit_chain_head`` by a group-committing writer (see above).
+    Reading the latest ``entry_hash`` without a lock would let concurrent
+    requests (or worker processes) read the same previous hash and fork the
+    chain, so ``verify_audit_chain`` would report tampering that never
+    happened. Entries are therefore appended under a row lock on
+    ``audit_chain_head`` by a group-committing writer (see above).
     ``db`` is accepted for backwards compatibility but not used.
     """
     details_str = json.dumps(details, default=str) if details is not None else None

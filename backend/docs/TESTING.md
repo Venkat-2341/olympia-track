@@ -40,7 +40,7 @@ python -m pytest tests/integration -m "not rebalance and not failover"   # fast 
 | `test_online_rebalance_under_write_load` | 3 → 4 → 3 shards while 4 writers target the moving buckets: zero failed writes, every acknowledged write readable, reconcile clean |
 | `test_reads_fail_over_to_replica_and_writes_fail_fast` | `docker stop` a shard: reads served by the replica, writes 503 in < 8 s, other shards fine, recovery after restart |
 
-## 3. Original load / failure suite
+## 3. Load / failure suite
 
 ```bash
 cd backend && cp .env.example .env
@@ -58,7 +58,7 @@ cd backend && python benchmark/cluster_benchmark.py
 
 Serial vs parallel fan-out, primary vs replica reads under load, API latency/throughput, and
 rebalance write-pause statistics. Writes `benchmark/results/cluster_benchmark.md`.
-`benchmark/benchmark.py` is the original single-server before/after index benchmark.
+`benchmark/benchmark.py` is the single-server index benchmark (with/without secondary indexes).
 
 ## 5. Things to try by hand
 

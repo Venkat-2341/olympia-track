@@ -1,31 +1,31 @@
 """Seed rows for member-owned tables (routed to shards by the bootstrap).
 
-Extracted from the original monolithic seed in sql/02_project_tables.sql.
+Same rows as the single-server seed in sql/single_server/02_project_tables.sql.
 """
 
 from __future__ import annotations
 
 MEMBER_ROWS = [
-    (1,  'Aarav Sharma',    'img/aarav.jpg',      19, 'aarav.sharma@iitgn.ac.in',   '9876543201', 'M', 'Player', '2024-08-01'),
-    (2,  'Meera Patel',     'img/meera.jpg',      20, 'meera.patel@iitgn.ac.in',    '9876543202', 'F', 'Player', '2024-08-01'),
-    (3,  'Rohan Das',       'img/rohan.jpg',      21, 'rohan.das@iitgn.ac.in',      '9876543203', 'M', 'Player', '2024-08-15'),
-    (4,  'Priya Singh',     'img/priya.jpg',      19, 'priya.singh@iitgn.ac.in',    '9876543204', 'F', 'Player', '2024-09-01'),
-    (5,  'Arjun Mehta',     'img/arjun.jpg',      22, 'arjun.mehta@iitgn.ac.in',    '9876543205', 'M', 'Player', '2024-08-10'),
-    (6,  'Kavya Iyer',      'img/kavya.jpg',      20, 'kavya.iyer@iitgn.ac.in',     '9876543206', 'F', 'Player', '2024-08-20'),
-    (7,  'Vikash Yadav',    'img/vikash.jpg',     21, 'vikash.yadav@iitgn.ac.in',   '9876543207', 'M', 'Player', '2024-09-05'),
-    (8,  'Ananya Joshi',    'img/ananya.jpg',     19, 'ananya.joshi@iitgn.ac.in',   '9876543208', 'F', 'Player', '2024-09-10'),
-    (9,  'Siddharth Nair',  'img/siddharth.jpg',  23, 'siddharth.nair@iitgn.ac.in', '9876543209', 'M', 'Player', '2024-08-05'),
-    (10, 'Riya Gupta',      'img/riya.jpg',       20, 'riya.gupta@iitgn.ac.in',     '9876543210', 'F', 'Player', '2024-08-25'),
-    (11, 'Harsh Pandey',    'img/harsh.jpg',      22, 'harsh.pandey@iitgn.ac.in',   '9876543211', 'M', 'Player', '2024-09-15'),
-    (12, 'Diya Kapoor',     'img/diya.jpg',       18, 'diya.kapoor@iitgn.ac.in',    '9876543212', 'F', 'Player', '2024-10-01'),
-    (13, 'Raj Kumar',       'img/raj.jpg',        38, 'raj.kumar@iitgn.ac.in',      '9876543213', 'M', 'Coach',  '2023-06-15'),
-    (14, 'Sunita Nair',     'img/sunita.jpg',     35, 'sunita.nair@iitgn.ac.in',    '9876543214', 'F', 'Coach',  '2023-07-01'),
-    (15, 'Deepak Verma',    'img/deepak.jpg',     42, 'deepak.verma@iitgn.ac.in',   '9876543215', 'M', 'Coach',  '2023-05-20'),
-    (16, 'Pooja Rathi',     'img/pooja.jpg',      36, 'pooja.rathi@iitgn.ac.in',    '9876543216', 'F', 'Coach',  '2023-08-10'),
-    (17, 'Manoj Tiwari',    'img/manoj.jpg',      45, 'manoj.tiwari@iitgn.ac.in',   '9876543217', 'M', 'Coach',  '2023-04-01'),
-    (18, 'Vikram Reddy',    'img/vikram.jpg',     40, 'vikram.reddy@iitgn.ac.in',   '9876543218', 'M', 'Admin',  '2023-01-10'),
-    (19, 'Neha Agarwal',    'img/neha.jpg',       32, 'neha.agarwal@iitgn.ac.in',   '9876543219', 'F', 'Admin',  '2023-02-15'),
-    (20, 'Amit Choudhary',  'img/amit.jpg',       34, 'amit.choudhary@iitgn.ac.in', '9876543220', 'M', 'Admin',  '2023-03-01'),
+    (1,  'Aarav Sharma',    'img/aarav.jpg',      19, 'aarav.sharma@olympia.club',   '9876543201', 'M', 'Player', '2024-08-01'),
+    (2,  'Meera Patel',     'img/meera.jpg',      20, 'meera.patel@olympia.club',    '9876543202', 'F', 'Player', '2024-08-01'),
+    (3,  'Rohan Das',       'img/rohan.jpg',      21, 'rohan.das@olympia.club',      '9876543203', 'M', 'Player', '2024-08-15'),
+    (4,  'Priya Singh',     'img/priya.jpg',      19, 'priya.singh@olympia.club',    '9876543204', 'F', 'Player', '2024-09-01'),
+    (5,  'Arjun Mehta',     'img/arjun.jpg',      22, 'arjun.mehta@olympia.club',    '9876543205', 'M', 'Player', '2024-08-10'),
+    (6,  'Kavya Iyer',      'img/kavya.jpg',      20, 'kavya.iyer@olympia.club',     '9876543206', 'F', 'Player', '2024-08-20'),
+    (7,  'Vikash Yadav',    'img/vikash.jpg',     21, 'vikash.yadav@olympia.club',   '9876543207', 'M', 'Player', '2024-09-05'),
+    (8,  'Ananya Joshi',    'img/ananya.jpg',     19, 'ananya.joshi@olympia.club',   '9876543208', 'F', 'Player', '2024-09-10'),
+    (9,  'Siddharth Nair',  'img/siddharth.jpg',  23, 'siddharth.nair@olympia.club', '9876543209', 'M', 'Player', '2024-08-05'),
+    (10, 'Riya Gupta',      'img/riya.jpg',       20, 'riya.gupta@olympia.club',     '9876543210', 'F', 'Player', '2024-08-25'),
+    (11, 'Harsh Pandey',    'img/harsh.jpg',      22, 'harsh.pandey@olympia.club',   '9876543211', 'M', 'Player', '2024-09-15'),
+    (12, 'Diya Kapoor',     'img/diya.jpg',       18, 'diya.kapoor@olympia.club',    '9876543212', 'F', 'Player', '2024-10-01'),
+    (13, 'Raj Kumar',       'img/raj.jpg',        38, 'raj.kumar@olympia.club',      '9876543213', 'M', 'Coach',  '2023-06-15'),
+    (14, 'Sunita Nair',     'img/sunita.jpg',     35, 'sunita.nair@olympia.club',    '9876543214', 'F', 'Coach',  '2023-07-01'),
+    (15, 'Deepak Verma',    'img/deepak.jpg',     42, 'deepak.verma@olympia.club',   '9876543215', 'M', 'Coach',  '2023-05-20'),
+    (16, 'Pooja Rathi',     'img/pooja.jpg',      36, 'pooja.rathi@olympia.club',    '9876543216', 'F', 'Coach',  '2023-08-10'),
+    (17, 'Manoj Tiwari',    'img/manoj.jpg',      45, 'manoj.tiwari@olympia.club',   '9876543217', 'M', 'Coach',  '2023-04-01'),
+    (18, 'Vikram Reddy',    'img/vikram.jpg',     40, 'vikram.reddy@olympia.club',   '9876543218', 'M', 'Admin',  '2023-01-10'),
+    (19, 'Neha Agarwal',    'img/neha.jpg',       32, 'neha.agarwal@olympia.club',   '9876543219', 'F', 'Admin',  '2023-02-15'),
+    (20, 'Amit Choudhary',  'img/amit.jpg',       34, 'amit.choudhary@olympia.club', '9876543220', 'M', 'Admin',  '2023-03-01'),
 ]
 
 TEAMMEMBER_ROWS = [

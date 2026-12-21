@@ -78,12 +78,12 @@ class _PooledConnection:
 class NodePool:
     """Blocking, lazily-grown connection pool for one MySQL node.
 
-    Replaces ``mysql.connector.pooling`` because that pool (a) is capped at
-    32 connections, (b) raises immediately when empty instead of waiting and
-    (c) opens every connection eagerly at construction. With request
-    handlers that hold a connection and then take a nested one (audit write,
-    bucket guard, metadata lookup), (a)+(b) produced "pool exhausted" errors
-    under ~16 concurrent requests.
+    Used instead of ``mysql.connector.pooling``, which (a) is capped at 32
+    connections, (b) raises immediately when empty instead of waiting and
+    (c) opens every connection eagerly at construction. Request handlers hold
+    a connection and then take a nested one (audit write, bucket guard,
+    metadata lookup), so (a)+(b) would raise "pool exhausted" under modest
+    concurrency, and (c) would stop the API booting while a shard is down.
     """
 
     def __init__(self, name: str, config: dict, size: int):
@@ -287,12 +287,11 @@ def node_cursor(node: str, *, autocommit_on_exit: bool = True):
 async def _request_cursor(node: str):
     """Request-scoped cursor dependency that cannot leak on client disconnect.
 
-    Bug fixed: FastAPI 0.110 runs the teardown of a *sync* ``yield``
-    dependency only for ``Exception``. When a client disconnects mid-request
-    the task is cancelled (``CancelledError`` is a ``BaseException``), the
-    teardown is skipped, and the pooled connection stays checked out with an
-    open transaction, holding metadata locks until the GC happens to collect
-    it (seen as a stuck ``CREATE DATABASE`` after a spike load test).
+    FastAPI 0.110 runs the teardown of a *sync* ``yield`` dependency only for
+    ``Exception``. When a client disconnects mid-request the task is
+    cancelled (``CancelledError`` is a ``BaseException``), the teardown is
+    skipped, and the pooled connection would stay checked out with an open
+    transaction, holding metadata locks until the GC collects it.
 
     As an async generator the ``finally`` always runs; the blocking
     commit/rollback is pushed to a worker thread inside a shielded cancel
@@ -444,7 +443,7 @@ def get_shard_db_name(shard_id: int) -> str:
         raise ValueError(f"Unknown shard_id {shard_id}") from exc
 
 
-# Kept for scripts that still import the old names.
+# Pool accessors used by maintenance scripts.
 def get_auth_pool():
     return _get_pool(PRIMARY_NODE)
 

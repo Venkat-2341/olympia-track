@@ -42,7 +42,7 @@ def test_saga_recovers_crash_between_shard_and_primary_commit(admin):
 
 
 def test_audit_chain_stays_linear_under_concurrency(admin):
-    """Regression for the forked-chain race (previous hash read without a lock)."""
+    """Concurrent audited requests must not fork the hash chain."""
     clients = [login("admin") for _ in range(4)]
 
     def burst(i: int) -> int:

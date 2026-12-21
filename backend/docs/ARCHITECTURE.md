@@ -41,10 +41,9 @@ bucket   = MemberID % 48          (fixed forever)
 shard_id = shard_map[bucket]       (a row on the primary, changes on rebalance)
 ```
 
-The original design used `MemberID % 3`. That makes adding a node a full reshuffle (with
-`% 4`, about 75% of rows change shard). With 48 buckets, adding a 4th node moves exactly the
-12 buckets assigned to it, which is 25% of the data. 48 divides by 2, 3, 4, 6, 8, 12 and 16, so
-the initial layout (`bucket % 3`) is identical to the old `MemberID % 3` placement and most
+Plain `MemberID % N` would make adding a node a full reshuffle (going from `% 3` to `% 4`
+moves about 75% of rows). With 48 buckets, adding a 4th node moves exactly the
+12 buckets assigned to it, which is 25% of the data. 48 divides by 2, 3, 4, 6, 8, 12 and 16, so most
 cluster sizes split evenly.
 
 The API caches the map in process (`SHARD_MAP_TTL_SECONDS`, default 1 s). Reads use the cache;
@@ -66,9 +65,9 @@ The rebalancer takes `FOR UPDATE` on the same row while it moves that bucket. So
 * new writes to that bucket wait (`BUCKET_LOCK_WAIT_SECONDS`, then HTTP 503 + `Retry-After`),
 * after the flip commits, the waiting writers read the **new** owner from the row they lock.
 
-Writes to the other 47 buckets are never blocked. Broadcast writes like
-`UPDATE TeamMember ... WHERE TeamID = ?` sent to every shard were rewritten as per-member writes,
-because a broadcast can land on a bucket's old owner after the copy and be silently lost.
+Writes to the other 47 buckets are never blocked. Writes are never broadcast
+(`UPDATE TeamMember ... WHERE TeamID = ?` to every shard): a broadcast can land on a bucket's old
+owner after the copy and be silently lost, so team-membership writes are routed per member.
 
 ## Online rebalancing (`services/rebalancer.py`)
 
@@ -82,9 +81,8 @@ because a broadcast can land on a bucket's old owner after the copy and be silen
    3. verify `COUNT(*)` and `SUM(CRC32(row))` per table on both sides
    4. in the locked primary transaction (READ COMMITTED), repoint `member_directory` + 3 locator
       tables **by explicit member ids**, bump `version`, set `shard_map.shard_id = target`, then
-      COMMIT (atomic flip). An earlier version used `WHERE MOD(member_id, 48) = ?`; that predicate
-      can't use an index, so InnoDB X-locked every row of those tables and stalled writers in all
-      buckets until the flip committed.
+      COMMIT (atomic flip). (`WHERE MOD(member_id, 48) = ?` can't use an index, so InnoDB would X-lock
+      every row of those tables and stall writers in all buckets until the flip commits.)
    5. after a grace period longer than the map-cache TTL, delete the bucket from the source
 3. Each move is journaled in `rebalance_log`, including the measured write pause. A failed move
    deletes the partial target copy and leaves the bucket on its source.
@@ -110,7 +108,7 @@ If the process dies between the two commits, the shard row is an orphan and the 
 (`STARTED → COMPENSATING`). The request and the worker can never both win, because whoever flips
 the status first owns the outcome. Compensation deletes the shard row **only if it is still an
 orphan** (no directory/locator row), so a failed create with a duplicate requested id can never
-delete the member that already owns that id (covered by a regression test).
+delete the member that already owns that id (covered by a test).
 
 Deletes use **forward recovery**: every step is idempotent, so a crashed delete is simply re-run.
 

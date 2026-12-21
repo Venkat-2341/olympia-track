@@ -15,8 +15,7 @@ open http://127.0.0.1:8000/ui/login   # vikram_admin / admin123  ->  Cluster
 
 - **Directory sharding over 48 virtual buckets.** `bucket = MemberID % 48`; a `shard_map` table
   on the primary assigns buckets to nodes. Going from 3 to 4 shards moves exactly 25% of the data
-  instead of reshuffling about 75% as `MemberID % N` would. The initial layout matches the original
-  `MemberID % 3`.
+  instead of reshuffling about 75% as `MemberID % N` would.
 - **Online rebalancing with zero failed writes.** Buckets move one at a time: lock the bucket's
   map row, copy, verify with per-table checksums, then atomically flip the map and all locators. A
   write guard (`FOR SHARE` on the map row) means writes to a moving bucket wait briefly and land
@@ -85,7 +84,7 @@ Measured on the local docker cluster (laptop). Reproduce with
 | Shard failover (`docker stop` a shard primary) | reads keep working from the replica; writes to that shard 503 fast; other shards unaffected |
 | Audit log group commit | ~30 → 311 audited entries/s (32 threads), still synchronous and durable |
 | API point read (audited, one shard) | p50 53.99 ms. Raw throughput was not the focus: one uvicorn worker on Docker Desktop tops out around 190 req/s even for a no-op endpoint |
-| Tests | 21 passing: 7 unit + 14 live-cluster integration, plus the original race/ACID/failure suite |
+| Tests | 21 passing: 7 unit + 14 live-cluster integration, plus race-condition / ACID / failure-injection / Locust suites |
 
 ## Tech stack
 
@@ -113,10 +112,10 @@ backend/
     templates/cluster/             live cluster dashboard, leaderboard
   scripts/bootstrap_cluster.py     replication setup, schema, bucket-routed seeding, triggers
   sql/cluster/                     primary + shard schemas
-  sql/legacy/                      original single-server schema + monolith→shards migration tool
+  sql/single_server/               single-server schema + monolith→shards migration tool
   tests/integration/               live-cluster tests (routing, sagas, rebalance, failover, ...)
   loadtest/                        race / ACID / failure / Locust stress suite
-  benchmark/                       cluster benchmark + original index benchmark
+  benchmark/                       cluster benchmark + single-server index benchmark
 ```
 
 ## Running

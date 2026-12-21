@@ -26,7 +26,7 @@ def fake_map(monkeypatch):
     return state
 
 
-def test_initial_layout_matches_legacy_modulo_three():
+def test_initial_layout_matches_modulo_three():
     assignment = topology.default_assignment([0, 1, 2])
     for member_id in range(1, 5000):
         assert assignment[topology.bucket_of(member_id)] == member_id % 3

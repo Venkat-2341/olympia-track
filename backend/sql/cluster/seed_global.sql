@@ -12,14 +12,14 @@ INSERT INTO Sport VALUES
 (8, 'Swimming',   'Individual', NULL);
 
 INSERT INTO Venue VALUES
-(1, 'Main Athletic Track',   'Central Sports Complex, IITGN', 2000, 'Synthetic'),
-(2, 'Football Ground',       'North Campus, IITGN',           3000, 'Natural Grass'),
-(3, 'Indoor Badminton Hall', 'Sports Block A, IITGN',         500,  'Wooden'),
-(4, 'Cricket Stadium',       'East Campus, IITGN',            5000, 'Natural Grass'),
-(5, 'Basketball Court',      'Sports Block B, IITGN',         800,  'Concrete'),
-(6, 'Tennis Courts',         'South Campus, IITGN',           400,  'Clay'),
-(7, 'Volleyball Arena',      'Sports Block A, IITGN',         600,  'Wooden'),
-(8, 'Swimming Pool Complex', 'Aquatic Center, IITGN',         300,  'Tile');
+(1, 'Main Athletic Track',   'Central Sports Complex', 2000, 'Synthetic'),
+(2, 'Football Ground',       'North Campus',           3000, 'Natural Grass'),
+(3, 'Indoor Badminton Hall', 'Sports Block A',         500,  'Wooden'),
+(4, 'Cricket Stadium',       'East Campus',            5000, 'Natural Grass'),
+(5, 'Basketball Court',      'Sports Block B',         800,  'Concrete'),
+(6, 'Tennis Courts',         'South Campus',           400,  'Clay'),
+(7, 'Volleyball Arena',      'Sports Block A',         600,  'Wooden'),
+(8, 'Swimming Pool Complex', 'Aquatic Center',         300,  'Tile');
 
 INSERT INTO Tournament VALUES
 (1, 'Winter Sports Championship', '2025-02-01', '2025-02-28', 'Internal college championship', 'Completed'),
@@ -35,8 +35,8 @@ INSERT INTO Team VALUES
 (6,  'Tennis Aces (Priya)',       16, 4, 6, '2024-09-05'),
 (7,  'Tennis Aces (Ananya)',      16, 8, 6, '2024-09-05'),
 (8,  'Aqua Sharks (Diya)',        14, 12, 8, '2024-09-15'),
-(9,  'IITGN FC Alpha',            15, 7, 2, '2024-08-10'),
-(10, 'IITGN FC Beta',             15, 3, 2, '2024-10-01'),
+(9,  'Olympia FC Alpha',            15, 7, 2, '2024-08-10'),
+(10, 'Olympia FC Beta',             15, 3, 2, '2024-10-01'),
 (11, 'Cricket XI Lions',          17, 11, 4, '2024-08-12'),
 (12, 'Hoop Warriors',             16, 1, 5, '2024-09-01'),
 (13, 'Volley Vipers',             13, 2, 7, '2024-09-10'),

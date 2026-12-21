@@ -83,8 +83,8 @@ def test_duplicate_email_is_rejected_globally_without_side_effects(admin):
 
 
 def test_requested_duplicate_id_never_deletes_existing_member(admin):
-    """Regression: a failed create with an explicit, already-used member_id
-    must not compensate (delete) the member that already owns that id."""
+    """A failed create with an explicit, already-used member_id must not
+    compensate (delete) the member that already owns that id."""
     payload = new_member_payload()
     payload["member_id"] = 7
     assert admin.post("/api/members", json=payload).status_code == 400

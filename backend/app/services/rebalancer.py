@@ -180,9 +180,9 @@ def move_bucket(move: dict, job_id: str = "manual") -> dict:
 
         # Repoint by explicit member ids so InnoDB uses the member_id indexes
         # and locks only this bucket's rows. (A MOD(member_id, 48) predicate
-        # cannot use an index: the UPDATE scanned and X-locked every row of
+        # cannot use an index: the UPDATE would scan and X-lock every row of
         # the directory and locator tables, stalling writers in *all*
-        # buckets until the flip committed.)
+        # buckets until the flip commits.)
         for i in range(0, len(member_ids), 500):
             chunk = member_ids[i:i + 500]
             ph = ", ".join(["%s"] * len(chunk))
