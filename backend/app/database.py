@@ -152,6 +152,17 @@ class NodePool:
         except Exception:
             pass
 
+    def flush(self) -> int:
+        """Drop every idle connection (e.g. after the node restarted)."""
+        dropped = 0
+        while True:
+            try:
+                conn = self._idle.get_nowait()
+            except queue.Empty:
+                return dropped
+            self._discard(conn)
+            dropped += 1
+
     def stats(self) -> dict:
         return {"size": self.size, "open": self._created, "idle": self._idle.qsize()}
 
@@ -206,6 +217,22 @@ def _get_pool(node: str) -> NodePool:
     return pool
 
 
+def flush_node(node: str) -> None:
+    """Forget idle connections to ``node`` (and its sibling pool on the primary)."""
+    names = [node] + (["primary-meta"] if node == PRIMARY_NODE else [])
+    for name in names:
+        pool = _pools.get(name)
+        if pool is not None and pool.flush():
+            REGISTRY.event("pool", f"{name}: dropped stale idle connections")
+
+
+def _connection_lost(node: str, exc: BaseException) -> NodeUnavailable:
+    """A pooled connection died (node restarted / network blip)."""
+    REGISTRY.breaker(node).record_failure(str(exc))
+    flush_node(node)
+    return NodeUnavailable(node, "connection lost")
+
+
 def pool_stats() -> dict:
     return {name: pool.stats() for name, pool in sorted(_pools.items())}
 
@@ -256,7 +283,13 @@ def _open_cursor(conn):
 @contextmanager
 def node_cursor(node: str, *, autocommit_on_exit: bool = True):
     conn = acquire(node)
-    cursor = _open_cursor(conn)
+    try:
+        cursor = _open_cursor(conn)
+    except Exception as exc:
+        conn.close()
+        if is_connectivity_error(exc):
+            raise _connection_lost(node, exc) from exc
+        raise
     started = time.perf_counter()
     ok = True
     try:
@@ -267,12 +300,14 @@ def node_cursor(node: str, *, autocommit_on_exit: bool = True):
             conn.commit()
     except Exception as exc:
         ok = not is_connectivity_error(exc)
-        if not ok:
-            REGISTRY.breaker(node).record_failure(str(exc))
         try:
             conn.rollback()
         except Exception:
             pass
+        if not ok and not isinstance(exc, NodeUnavailable):
+            # Surface as NodeUnavailable -> HTTP 503 + Retry-After, and drop
+            # the pool's other (equally dead) idle connections.
+            raise _connection_lost(node, exc) from exc
         raise
     finally:
         REGISTRY.observe(node, (time.perf_counter() - started) * 1000, ok)
@@ -298,7 +333,13 @@ async def _request_cursor(node: str):
     scope so cancellation cannot interrupt it.
     """
     conn = await anyio.to_thread.run_sync(acquire, node)
-    cursor = _open_cursor(conn)
+    try:
+        cursor = _open_cursor(conn)
+    except Exception as exc:
+        conn.close()
+        if is_connectivity_error(exc):
+            raise _connection_lost(node, exc) from exc
+        raise
     started = time.perf_counter()
     outcome: BaseException | None = None
     try:

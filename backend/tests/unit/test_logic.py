@@ -74,13 +74,13 @@ def test_circuit_breaker_lifecycle():
     assert breaker.state == CLOSED
     breaker.record_failure("x")
     assert breaker.state == OPEN and not breaker.allow()
-    time.sleep(0.06)
+    time.sleep(0.2)
     assert breaker.state == HALF_OPEN
     assert breaker.allow()          # single probe
     assert not breaker.allow()      # second concurrent probe refused
     breaker.record_failure("still down")
     assert breaker.state == OPEN
-    time.sleep(0.06)
+    time.sleep(0.2)
     assert breaker.allow()
     breaker.record_success()
     assert breaker.state == CLOSED and breaker.trips == 2

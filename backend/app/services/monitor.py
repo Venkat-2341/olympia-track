@@ -7,7 +7,7 @@ import threading
 import time
 
 from app.config import HEALTH_CHECK_INTERVAL_SECONDS
-from app.database import all_node_names, probe_node
+from app.database import all_node_names, flush_node, probe_node
 from app.services.resilience import REGISTRY
 
 log = logging.getLogger("monitor")
@@ -28,6 +28,10 @@ def _loop() -> None:
             after = REGISTRY.breaker(node).state
             if before != after:
                 REGISTRY.event("circuit", f"{node}: {before} -> {after}")
+                if after == "CLOSED":
+                    # The node is back: its pooled connections predate the
+                    # outage and are dead, so drop them before traffic does.
+                    flush_node(node)
         if tick % 5 == 0:
             try:
                 result = saga.recover_stale()
