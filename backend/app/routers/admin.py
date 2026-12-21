@@ -31,17 +31,15 @@ def verify_audit(
     return {"success": True, "data": result}
 
 
-@router.get("/direct-modifications", description="**Access:** Admin only. Detects direct database modifications that bypassed the application layer.")
+@router.get("/direct-modifications", description="**Access:** Admin only. Detects direct database modifications that bypassed the application layer, on the primary and on every shard node.")
 def get_direct_modifications(
     limit: int = 100,
     current_user: dict = Depends(require_admin),
     db=Depends(get_auth_db),
 ):
-    db.execute(
-        "SELECT * FROM direct_modification_log ORDER BY id DESC LIMIT %s", (limit,)
-    )
-    rows = db.fetchall()
-    for row in rows:
-        if row.get("detected_at"):
-            row["detected_at"] = str(row["detected_at"])
+    # Shard nodes keep their own log (the auth DB is on another server);
+    # merge them with the primary's log, newest first.
+    from app.routers.cluster import tamper_log
+
+    rows = tamper_log(current_user)["data"][:limit]
     return {"success": True, "data": rows, "count": len(rows)}

@@ -6,6 +6,7 @@ from app.database import get_auth_db, get_track_db
 from app.services.audit import write_audit_log
 from app.services.id_generation import insert_with_generated_id
 from app.services.validation import (
+    db_http_error,
     derive_tournament_status,
     humanize_db_error,
     parse_iso_date,
@@ -224,7 +225,7 @@ def update_tournament(
         track_db.execute(f"UPDATE Tournament SET {set_clause} WHERE TournamentID=%s",
                          list(fields.values()) + [tournament_id])
     except Exception as exc:
-        raise HTTPException(status_code=400, detail=humanize_db_error(exc)) from exc
+        raise db_http_error(exc) from exc
     write_audit_log(auth_db, current_user["user_id"], current_user["username"],
                     "UPDATE", "Tournament", str(tournament_id), "SUCCESS", fields, ip)
     return {"success": True, "message": "Tournament updated"}

@@ -3,10 +3,10 @@ from pydantic import BaseModel
 from typing import Optional
 
 from app.auth.dependencies import get_current_user, require_admin
-from app.config import TRACK_META_DB, TRACK_SHARD_DBS
+from app.config import TRACK_META_DB
 from app.database import get_auth_db, get_cross_db, get_track_db, meta_cursor, shard_cursor
 from app.services.audit import write_audit_log
-from app.services.id_generation import allocate_global_id
+from app.services import member_lifecycle
 from app.services.sharding import (
     MEDICAL_LOCATOR_TABLE,
     PERFORMANCE_LOCATOR_TABLE,
@@ -19,9 +19,12 @@ from app.services.sharding import (
     meta_table,
     placeholders,
     query_shard_all,
+    shard_ids,
+    shard_write,
     stringify_dates,
 )
 from app.services.validation import (
+    db_http_error,
     humanize_db_error,
     normalize_contact_number,
     normalize_member_gender,
@@ -134,7 +137,7 @@ def list_members(
     auth_db=Depends(get_auth_db),
 ):
     ip = request.client.host if request.client else "unknown"
-    attach_debug_headers(request, fanout=range(len(TRACK_SHARD_DBS)))
+    attach_debug_headers(request, fanout=shard_ids())
     rows = list_members_for_role(current_user["role"])
     write_audit_log(
         auth_db,
@@ -302,51 +305,27 @@ def create_member(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     member_id = body.member_id
-    inserted_member_row = False
     try:
-        member_id = allocate_global_id(cross_db, "MemberID", requested_id=member_id)
-        shard_id = compute_shard_id(member_id)
-        attach_debug_headers(request, target=shard_id)
-        with shard_cursor(shard_id) as (_, shard_db):
-            shard_db.execute(
-                """
-                INSERT INTO Member
-                    (MemberID, Name, Image, Age, Email, ContactNumber, Gender, Role, JoinDate)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-                """,
-                (
-                    member_id,
-                    member_name,
-                    body.image,
-                    body.age,
-                    body.email,
-                    contact_number,
-                    gender,
-                    body.role,
-                    join_date.isoformat(),
-                ),
-            )
-        inserted_member_row = True
         pw_hash = bcrypt.hashpw(body.password.encode(), bcrypt.gensalt()).decode()
-        cross_db.execute(
-            "INSERT INTO users (username, password_hash, role, member_id) VALUES (%s, %s, %s, %s)",
-            (body.username, pw_hash, body.role, member_id),
+        member_id, shard_id = member_lifecycle.create_member(
+            member={
+                "name": member_name,
+                "image": body.image,
+                "age": body.age,
+                "email": body.email,
+                "contact_number": contact_number,
+                "gender": gender,
+                "role": body.role,
+                "join_date": join_date.isoformat(),
+            },
+            username=body.username,
+            password_hash=pw_hash,
+            requested_id=member_id,
         )
-        cross_db.execute(
-            f"""
-            INSERT INTO {TRACK_META_DB}.member_directory
-                (member_id, shard_id, name, role, email)
-            VALUES (%s, %s, %s, %s, %s)
-            """,
-            (member_id, shard_id, member_name, body.role, body.email),
-        )
+        attach_debug_headers(request, target=shard_id)
+    except HTTPException:
+        raise
     except Exception as exc:
-        if inserted_member_row and member_id is not None:
-            try:
-                with shard_cursor(compute_shard_id(member_id)) as (_, cleanup_db):
-                    cleanup_db.execute("DELETE FROM Member WHERE MemberID = %s", (member_id,))
-            except Exception:
-                pass
         write_audit_log(
             cross_db,
             current_user["user_id"],
@@ -358,7 +337,9 @@ def create_member(
             {"error": str(exc)},
             ip,
         )
-        raise HTTPException(status_code=400, detail=humanize_db_error(exc)) from exc
+        if isinstance(exc, member_lifecycle.InjectedFault):
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+        raise db_http_error(exc) from exc
 
     write_audit_log(
         cross_db,
@@ -441,12 +422,6 @@ def update_member(
     set_clause = ", ".join(f"{col_map[key]} = %s" for key in fields)
     values = list(fields.values()) + [member_id]
     try:
-        shard_id = compute_shard_id(member_id)
-        with shard_cursor(shard_id) as (_, shard_db):
-            shard_db.execute(
-                f"UPDATE Member SET {set_clause} WHERE MemberID = %s",
-                values,
-            )
         directory_updates = []
         directory_values = []
         if "name" in fields:
@@ -455,17 +430,19 @@ def update_member(
         if "email" in fields:
             directory_updates.append("email = %s")
             directory_values.append(fields["email"])
-        if directory_updates:
-            track_db.execute(
-                f"""
-                UPDATE {TRACK_META_DB}.member_directory
-                SET {", ".join(directory_updates)}
-                WHERE member_id = %s
-                """,
-                directory_values + [member_id],
-            )
+        with shard_write(member_id) as (_, _, shard_db, primary_db):
+            # Directory first: its global UNIQUE(email) check fails before the
+            # shard row is touched. Both commit at the end of the block.
+            if directory_updates:
+                primary_db.execute(
+                    f"UPDATE {TRACK_META_DB}.member_directory SET {', '.join(directory_updates)} WHERE member_id = %s",
+                    directory_values + [member_id],
+                )
+            shard_db.execute(f"UPDATE Member SET {set_clause} WHERE MemberID = %s", values)
+    except HTTPException:
+        raise
     except Exception as exc:
-        raise HTTPException(status_code=400, detail=humanize_db_error(exc)) from exc
+        raise db_http_error(exc) from exc
 
     write_audit_log(
         auth_db,
@@ -507,33 +484,7 @@ def delete_member(
     if not existing_member:
         raise HTTPException(status_code=404, detail="Member not found")
 
-    cross_db.execute(
-        f"UPDATE {TRACK_META_DB}.Team SET CoachID = NULL WHERE CoachID = %s",
-        (member_id,),
-    )
-    cross_db.execute(
-        f"UPDATE {TRACK_META_DB}.Team SET CaptainID = NULL WHERE CaptainID = %s",
-        (member_id,),
-    )
-    cross_db.execute(
-        f"DELETE FROM {TRACK_META_DB}.{PERFORMANCE_LOCATOR_TABLE} WHERE member_id = %s",
-        (member_id,),
-    )
-    cross_db.execute(
-        f"DELETE FROM {TRACK_META_DB}.{MEDICAL_LOCATOR_TABLE} WHERE member_id = %s",
-        (member_id,),
-    )
-    cross_db.execute(
-        f"DELETE FROM {TRACK_META_DB}.equipment_issue_locator WHERE member_id = %s",
-        (member_id,),
-    )
-    cross_db.execute(
-        f"DELETE FROM {TRACK_META_DB}.member_directory WHERE member_id = %s",
-        (member_id,),
-    )
-    cross_db.execute("DELETE FROM users WHERE member_id = %s", (member_id,))
-    with shard_cursor(shard_id) as (_, shard_db):
-        shard_db.execute("DELETE FROM Member WHERE MemberID = %s", (member_id,))
+    member_lifecycle.delete_member(member_id)
     write_audit_log(
         cross_db,
         current_user["user_id"],

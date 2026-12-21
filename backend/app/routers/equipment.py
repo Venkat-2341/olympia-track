@@ -9,7 +9,8 @@ from app.auth.dependencies import get_current_user, require_admin, require_admin
 from app.config import TRACK_META_DB
 from app.database import get_auth_db, get_track_db, shard_cursor
 from app.services.audit import write_audit_log
-from app.services.id_generation import allocate_global_id, insert_with_generated_id
+from app.services.id_generation import insert_with_generated_id
+from app.services import member_lifecycle
 from app.services.rbac import assert_coach_manages_member
 from app.services.sharding import (
     EQUIPMENT_ISSUE_LOCATOR_TABLE,
@@ -23,8 +24,10 @@ from app.services.sharding import (
     require_locator,
     require_member,
     shard_ids,
+    shard_write,
+    fanout_rows,
 )
-from app.services.validation import humanize_db_error, parse_iso_date, validate_date_order, validate_not_future
+from app.services.validation import db_http_error, humanize_db_error, parse_iso_date, validate_date_order, validate_not_future
 
 router = APIRouter()
 
@@ -103,19 +106,17 @@ def _validate_equipment_payload(
 
 
 def _locked_active_issue_quantity(track_db, equipment_id: int) -> int:
-    issued = 0
-    for shard_id in shard_ids():
-        with shard_cursor(shard_id) as (_, shard_db):
-            shard_db.execute(
-                """
-            SELECT COALESCE(SUM(Quantity), 0) AS issued
-            FROM EquipmentIssue
-            WHERE EquipmentID = %s AND ReturnDate IS NULL
-            """,
-                (equipment_id,),
-            )
-            issued += int(shard_db.fetchone()["issued"] or 0)
-    return issued
+    # Caller holds Equipment FOR UPDATE on the primary, which serialises all
+    # issuers of this equipment; the per-shard sums are read from primaries.
+    rows = fanout_rows(
+        """
+        SELECT COALESCE(SUM(Quantity), 0) AS issued
+        FROM EquipmentIssue
+        WHERE EquipmentID = %s AND ReturnDate IS NULL AND {OWNED:MemberID}
+        """,
+        (equipment_id,),
+    )
+    return sum(int(row["issued"] or 0) for row in rows)
 
 
 @router.post("", description="**Access:** Admin only.")
@@ -160,7 +161,7 @@ def create_equipment(
             {"error": str(exc)},
             ip,
         )
-        raise HTTPException(status_code=400, detail=humanize_db_error(exc)) from exc
+        raise db_http_error(exc) from exc
 
     write_audit_log(
         auth_db,
@@ -315,7 +316,7 @@ def update_equipment(
             {"error": str(exc)},
             ip,
         )
-        raise HTTPException(status_code=400, detail=humanize_db_error(exc)) from exc
+        raise db_http_error(exc) from exc
 
     write_audit_log(
         auth_db,
@@ -411,23 +412,23 @@ def issue_equipment(
         )
 
     try:
-        issue_id = allocate_global_id(track_db, "IssueID", requested_id=issue_id)
-        with shard_cursor(shard_id) as (_, shard_db):
+        def _write_row(shard_db, new_id):
             shard_db.execute(
                 """
             INSERT INTO EquipmentIssue
                 (IssueID, EquipmentID, MemberID, IssueDate, ReturnDate, Quantity)
             VALUES (%s, %s, %s, %s, %s, %s)
             """,
-                (issue_id, body.equipment_id, body.member_id, body.issue_date, body.return_date, body.quantity),
+                (new_id, body.equipment_id, body.member_id, body.issue_date, body.return_date, body.quantity),
             )
-        track_db.execute(
-            f"""
-            INSERT INTO {TRACK_META_DB}.{EQUIPMENT_ISSUE_LOCATOR_TABLE} (issue_id, member_id, shard_id)
-            VALUES (%s, %s, %s)
-            """,
-            (issue_id, body.member_id, shard_id),
+
+        issue_id, shard_id = member_lifecycle.create_child_record(
+            "create_equipment_issue",
+            member_id=body.member_id,
+            requested_id=issue_id,
+            write_row=_write_row,
         )
+        attach_debug_headers(request, target=shard_id)
     except Exception as exc:
         write_audit_log(
             auth_db,
@@ -440,7 +441,7 @@ def issue_equipment(
             {"error": str(exc)},
             ip,
         )
-        raise HTTPException(status_code=400, detail=humanize_db_error(exc)) from exc
+        raise db_http_error(exc) from exc
 
     write_audit_log(
         auth_db,
@@ -500,7 +501,7 @@ def return_equipment(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    with shard_cursor(locator["shard_id"]) as (_, shard_db):
+    with shard_write(locator["member_id"]) as (_, _, shard_db, _):
         shard_db.execute(
             "UPDATE EquipmentIssue SET ReturnDate = %s WHERE IssueID = %s",
             (return_date, issue_id),

@@ -32,10 +32,10 @@ ADMIN_CREDS  = {"username": os.getenv("ADMIN_USERNAME",  "amit_admin"),   "passw
 COACH_CREDS  = {"username": os.getenv("COACH_USERNAME",  "sunita_coach"), "password": os.getenv("COACH_PASSWORD",  "password123")}
 PLAYER_CREDS = {"username": os.getenv("PLAYER_USERNAME", "meera_player"), "password": os.getenv("PLAYER_PASSWORD", "password123")}
 
-DB_HOST     = os.getenv("DB_HOST", "localhost")
-DB_PORT     = _env_int("DB_PORT", 3306)
-DB_USER     = os.getenv("DB_USER", "root")
-DB_PASSWORD = os.getenv("DB_PASSWORD", "")
+DB_HOST     = os.getenv("LOADTEST_DB_HOST", "127.0.0.1")
+DB_PORT     = _env_int("LOADTEST_DB_PORT", 3310)  # primary (docker compose host port)
+DB_USER     = os.getenv("LOADTEST_DB_USER", "root")
+DB_PASSWORD = os.getenv("LOADTEST_DB_PASSWORD", os.getenv("MYSQL_ROOT_PASSWORD", "rootpw"))
 TEAM_DB     = os.getenv("TEAM_DB", "").strip() or None
 
 DB_AUTH  = os.getenv("AUTH_DB_NAME", TEAM_DB or "olympia_auth")
@@ -43,17 +43,11 @@ DB_TRACK = os.getenv("TRACK_META_DB", TEAM_DB or "olympia_track")
 DB_TRACK_LEGACY = os.getenv("TRACK_LEGACY_DB", "olympia_track_legacy")
 DB_TRACK_SHARDS = [
     db.strip()
-    for db in os.getenv(
-        "TRACK_SHARD_DBS",
-        ",".join([TEAM_DB] * 3) if TEAM_DB else "olympia_track_shard_0,olympia_track_shard_1,olympia_track_shard_2",
-    ).split(",")
+    for db in os.getenv("LOADTEST_SHARD_DBS", "olympia_shard,olympia_shard,olympia_shard,olympia_shard").split(",")
     if db.strip()
 ]
-DB_SHARD_COUNT = _env_int("SHARD_COUNT", len(DB_TRACK_SHARDS) or 3)
-SHARD_PORTS = _env_int_list(
-    "SHARD_PORTS",
-    ",".join(str(DB_PORT) for _ in range(DB_SHARD_COUNT)),
-)
+DB_SHARD_COUNT = len(DB_TRACK_SHARDS)
+SHARD_PORTS = _env_int_list("LOADTEST_SHARD_PORTS", "3307,3308,3309,3311")
 if len(SHARD_PORTS) != DB_SHARD_COUNT:
     raise RuntimeError("SHARD_PORTS must contain exactly SHARD_COUNT ports.")
 

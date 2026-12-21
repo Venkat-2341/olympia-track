@@ -9,7 +9,10 @@ def _hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-async def get_current_user(
+# Plain ``def`` (not ``async def``): the refresh path runs blocking MySQL
+# queries, which inside an ``async def`` would stall the whole event loop.
+# FastAPI runs sync dependencies in its threadpool instead.
+def get_current_user(
     request: Request,
     access_token: str = Cookie(default=None),
     refresh_token: str = Cookie(default=None),

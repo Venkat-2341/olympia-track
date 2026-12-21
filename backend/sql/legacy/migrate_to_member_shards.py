@@ -20,8 +20,8 @@ def load_env_file(path: str) -> None:
             os.environ.setdefault(key.strip(), value.strip())
 
 
-load_env_file(os.path.join(os.path.dirname(__file__), "..", ".env"))
-load_env_file(os.path.join(os.path.dirname(__file__), "..", ".env.example"))
+load_env_file(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))
+load_env_file(os.path.join(os.path.dirname(__file__), "..", "..", ".env.example"))
 
 
 DB_CONFIG = {

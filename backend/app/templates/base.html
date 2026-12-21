@@ -94,7 +94,28 @@
             </a>
           </li>
 
+          <li class="nav-item">
+            <a class="nav-link {% if active == 'leaderboard' %}active{% endif %}" href="/ui/leaderboard">
+              <span class="nav-link-icon d-md-none d-lg-inline-block">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24"
+                     stroke-width="2" stroke="currentColor" fill="none"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                  <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1 -10 0z"/><path d="M5 9a2 2 0 0 1 0 -4h2M19 9a2 2 0 0 0 0 -4h-2"/></svg>
+              </span>
+              <span class="nav-link-title">Leaderboard</span>
+            </a>
+          </li>
+
           {% if current_user.role == "Admin" %}
+          <li class="nav-item">
+            <a class="nav-link {% if active == 'cluster' %}active{% endif %}" href="/ui/cluster">
+              <span class="nav-link-icon d-md-none d-lg-inline-block">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24"
+                     stroke-width="2" stroke="currentColor" fill="none"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                  <ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6a8 3 0 0 0 16 0v-6"/><path d="M4 12v6a8 3 0 0 0 16 0v-6"/></svg>
+              </span>
+              <span class="nav-link-title">Cluster</span>
+            </a>
+          </li>
           <li class="nav-item">
             <a class="nav-link {% if active == 'audit' %}active{% endif %}" href="/ui/admin/audit">
               <span class="nav-link-icon d-md-none d-lg-inline-block">

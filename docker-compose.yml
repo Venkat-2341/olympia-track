@@ -1,0 +1,271 @@
+# Olympia Track - local distributed MySQL cluster
+#
+#   primary          :3310  auth DB + metadata DB (directory, locators, shard map, sagas)
+#   shard-0..2       :3307-3309  member-owned tables, one shard DB per server
+#   shard-0..2-replica :3317-3319  GTID async replicas (read scaling + failover reads)
+#   shard-3          :3311  spare node: starts empty, receives buckets via the online rebalancer
+#   api              :8000  FastAPI (dashboard at /ui/cluster)
+#   phpmyadmin       :8081  optional: docker compose --profile tools up
+#
+# docker compose up -d --build       # first run bootstraps schema + seed data
+#
+# MySQL settings are passed as flags (see docker/mysql/node.cnf for the
+# annotated list): bind-mounted .cnf files are ignored on Windows hosts
+# because MySQL refuses world-writable config files.
+
+x-mysql: &mysql
+  image: mysql:8.0
+  environment:
+    MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpw}
+  healthcheck:
+    test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+    interval: 3s
+    timeout: 3s
+    retries: 60
+  restart: unless-stopped
+
+x-app-env: &app-env
+  DB_HOST: primary
+  DB_PORT: "3306"
+  DB_USER: olympia_app
+  DB_PASSWORD: ${DB_PASSWORD:-olympia_app_pw}
+  SHARD_HOSTS: shard-0,shard-1,shard-2,shard-3
+  SHARD_PORTS: 3306,3306,3306,3306
+  SHARD_REPLICA_HOSTS: shard-0-replica,shard-1-replica,shard-2-replica,-
+  SHARD_REPLICA_PORTS: 3306,3306,3306,-
+  TRACK_SHARD_DBS: olympia_shard
+  INITIAL_ACTIVE_SHARDS: 0,1,2
+  API_CONTEXT_SECRET: ${API_CONTEXT_SECRET:-local-dev-api-context-secret-change-me}
+  JWT_SECRET: ${JWT_SECRET:-local-dev-jwt-secret-change-me-32-chars}
+  MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpw}
+  SHARD_DEBUG: "true"
+  FAULT_INJECTION: ${FAULT_INJECTION:-0}
+
+services:
+  primary:
+    <<: *mysql
+    container_name: olympia-primary
+    command:
+      - "--default-time-zone=+00:00"
+      - "--gtid-mode=ON"
+      - "--enforce-gtid-consistency=ON"
+      - "--log-bin=binlog"
+      - "--binlog-format=ROW"
+      - "--log-replica-updates=ON"
+      - "--binlog-expire-logs-seconds=86400"
+      - "--log-bin-trust-function-creators=1"
+      - "--skip-name-resolve"
+      - "--innodb-buffer-pool-size=64M"
+      - "--performance-schema=OFF"
+      - "--max-connections=300"
+      - "--default-authentication-plugin=mysql_native_password"
+      - "--server-id=100"
+    ports: ["3310:3306"]
+    volumes:
+      - primary-data:/var/lib/mysql
+
+  shard-0:
+    <<: *mysql
+    container_name: olympia-shard-0
+    command:
+      - "--default-time-zone=+00:00"
+      - "--gtid-mode=ON"
+      - "--enforce-gtid-consistency=ON"
+      - "--log-bin=binlog"
+      - "--binlog-format=ROW"
+      - "--log-replica-updates=ON"
+      - "--binlog-expire-logs-seconds=86400"
+      - "--log-bin-trust-function-creators=1"
+      - "--skip-name-resolve"
+      - "--innodb-buffer-pool-size=64M"
+      - "--performance-schema=OFF"
+      - "--max-connections=300"
+      - "--default-authentication-plugin=mysql_native_password"
+      - "--server-id=10"
+    ports: ["3307:3306"]
+    volumes:
+      - shard0-data:/var/lib/mysql
+
+  shard-1:
+    <<: *mysql
+    container_name: olympia-shard-1
+    command:
+      - "--default-time-zone=+00:00"
+      - "--gtid-mode=ON"
+      - "--enforce-gtid-consistency=ON"
+      - "--log-bin=binlog"
+      - "--binlog-format=ROW"
+      - "--log-replica-updates=ON"
+      - "--binlog-expire-logs-seconds=86400"
+      - "--log-bin-trust-function-creators=1"
+      - "--skip-name-resolve"
+      - "--innodb-buffer-pool-size=64M"
+      - "--performance-schema=OFF"
+      - "--max-connections=300"
+      - "--default-authentication-plugin=mysql_native_password"
+      - "--server-id=11"
+    ports: ["3308:3306"]
+    volumes:
+      - shard1-data:/var/lib/mysql
+
+  shard-2:
+    <<: *mysql
+    container_name: olympia-shard-2
+    command:
+      - "--default-time-zone=+00:00"
+      - "--gtid-mode=ON"
+      - "--enforce-gtid-consistency=ON"
+      - "--log-bin=binlog"
+      - "--binlog-format=ROW"
+      - "--log-replica-updates=ON"
+      - "--binlog-expire-logs-seconds=86400"
+      - "--log-bin-trust-function-creators=1"
+      - "--skip-name-resolve"
+      - "--innodb-buffer-pool-size=64M"
+      - "--performance-schema=OFF"
+      - "--max-connections=300"
+      - "--default-authentication-plugin=mysql_native_password"
+      - "--server-id=12"
+    ports: ["3309:3306"]
+    volumes:
+      - shard2-data:/var/lib/mysql
+
+  shard-3:
+    <<: *mysql
+    container_name: olympia-shard-3
+    command:
+      - "--default-time-zone=+00:00"
+      - "--gtid-mode=ON"
+      - "--enforce-gtid-consistency=ON"
+      - "--log-bin=binlog"
+      - "--binlog-format=ROW"
+      - "--log-replica-updates=ON"
+      - "--binlog-expire-logs-seconds=86400"
+      - "--log-bin-trust-function-creators=1"
+      - "--skip-name-resolve"
+      - "--innodb-buffer-pool-size=64M"
+      - "--performance-schema=OFF"
+      - "--max-connections=300"
+      - "--default-authentication-plugin=mysql_native_password"
+      - "--server-id=13"
+    ports: ["3311:3306"]
+    volumes:
+      - shard3-data:/var/lib/mysql
+
+  shard-0-replica:
+    <<: *mysql
+    container_name: olympia-shard-0-replica
+    command:
+      - "--default-time-zone=+00:00"
+      - "--gtid-mode=ON"
+      - "--enforce-gtid-consistency=ON"
+      - "--log-bin=binlog"
+      - "--binlog-format=ROW"
+      - "--log-replica-updates=ON"
+      - "--binlog-expire-logs-seconds=86400"
+      - "--log-bin-trust-function-creators=1"
+      - "--skip-name-resolve"
+      - "--innodb-buffer-pool-size=64M"
+      - "--performance-schema=OFF"
+      - "--max-connections=300"
+      - "--default-authentication-plugin=mysql_native_password"
+      - "--server-id=20"
+      - "--read-only=ON"
+    ports: ["3317:3306"]
+    volumes:
+      - shard0-replica-data:/var/lib/mysql
+
+  shard-1-replica:
+    <<: *mysql
+    container_name: olympia-shard-1-replica
+    command:
+      - "--default-time-zone=+00:00"
+      - "--gtid-mode=ON"
+      - "--enforce-gtid-consistency=ON"
+      - "--log-bin=binlog"
+      - "--binlog-format=ROW"
+      - "--log-replica-updates=ON"
+      - "--binlog-expire-logs-seconds=86400"
+      - "--log-bin-trust-function-creators=1"
+      - "--skip-name-resolve"
+      - "--innodb-buffer-pool-size=64M"
+      - "--performance-schema=OFF"
+      - "--max-connections=300"
+      - "--default-authentication-plugin=mysql_native_password"
+      - "--server-id=21"
+      - "--read-only=ON"
+    ports: ["3318:3306"]
+    volumes:
+      - shard1-replica-data:/var/lib/mysql
+
+  shard-2-replica:
+    <<: *mysql
+    container_name: olympia-shard-2-replica
+    command:
+      - "--default-time-zone=+00:00"
+      - "--gtid-mode=ON"
+      - "--enforce-gtid-consistency=ON"
+      - "--log-bin=binlog"
+      - "--binlog-format=ROW"
+      - "--log-replica-updates=ON"
+      - "--binlog-expire-logs-seconds=86400"
+      - "--log-bin-trust-function-creators=1"
+      - "--skip-name-resolve"
+      - "--innodb-buffer-pool-size=64M"
+      - "--performance-schema=OFF"
+      - "--max-connections=300"
+      - "--default-authentication-plugin=mysql_native_password"
+      - "--server-id=22"
+      - "--read-only=ON"
+    ports: ["3319:3306"]
+    volumes:
+      - shard2-replica-data:/var/lib/mysql
+
+  bootstrap:
+    build: ./backend
+    container_name: olympia-bootstrap
+    command: ["python", "scripts/bootstrap_cluster.py"]
+    environment:
+      <<: *app-env
+      SYNTHETIC_MEMBERS: ${SYNTHETIC_MEMBERS:-2000}
+    depends_on:
+      primary: { condition: service_healthy }
+      shard-0: { condition: service_healthy }
+      shard-1: { condition: service_healthy }
+      shard-2: { condition: service_healthy }
+      shard-3: { condition: service_healthy }
+      shard-0-replica: { condition: service_healthy }
+      shard-1-replica: { condition: service_healthy }
+      shard-2-replica: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: ./backend
+    container_name: olympia-api
+    environment: *app-env
+    ports: ["8000:8000"]
+    depends_on:
+      bootstrap: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live')\""]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    profiles: ["tools"]
+    environment:
+      PMA_HOSTS: primary,shard-0,shard-1,shard-2,shard-3,shard-0-replica,shard-1-replica,shard-2-replica
+    ports: ["8081:80"]
+
+volumes:
+  primary-data:
+  shard0-data:
+  shard1-data:
+  shard2-data:
+  shard3-data:
+  shard0-replica-data:
+  shard1-replica-data:
+  shard2-replica-data:

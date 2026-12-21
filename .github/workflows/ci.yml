@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  integration:
+    name: Cluster integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FAULT_INJECTION: "1"
+      SYNTHETIC_MEMBERS: "2000"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Static checks
+        run: |
+          pip install -r backend/requirements.txt
+          python -m compileall -q backend/app backend/scripts backend/tests
+
+      - name: Unit tests (no database)
+        working-directory: backend
+        run: python -m pytest tests/unit -q
+
+      - name: Start 8-node MySQL cluster + API
+        run: docker compose up -d --build
+
+      - name: Wait for bootstrap and API
+        run: |
+          for i in $(seq 1 90); do
+            if curl -fs http://127.0.0.1:8000/health/live > /dev/null; then echo "API up"; exit 0; fi
+            sleep 4
+          done
+          docker compose logs bootstrap api
+          exit 1
+
+      - name: Integration tests (routing, sagas, audit, tamper, rebalance, failover)
+        working-directory: backend
+        run: python -m pytest tests/integration -v
+
+      - name: Cluster benchmark
+        working-directory: backend
+        env:
+          BENCH_ITERATIONS: "20"
+        run: |
+          cp .env.example .env
+          python benchmark/cluster_benchmark.py
+          cat benchmark/results/cluster_benchmark.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Dump logs on failure
+        if: failure()
+        run: docker compose logs --tail=200

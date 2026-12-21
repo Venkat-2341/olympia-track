@@ -72,7 +72,26 @@ def close_db(conn, cur):
 
 
 def compute_shard_id(member_id: int) -> int:
-    return member_id % len(DB_TRACK_SHARDS)
+    # Placement comes from the bucket map on the primary (it changes when the
+    # cluster is rebalanced), not from a fixed modulo.
+    return _bucket_owner()[member_id % len(_bucket_owner())]
+
+
+_MAP_CACHE: dict = {"at": 0.0, "map": None}
+
+
+def _bucket_owner() -> list[int]:
+    import time
+
+    if _MAP_CACHE["map"] is None or time.time() - _MAP_CACHE["at"] > 1.0:
+        conn, cur = get_db(DB_TRACK)
+        try:
+            cur.execute("SELECT bucket_id, shard_id FROM shard_map ORDER BY bucket_id")
+            _MAP_CACHE["map"] = [row["shard_id"] for row in cur.fetchall()]
+            _MAP_CACHE["at"] = time.time()
+        finally:
+            close_db(conn, cur)
+    return _MAP_CACHE["map"]
 
 
 def shard_db_name(member_id: int | None = None, *, shard_id: int | None = None) -> str:
@@ -96,12 +115,14 @@ def get_shard_db(member_id: int | None = None, *, shard_id: int | None = None):
 
 
 def iter_shard_ids():
-    return range(len(DB_TRACK_SHARDS))
+    return sorted(set(_bucket_owner()))
 
 
 def iter_shard_dbs():
+    active = set(_bucket_owner())
     for shard_id, (db_name, port) in enumerate(zip(DB_TRACK_SHARDS, SHARD_PORTS)):
-        yield shard_id, db_name, port
+        if shard_id in active:
+            yield shard_id, db_name, port
 
 
 def fetch_member_row(member_id: int):

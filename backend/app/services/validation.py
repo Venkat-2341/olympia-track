@@ -171,3 +171,20 @@ def humanize_db_error(exc: Exception) -> str:
             return "Recovery date cannot be before diagnosis date."
         return "One of the provided values is invalid."
     return message
+
+
+def db_http_error(exc: Exception):
+    """Map an exception from a DB write to the right HTTP error.
+
+    Availability problems (node down, circuit open, bucket mid-migration) must
+    surface as 503 + Retry-After so clients retry, not as a 400 "bad input".
+    """
+    from fastapi import HTTPException
+
+    from app.database import is_connectivity_error
+
+    if isinstance(exc, HTTPException):
+        return exc
+    if is_connectivity_error(exc):
+        return HTTPException(status_code=503, detail=f"Database node unavailable: {exc}", headers={"Retry-After": "2"})
+    return HTTPException(status_code=400, detail=humanize_db_error(exc))

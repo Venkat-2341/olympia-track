@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olympia Track cluster</title>
+<meta name="claude:search" content="An explainer for Olympia Track, a sports-league backend sharded across eight MySQL servers. An interactive bucket map shows how members are routed and how adding a fourth shard moves only a quarter of the data, followed by diagrams of the write guard, sagas, replicas and failover, benchmark results, bugs fixed and resume bullets. A technical project write-up in the style of a scientific plate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8ebf0);--mute:light-dark(#545b68,#9aa3b2);--line:light-dark(#d9dde4,#2a303a);--card:light-dark(#f6f7f9,#161a21);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#5fa8ec);--s0:#0b4f8a;--s1:#2b8a5a;--s2:#7a3fa0;--s3:#c1121f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:700}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 14px;font-weight:700}
+h3{font-size:19px;margin:22px 0 6px}
+p{max-width:70ch;margin:0 0 12px}
+a{color:var(--blue)}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;background:var(--card);padding:1px 5px;border-radius:4px}
+pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;font:13.5px/1.5 ui-monospace,Menlo,monospace;margin:0}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;padding:12px max(5vw,16px);border-block:1px solid var(--line);font-size:15px}
+nav.scroll a{flex:none;text-decoration:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:5}}
+html{scroll-padding-top:72px}
+.lede{font-size:clamp(18px,2vw,21px);color:var(--mute);max-width:62ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.grid48{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin:14px 0 10px}
+.b{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;color:#fff;font:600 12px/1 ui-monospace,Menlo,monospace;transition:background .5s,transform .3s}
+.b.hit{outline:3px solid var(--ink);outline-offset:1px;transform:scale(1.08)}
+.b.moved{box-shadow:inset 0 0 0 3px rgba(255,255,255,.75)}
+@media(prefers-reduced-motion:reduce){.b{transition:none}}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,input{font:inherit;font-size:16px;min-height:44px;border-radius:8px}
+button{background:var(--blue);color:#fff;border:0;padding:0 16px;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input{width:9em;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.out{font-size:15px;color:var(--mute);min-height:3.2em;margin-top:8px}
+.out b{color:var(--ink)}
+.dist{display:grid;gap:6px;margin-top:12px}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
+.bar{height:14px;border-radius:3px;transition:width .5s}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:clamp(14px,2vw,28px)}
+.fig .n{font-size:clamp(34px,4.2vw,50px);font-weight:700;line-height:1;color:var(--red)}
+.fig .l{font-size:15px;color:var(--mute);margin-top:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+figcaption{font-size:14.5px;color:var(--mute);margin-top:8px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px}
+.steps li::before{content:counter(s);width:2em;height:2em;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.alt-band{background:var(--card);border-block:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.bench{display:grid;gap:14px}
+.bench .q{font-size:15px;margin-bottom:4px}
+.pair{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px}
+.pair .bar{height:16px}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.inv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+@media(max-width:760px){.inv{grid-template-columns:minmax(0,1fr)}}
+.inv ul{margin:6px 0 0;padding-left:1.2em}
+.inv li{margin:4px 0}
+.copyhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 8px}
+.bul li{margin:8px 0;max-width:80ch}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap hero">
+    <div>
+      <h1>Olympia Track: a sharded MySQL cluster that adds a node while it's taking writes</h1>
+      <p class="lede">A sports-league backend (FastAPI) running on eight MySQL servers: a primary, four shard nodes and three read replicas. Members are hashed into 48 buckets, and a map on the primary says which server owns each bucket. That map is what makes routing, online resharding, sagas and failover work.</p>
+      <p class="tag">Python · FastAPI · MySQL 8 GTID replication · Docker Compose · pytest · Locust · GitHub Actions</p>
+    </div>
+    <div>
+      <div class="ctl">
+        <label for="mid" style="font-size:15px">MemberID</label>
+        <input id="mid" type="number" value="1042" min="1">
+        <button id="route">Route it</button>
+      </div>
+      <div class="grid48" id="grid" role="img" aria-label="48 virtual buckets coloured by the shard that owns them"></div>
+      <div class="ctl">
+        <button id="scale">Scale out to 4 shards</button>
+        <button id="reset" class="alt">Back to 3 shards</button>
+      </div>
+      <div class="out" id="out"></div>
+      <div class="dist" id="dist"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#figures">Results</a><a href="#topology">Topology</a><a href="#guard">Write guard</a><a href="#rebalance">Rebalancing</a><a href="#sagas">Sagas</a><a href="#failover">Replicas &amp; failover</a><a href="#integrity">Integrity</a><a href="#bench">Benchmarks</a><a href="#bugs">Bugs fixed</a><a href="#inventory">What's built</a><a href="#tests">Tests</a><a href="#resume">Resume bullets</a><a href="#run">Run it</a>
+</nav>
+
+<section class="band" id="figures">
+  <div class="wrap">
+    <h2>Scaling 3 → 4 → 3 shards under write load lost nothing</h2>
+    <div class="figs" id="figs"></div>
+  </div>
+</section>
+
+<section class="band alt-band" id="topology">
+  <div class="wrap two">
+    <div>
+      <h2>Eight servers, one coordination point</h2>
+      <p>Every node is its own <code>mysqld</code> with its own port, volume and binlog. Nothing assumes two databases share a server, except auth and metadata, which share the primary on purpose so that a login row and its directory row can commit in one local transaction.</p>
+      <p>Each shard holds <code>Member</code>, <code>TeamMember</code>, <code>PerformanceLog</code>, <code>MedicalRecord</code> and <code>EquipmentIssue</code> for the buckets it owns. Because the shard key is <code>MemberID</code>, a member's whole portfolio sits on one server and foreign-key cascades still work.</p>
+      <p>The primary keeps the global tables (sports, teams, events, equipment), the member directory, three locator tables (record id → shard), the shard map, the saga log and the hash-chained audit log.</p>
+    </div>
+    <figure>
+      <svg viewBox="0 0 560 360" role="img" aria-label="API routes to a primary and four shard nodes, three of which stream to read replicas">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="170" y="12" width="220" height="50" rx="8"/>
+          <rect x="20" y="130" width="120" height="70" rx="8" stroke="var(--red)" stroke-width="2.2"/>
+          <rect x="160" y="130" width="86" height="56" rx="8" stroke="var(--s0)"/>
+          <rect x="262" y="130" width="86" height="56" rx="8" stroke="var(--s1)"/>
+          <rect x="364" y="130" width="86" height="56" rx="8" stroke="var(--s2)"/>
+          <rect x="466" y="130" width="86" height="56" rx="8" stroke="var(--s3)" stroke-dasharray="5 4"/>
+          <rect x="160" y="270" width="86" height="46" rx="8" stroke="var(--s0)" stroke-dasharray="2 3"/>
+          <rect x="262" y="270" width="86" height="46" rx="8" stroke="var(--s1)" stroke-dasharray="2 3"/>
+          <rect x="364" y="270" width="86" height="46" rx="8" stroke="var(--s2)" stroke-dasharray="2 3"/>
+          <path d="M210 62 L90 128" marker-end="url(#ar)"/>
+          <path d="M240 62 L203 128" marker-end="url(#ar)"/>
+          <path d="M280 62 L305 128" marker-end="url(#ar)"/>
+          <path d="M320 62 L405 128" marker-end="url(#ar)"/>
+          <path d="M350 62 L505 128" marker-end="url(#ar)"/>
+          <path d="M203 186 L203 268" marker-end="url(#ar)"/>
+          <path d="M305 186 L305 268" marker-end="url(#ar)"/>
+          <path d="M407 186 L407 268" marker-end="url(#ar)"/>
+        </g>
+        <g fill="currentColor" font-size="12.5" font-family="ui-monospace,Menlo,monospace" text-anchor="middle">
+          <text x="280" y="34" font-weight="700">FastAPI shard router</text>
+          <text x="280" y="51" font-size="11">map cache · guard · fan-out</text>
+          <text x="80" y="155" font-weight="700">primary :3310</text>
+          <text x="80" y="172" font-size="11">auth · metadata</text>
+          <text x="80" y="187" font-size="11">shard_map · sagas</text>
+          <text x="203" y="155" font-weight="700">shard-0</text><text x="203" y="172" font-size="11">:3307</text>
+          <text x="305" y="155" font-weight="700">shard-1</text><text x="305" y="172" font-size="11">:3308</text>
+          <text x="407" y="155" font-weight="700">shard-2</text><text x="407" y="172" font-size="11">:3309</text>
+          <text x="509" y="155" font-weight="700">shard-3</text><text x="509" y="172" font-size="11">spare</text>
+          <text x="203" y="297">replica</text><text x="305" y="297">replica</text><text x="407" y="297">replica</text>
+          <text x="245" y="232" font-size="11" text-anchor="start">GTID</text>
+          <text x="347" y="232" font-size="11" text-anchor="start">binlog</text>
+          <text x="449" y="232" font-size="11" text-anchor="start">stream</text>
+        </g>
+      </svg>
+      <figcaption>The primary (red) owns placement; shard-3 starts empty and receives buckets when the cluster scales out. Replicas take analytics reads and failover reads.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="guard">
+  <div class="wrap two">
+    <figure>
+      <svg viewBox="0 0 560 330" role="img" aria-label="A writer holds a shared lock on the bucket row while writing; the rebalancer's exclusive lock waits, then waiting writers read the new owner">
+        <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <g fill="currentColor" font-size="12.5" font-family="ui-monospace,Menlo,monospace" text-anchor="middle">
+          <text x="80" y="22" font-weight="700">writer</text><text x="280" y="22" font-weight="700">shard_map row (bucket 7)</text><text x="480" y="22" font-weight="700">rebalancer</text>
+        </g>
+        <g stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"><line x1="80" y1="32" x2="80" y2="320"/><line x1="280" y1="32" x2="280" y2="320"/><line x1="480" y1="32" x2="480" y2="320"/></g>
+        <g fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M80 56 H272" marker-end="url(#ar2)"/>
+          <path d="M480 96 H288" marker-end="url(#ar2)" stroke="var(--red)"/>
+          <path d="M272 130 H88" marker-end="url(#ar2)"/>
+          <path d="M288 166 H472" marker-end="url(#ar2)" stroke="var(--red)"/>
+          <path d="M480 236 H288" marker-end="url(#ar2)" stroke="var(--red)"/>
+          <path d="M80 206 H272" marker-end="url(#ar2)"/>
+          <path d="M272 286 H88" marker-end="url(#ar2)"/>
+        </g>
+        <rect x="270" y="176" width="20" height="62" fill="var(--red)" opacity=".18"/>
+        <g fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,monospace">
+          <text x="176" y="50" text-anchor="middle">FOR SHARE → shard 1</text>
+          <text x="384" y="90" text-anchor="middle">FOR UPDATE (waits)</text>
+          <text x="176" y="124" text-anchor="middle">write shard 1, commit</text>
+          <text x="384" y="160" text-anchor="middle">granted: copy + verify</text>
+          <text x="176" y="200" text-anchor="middle">next write: FOR SHARE (waits)</text>
+          <text x="384" y="230" text-anchor="middle">flip to shard 3, commit</text>
+          <text x="176" y="280" text-anchor="middle">granted → shard 3</text>
+        </g>
+      </svg>
+      <figcaption>A row lock on the bucket's map entry makes the move atomic for writers. The shaded span is the only time writes to this one bucket wait.</figcaption>
+    </figure>
+    <div>
+      <h2>Writes pin their bucket, so a move can't lose them</h2>
+      <p>Reads use a one-second cached copy of the map. Writes can't trust a cache: every shard write runs inside <code>SELECT shard_id FROM shard_map WHERE bucket_id = ? FOR SHARE</code> on the primary, held until the shard write commits.</p>
+      <p>The rebalancer takes <code>FOR UPDATE</code> on the same row. It waits for in-flight writes, blocks new ones to that bucket only, copies, verifies and flips the owner. Blocked writers then wake up holding the new owner. If they wait longer than five seconds they get HTTP 503 with <code>Retry-After</code>.</p>
+      <p>The original code also broadcast <code>UPDATE TeamMember … WHERE TeamID = ?</code> to every shard. A broadcast like that can land on a bucket's old owner after its rows were copied, and the update vanishes on the flip. Those writes are now routed per member through the guard.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt-band" id="rebalance">
+  <div class="wrap two">
+    <div>
+      <h2>Online rebalancing moves one bucket at a time</h2>
+      <ol class="steps">
+        <li><div><b>Plan with minimal movement.</b> Each target gets 48 ÷ n buckets; buckets stay put unless their owner is over quota or being drained. 3 → 4 moves exactly 12 buckets.</div></li>
+        <li><div><b>Lock</b> the bucket's map row <code>FOR UPDATE</code>. Only that bucket's writes pause.</div></li>
+        <li><div><b>Copy</b> its rows, parents before children, in one transaction on the target.</div></li>
+        <li><div><b>Verify</b> <code>COUNT(*)</code> and <code>SUM(CRC32(row))</code> per table on both sides. A mismatch deletes the target copy and leaves the bucket where it was.</div></li>
+        <li><div><b>Flip</b>: in the locked transaction, repoint the directory and all three locator tables, bump the version, set the new owner, commit.</div></li>
+        <li><div><b>Clean up</b> the source after a grace period longer than the map-cache TTL, and journal the move with its measured write pause.</div></li>
+      </ol>
+    </div>
+    <div>
+      <h3>Why 48 buckets, not <code>MemberID % N</code></h3>
+      <p>With plain modulo, changing N relocates most rows. With fixed buckets, a new node takes over whole buckets and nothing else moves.</p>
+      <div class="bench" id="movebars"></div>
+      <h3>Fan-out during a move</h3>
+      <p>Between the copy and the cleanup, a bucket briefly exists on two servers. Scatter-gather queries only count rows from buckets each shard currently owns: an <code>{OWNED:MemberID}</code> token expands to <code>MOD(MemberID, 48) IN (…)</code> per shard, so totals stay exact mid-move.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="sagas">
+  <div class="wrap two">
+    <div>
+      <h2>Cross-server writes are sagas, and crashes get cleaned up</h2>
+      <p>Creating a member writes a <code>Member</code> row on a shard and a <code>users</code> plus <code>member_directory</code> row on the primary. Those are different servers, so there's no single transaction.</p>
+      <ol class="steps">
+        <li><div>Log the intent: <code>saga_log</code> row with status <b>STARTED</b>.</div></li>
+        <li><div>Run the shard INSERT and the primary INSERTs without committing, so global UNIQUE checks (email, username) fail before anything is durable.</div></li>
+        <li><div>Commit the shard, then commit the primary together with <code>UPDATE saga_log SET status='COMPLETED' WHERE status='STARTED'</code>.</div></li>
+      </ol>
+      <p>If the process dies between the two commits, the recovery worker finds the stale STARTED saga and claims it with the same compare-and-set. A slow request and the worker can never both win. Compensation only deletes a shard row that is still an orphan, so a failed create with an already-taken MemberID never deletes the real member. A regression test covers that edge case.</p>
+    </div>
+    <figure>
+      <svg viewBox="0 0 520 300" role="img" aria-label="Saga states: started goes to completed in the request, or to compensating then compensated in recovery">
+        <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="20" y="120" width="120" height="48" rx="24"/>
+          <rect x="360" y="30" width="140" height="48" rx="24" stroke="var(--blue)" stroke-width="2.2"/>
+          <rect x="200" y="210" width="140" height="48" rx="24" stroke="var(--red)"/>
+          <rect x="380" y="210" width="130" height="48" rx="24"/>
+          <path d="M140 132 C230 90 280 60 358 56" marker-end="url(#ar3)"/>
+          <path d="M120 168 C150 220 170 234 198 234" marker-end="url(#ar3)"/>
+          <path d="M340 234 H378" marker-end="url(#ar3)"/>
+        </g>
+        <g fill="currentColor" font-size="12.5" font-family="ui-monospace,Menlo,monospace" text-anchor="middle">
+          <text x="80" y="149" font-weight="700">STARTED</text>
+          <text x="430" y="59" font-weight="700">COMPLETED</text>
+          <text x="270" y="239" font-weight="700">COMPENSATING</text>
+          <text x="445" y="239" font-weight="700">COMPENSATED</text>
+          <text x="250" y="78" font-size="11">primary commit + CAS</text>
+          <text x="250" y="93" font-size="11">(same transaction)</text>
+          <text x="105" y="214" font-size="11" text-anchor="end">crash → worker CAS</text>
+          <text x="360" y="280" font-size="11">delete orphan only</text>
+        </g>
+      </svg>
+      <figcaption>Whoever flips STARTED first owns the outcome. Deletes use forward recovery instead, because every step is idempotent.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt-band" id="failover">
+  <div class="wrap two">
+    <div>
+      <h2>Reads survive a dead shard; writes fail fast</h2>
+      <p>Each shard primary streams its binlog to a GTID replica. Analytics fan-out reads go to the replica when it's healthy and less than two seconds behind. Point reads stay on primaries so users read their own writes.</p>
+      <p>Every node sits behind a circuit breaker (closed → open after three connection failures → half-open after five seconds → one probe). A background monitor probes all eight nodes every two seconds, records replica lag and replication-thread health, and runs saga recovery.</p>
+    </div>
+    <div>
+      <h3>Measured by the failover test: <code>docker stop olympia-shard-1</code></h3>
+      <table class="stack">
+        <thead><tr><th>Operation</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Read a member on shard 1</td><td>200, served by its replica</td></tr>
+          <tr><td>Write a member on shard 1</td><td>503 + Retry-After, well under the 8 s budget</td></tr>
+          <tr><td>Write a member on another shard</td><td>200, unaffected</td></tr>
+          <tr><td><code>docker start</code> shard 1</td><td>writes succeed again; the replica reconnects within 5 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="integrity">
+  <div class="wrap">
+    <h2>Three ways to prove the data is still right</h2>
+    <div class="inv">
+      <div>
+        <h3>Hash-chained audit log</h3>
+        <p>Every action appends <code>entry_hash = SHA256(fields ‖ prev_hash)</code>. Writers now serialise on a one-row chain head (<code>FOR UPDATE</code>), so the chain stays linear across threads and processes. Before this fix, concurrent requests forked it.</p>
+        <h3>Tamper-detection triggers</h3>
+        <p>Generated triggers on every table check a per-connection secret the API sets. A write from anywhere else (a DBA console, a script) is logged. On the primary, it is also appended to the hash chain as UNAUTHORIZED. Shards log locally, and the API merges all nodes into one view.</p>
+      </div>
+      <div>
+        <h3>Anti-entropy reconciler</h3>
+        <p>It compares what the primary believes (directory, locators, map) with what each shard physically holds, and reports seven kinds of drift:</p>
+        <ul>
+          <li>misplaced rows (on a shard that doesn't own the bucket)</li>
+          <li>orphan members (shard row, no directory entry)</li>
+          <li>missing members, stale directory entries</li>
+          <li>dangling, missing and stale locators</li>
+        </ul>
+        <p>With <code>?repair=true</code> it fixes the safe cases and never touches a member whose create saga is still in flight.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt-band" id="bench">
+  <div class="wrap">
+    <h2 id="benchtitle">Benchmarks</h2>
+    <p id="benchnote" style="color:var(--mute)"></p>
+    <div class="two">
+      <div class="bench" id="fanout"></div>
+      <div class="bench" id="replica"></div>
+    </div>
+    <div class="figs" id="apifigs" style="margin-top:28px"></div>
+  </div>
+</section>
+
+<section class="band" id="bugs">
+  <div class="wrap">
+    <h2>Twelve defects found and fixed</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Bug</th><th>What went wrong</th><th>Fix</th></tr></thead>
+        <tbody id="bugrows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band alt-band" id="inventory">
+  <div class="wrap">
+    <h2>What existed before, and what this upgrade added</h2>
+    <div class="inv">
+      <div>
+        <h3>Already in the course project</h3>
+        <ul id="before"></ul>
+      </div>
+      <div>
+        <h3>Added now</h3>
+        <ul id="after"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tests">
+  <div class="wrap">
+    <h2 id="teststitle">Tests run against the live 8-node cluster</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Test</th><th>What it proves</th></tr></thead>
+        <tbody id="testrows"></tbody>
+      </table>
+    </div>
+    <p style="margin-top:14px" id="legacynote"></p>
+  </div>
+</section>
+
+<section class="band alt-band" id="resume">
+  <div class="wrap">
+    <div class="copyhead"><h2 style="margin:0">Resume bullets</h2><button id="copyres" class="alt">Copy</button></div>
+    <ul class="bul" id="bullets"></ul>
+  </div>
+</section>
+
+<section class="band" id="run">
+  <div class="wrap">
+    <div class="copyhead"><h2 style="margin:0">Run it</h2><button id="copyrun" class="alt">Copy</button></div>
+<pre id="runcode">docker compose up -d --build            # 8 MySQL nodes, bootstrap, API on :8000
+# UI:  http://127.0.0.1:8000/ui/login  (vikram_admin / admin123) -> Cluster
+cd backend && pip install -r requirements.txt
+python -m pytest tests/unit tests/integration -v
+python benchmark/cluster_benchmark.py
+docker stop olympia-shard-1             # watch reads fail over on /ui/cluster</pre>
+    <h3>Known limits</h3>
+    <p>The primary is a single coordination point: losing it stops writes and logins. Next steps would be a semi-sync replica with promotion, or Group Replication. Replica promotion for shards is manual. The rebalancer copies while holding the bucket's lock, which is fine for small buckets; very large ones would bulk-copy first and lock only for a binlog catch-up.</p>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Olympia Track · numbers measured on a local Docker cluster (laptop, 8 MySQL 8.0 containers).</div></footer>
+
+<script>
+{
+const D = /*DATA*/{"figs": [{"n": "0", "l": "failed writes out of 285 acknowledged while 6,467 rows moved to a new shard and back"}, {"n": "25%", "l": "of data moved when adding a 4th shard, versus 75% with MemberID % N"}, {"n": "~160 ms", "l": "writes to a moving bucket pause per move (up to 2.8 s while 4 writers hammer that same bucket); the other 47 buckets keep writing"}, {"n": "21", "l": "automated tests passing: unit and live-cluster integration, plus the original load-test suite"}], "moduloMoved": 75, "benchNote": "Local Docker cluster on a laptop, 40 iterations per measurement. All containers share one machine, so network round trips are near zero and Python row decoding dominates large scans (the full-member scan is slower in parallel). On real hosts, parallel fan-out gains grow with round-trip time. Raw API throughput was not the focus: one uvicorn worker on Docker Desktop tops out around 190 req/s even for a no-op endpoint.", "fanout": [{"q": "list all members (JOIN-free scan)", "serial": 44.77, "parallel": 57.74, "x": 0.78}, {"q": "per-member best metric (GROUP BY)", "serial": 67.59, "parallel": 46.47, "x": 1.45}, {"q": "active equipment totals (aggregate)", "serial": 37.31, "parallel": 15.87, "x": 2.35}], "replica": {"q": "per-member best metric (GROUP BY)", "load": "Background load: 6 CPU-bound sessions on each shard primary. No latency win here, because all eight nodes share one laptop's CPUs; on separate hosts the replicas isolate analytics from writes, and they are what keeps reads up during a primary failure", "primary50": 79.6, "primary95": 120.32, "replica50": 73.16, "replica95": 153.75}, "api": [{"n": "53.99 ms", "l": "p50 API point read (one shard, audited)"}, {"n": "24.61 ms", "l": "p50 global leaderboard (scatter-gather from replicas)"}, {"n": "311/s", "l": "durable audit-chain appends with group commit (32 threads), up from about 30/s"}], "bugs": [["Forked audit chain", "The previous hash was read without a lock (a thread lock covered only one process, and it was released before commit). Concurrent requests forked the chain, so verification reported tampering that never happened.", "Each entry is written in its own transaction serialised on an audit_chain_head row lock. Regression test: 80 concurrent requests."], ["Half-finished cross-server writes", "Member create and delete wrote the shard and the primary with ordered writes and best-effort cleanup. A crash in between left orphans or half-deleted members.", "Sagas with durable intent, completion committed atomically with the primary writes, a recovery worker, and orphan-only compensation."], ["Serialised inserts", "The id_counters row was locked FOR UPDATE inside the request transaction and held across the remote shard write.", "IDs are allocated in their own short transaction."], ["Pool exhaustion", "mysql-connector pools are capped at 32, fail instantly when empty and connect eagerly. Handlers that hold one connection and take a nested one deadlocked at about 16 concurrent requests, and the API could not boot with a shard down.", "A blocking, lazily grown pool per node, sized for concurrency × nesting depth."], ["Blocked event loop", "get_current_user was async def but ran blocking MySQL queries, so every token refresh froze all requests. Three async UI handlers did the same.", "A sync dependency on FastAPI's threadpool; the UI handlers offload with run_in_threadpool."], ["Leaked connections on disconnect", "DB dependencies were sync yield generators. FastAPI 0.110 skips their teardown when a client disconnects (CancelledError is not an Exception), so the connection stayed checked out with an open transaction and held metadata locks. Found when a DDL hung after the spike load test.", "Async dependencies whose cleanup runs in a shielded cancel scope."], ["Audit throughput ceiling", "Once the chain was made race-free, every request took a global lock plus an fsync: about 30 audited requests/s.", "Group-commit audit writer: concurrent entries share one transaction and one fsync, and callers still wait until their entry is durable (311 entries/s with 32 threads)."], ["Lost broadcast updates", "UPDATE/DELETE TeamMember WHERE TeamID = ? was sent to every shard, which is unsafe once rows can move.", "Per-member writes routed through the bucket write guard."], ["Vanishing failed-login audit", "Failed-login audit rows were written in the request transaction and rolled back with the 401.", "Audit entries commit independently."], ["Shard triggers bound to one server", "Tamper triggers on shards wrote into the auth database by name, which only worked while every database lived on one server.", "Per-node logs, merged across nodes by the API."], ["Wrong status codes", "A dead node or a bucket mid-move came back as HTTP 400 'bad input'.", "503 with Retry-After for availability errors."], ["Exposed demo and credentials", "An unauthenticated demo page could insert members, and the course database host and password were committed.", "Demo removed; all secrets come from the environment."]], "before": ["FastAPI REST API for members, teams, tournaments, events, registrations, equipment, performance logs and medical records, plus a server-rendered admin UI", "JWT access and refresh tokens with rotation, role-based access control (Admin / Coach / Player), rate-limited login", "Hash sharding of member-owned tables by MemberID % 3 on course-provided MySQL servers, with locator tables and a member directory", "Global ID allocation, coach-scoped shard pruning, serial fan-out for admin lists", "SHA-256 hash-chained audit log and generated tamper-detection triggers", "Monolith-to-shards migration tool with six verification passes", "Race-condition, ACID, failure-injection and Locust stress suites; before/after index benchmark"], "after": ["One-command 8-node cluster in Docker Compose: primary, 4 shard nodes, 3 GTID read replicas, bootstrap with bucket-routed seeding", "Directory sharding over 48 virtual buckets with a shard_map and a row-lock write guard", "Online rebalancer: per-bucket copy, checksum verify, atomic flip of map and locators, journaled write pause", "Saga coordinator with a recovery worker and crash fault injection", "Replica read routing with a lag bound, automatic read failover, per-node circuit breakers, health monitor", "Parallel scatter-gather with ownership filtering; global leaderboard and league summary served from replicas", "Anti-entropy reconciler (detect and repair), cluster-wide tamper log", "Live cluster dashboard: node health, circuits, lag, p95, an animated bucket map, rebalance controls", "Integration tests on the live cluster, unit tests, cluster benchmark, GitHub Actions CI that boots all 8 nodes", "Twelve defects fixed (see above), IITGN-specific credentials and scripts removed"], "testsTitle": "21 tests, run against the live 8-node cluster and in CI", "tests": [["test_every_member_lives_on_its_routed_shard", "Physical placement on every node matches the bucket map and the directory."], ["test_member_lifecycle_spans_three_databases", "Create, update and delete stay consistent across shard, auth and metadata; children cascade."], ["test_duplicate_email_is_rejected_globally", "Uniqueness holds across shards with no half-written rows."], ["test_requested_duplicate_id_never_deletes_existing_member", "Saga compensation only removes orphans."], ["test_scatter_gather_leaderboard_matches_brute_force", "Merging per-shard top-N equals the brute-force global answer."], ["test_saga_recovers_crash_between_shard_and_primary_commit", "Injected crash → orphan detected → recovery compensates → reconcile clean."], ["test_audit_chain_stays_linear_under_concurrency", "80 concurrent audited requests; the chain still verifies."], ["test_direct_shard_write_is_detected", "Writes that bypass the API on a shard or the primary are caught; the chain stays valid."], ["test_online_rebalance_under_write_load", "3 → 4 → 3 shards with 4 writers aimed at the moving buckets: zero failures, every acknowledged write readable."], ["test_reads_fail_over_to_replica_and_writes_fail_fast", "docker stop a shard: replica serves reads, writes get 503 fast, other shards fine, recovery after restart."], ["tests/unit (7)", "Planner moves exactly 12 buckets for 3 → 4; layout equals legacy % 3; circuit-breaker state machine; ownership SQL."]], "legacyNote": "The original suite also runs against the new cluster: all 3 race-condition tests, all 5 ACID tests and all 3 failure-injection tests pass, and post-stress ACID checks pass. Its latency targets for the Locust stress profiles were written for a 20-member dataset on native MySQL. With 100Ã— the data, unpaginated list endpoints and Docker Desktop on one laptop, those latency targets are not met.", "bullets": ["Built a horizontally sharded sports-league backend (FastAPI, MySQL 8) on an 8-node Docker cluster (primary, 4 shards, 3 GTID replicas) using directory sharding over 48 virtual buckets; adding a node moves 25% of the data instead of 75% with modulo hashing.", "Designed an online rebalancer that moves buckets while the API takes writes (row-lock write guard, checksum-verified copy, atomic map and locator flip): scaled 3 → 4 → 3 shards with 0 failed writes out of 285 concurrent writes aimed at the moving buckets and a write pause of about 160 ms per bucket.", "Implemented sagas for writes that span servers, with durable intent, atomic completion, a compare-and-set recovery worker and orphan-only compensation, and proved crash recovery with fault injection between commits.", "Added replica read routing with a lag bound, automatic read failover and per-node circuit breakers; with a shard primary killed, its reads stay available and its writes fail fast with 503. Parallel scatter-gather cut aggregate fan-out latency by up to 2.35×.", "Found and fixed 12 defects, including a race that forked the tamper-evident audit hash chain, a connection-pool deadlock under about 16 concurrent requests, connections leaked on client disconnect, and event-loop blocking in authentication; added group commit to lift audit throughput about 10×.", "Wrote 21 automated tests (live-cluster integration, unit, load and ACID suites) and a GitHub Actions pipeline that boots all 8 MySQL nodes and runs the rebalance and failover tests on every push."]};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const col = s => `var(--s${s})`;
+
+// ---- interactive bucket map ----
+const N = 48;
+const base = Array.from({length: N}, (_, b) => b % 3);
+const scaled = base.slice();
+let moved = new Set();
+{ const quota = 12, keep = {0: 0, 1: 0, 2: 0};
+  for (let b = 0; b < N; b++) { const o = base[b]; if (keep[o] < quota) keep[o]++; else { scaled[b] = 3; moved.add(b); } } }
+let map = base.slice(), hit = null;
+function draw() {
+  $("grid").innerHTML = map.map((s, b) => `<div class="b ${b === hit ? "hit" : ""} ${map === scaled && moved.has(b) ? "moved" : ""}" style="background:${col(s)}" title="bucket ${b} → shard ${s}">${b}</div>`).join("");
+  const counts = [0, 1, 2, 3].map(s => map.filter(x => x === s).length);
+  $("dist").innerHTML = counts.map((c, s) => `<div class="row"><span>shard ${s}</span><div class="bar" style="width:${c / 16 * 100}%;background:${col(s)}"></div><span>${c}</span></div>`).join("");
+}
+function route() {
+  const id = Math.max(1, parseInt($("mid").value || "1", 10));
+  hit = id % N;
+  $("out").innerHTML = `bucket = ${id} % 48 = <b>${hit}</b> → shard_map[${hit}] = <b>shard ${map[hit]}</b>. The write locks that map row, then writes shard ${map[hit]}.`;
+  draw();
+}
+$("route").addEventListener("click", route);
+$("mid").addEventListener("keydown", e => { if (e.key === "Enter") route(); });
+$("scale").addEventListener("click", () => { map = scaled; route(); $("out").innerHTML += ` Scale-out moved <b>12 of 48</b> buckets (outlined), all to shard 3. Nothing else moved.`; });
+$("reset").addEventListener("click", () => { map = base; route(); });
+route();
+
+// ---- headline figures ----
+$("figs").innerHTML = D.figs.map(f => `<div class="fig"><div class="n">${esc(f.n)}</div><div class="l">${esc(f.l)}</div></div>`).join("");
+
+// ---- modulo vs buckets ----
+$("movebars").innerHTML = [["MemberID % N, 3 → 4", D.moduloMoved, "var(--mute)"], ["48 buckets, 3 → 4", 25, "var(--red)"]].map(([l, v, c]) =>
+  `<div><div class="q">${esc(l)}</div><div class="pair"><span>rows moved</span><div class="bar" style="width:${v}%;background:${c}"></div><span>${v}%</span></div></div>`).join("");
+
+// ---- benchmarks ----
+$("benchnote").textContent = D.benchNote;
+const maxF = Math.max(...D.fanout.map(r => r.serial));
+$("fanout").innerHTML = `<h3 style="margin-top:0">Parallel vs serial scatter-gather (p50)</h3>` + D.fanout.map(r =>
+  `<div><div class="q">${esc(r.q)} · <b>${esc(r.x)}× faster</b></div>
+   <div class="pair"><span>serial</span><div class="bar" style="width:${r.serial / maxF * 100}%;background:var(--mute)"></div><span>${r.serial} ms</span></div>
+   <div class="pair"><span>parallel</span><div class="bar" style="width:${r.parallel / maxF * 100}%;background:var(--blue)"></div><span>${r.parallel} ms</span></div></div>`).join("");
+const R = D.replica, maxR = Math.max(R.primary95, R.replica95);
+$("replica").innerHTML = `<h3 style="margin-top:0">Analytics reads while the primaries are busy</h3>
+  <div class="q">${esc(R.q)}</div>
+  ${[["primaries", R.primary50, R.primary95, "var(--mute)"], ["replicas", R.replica50, R.replica95, "var(--blue)"]].map(([l, a, b, c]) =>
+    `<div class="pair"><span>${l} p95</span><div class="bar" style="width:${b / maxR * 100}%;background:${c}"></div><span>${b} ms</span></div>`).join("")}
+  <p style="font-size:15px;color:var(--mute);margin-top:8px">p50: primaries ${R.primary50} ms, replicas ${R.replica50} ms. ${esc(R.load)}.</p>`;
+$("apifigs").innerHTML = D.api.map(f => `<div class="fig"><div class="n" style="color:var(--blue)">${esc(f.n)}</div><div class="l">${esc(f.l)}</div></div>`).join("");
+
+// ---- tables & lists ----
+$("bugrows").innerHTML = D.bugs.map(b => `<tr><td><b>${esc(b[0])}</b></td><td>${esc(b[1])}</td><td>${esc(b[2])}</td></tr>`).join("");
+$("before").innerHTML = D.before.map(x => `<li>${esc(x)}</li>`).join("");
+$("after").innerHTML = D.after.map(x => `<li>${esc(x)}</li>`).join("");
+$("testrows").innerHTML = D.tests.map(t => `<tr><td><code>${esc(t[0])}</code></td><td>${esc(t[1])}</td></tr>`).join("");
+$("teststitle").textContent = D.testsTitle;
+$("legacynote").textContent = D.legacyNote;
+$("bullets").innerHTML = D.bullets.map(x => `<li>${esc(x)}</li>`).join("");
+
+function copy(btn, text) {
+  navigator.clipboard.writeText(text).then(() => { btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy", 1500); }, () => { btn.textContent = "Select and copy"; });
+}
+$("copyres").addEventListener("click", e => copy(e.currentTarget, D.bullets.map(b => "• " + b).join("\n")));
+$("copyrun").addEventListener("click", e => copy(e.currentTarget, $("runcode").textContent));
+}
+</script>
+</body>
+</html>

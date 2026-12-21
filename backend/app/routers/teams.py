@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.auth.dependencies import get_current_user, require_admin_or_coach
-from app.database import get_auth_db, get_track_db, shard_cursor
+from app.database import get_auth_db, get_track_db
 from app.services.audit import write_audit_log
 from app.services.sharding import (
     MEMBER_DIRECTORY_TABLE,
@@ -16,10 +16,13 @@ from app.services.sharding import (
     get_member_directory_rows,
     group_member_ids_by_shard,
     list_team_roster,
+    parallel_map,
+    query_shard_all,
+    shard_write,
     shard_ids,
     stringify_dates,
 )
-from app.services.validation import humanize_db_error, parse_iso_date
+from app.services.validation import db_http_error, humanize_db_error, parse_iso_date
 
 router = APIRouter()
 
@@ -129,24 +132,20 @@ def _validate_team_members(track_db, member_ids: list[int], captain_id: Optional
 
 
 def _existing_team_members(track_db, team_id: int) -> dict[int, dict]:
+    sql = "SELECT MemberID, JoinDate, Position, IsCaptain FROM TeamMember WHERE TeamID = %s"
+    per_shard = parallel_map(lambda shard_id: query_shard_all(shard_id, sql, (team_id,)), shard_ids())
     existing: dict[int, dict] = {}
-    for shard_id in shard_ids():
-        with shard_cursor(shard_id) as (_, shard_db):
-            shard_db.execute(
-                """
-            SELECT MemberID, JoinDate, Position, IsCaptain
-            FROM TeamMember
-            WHERE TeamID = %s
-            """,
-                (team_id,),
-            )
-            rows = shard_db.fetchall()
+    for shard_id, rows in per_shard.items():
         for row in rows:
             row["shard_id"] = shard_id
             existing[row["MemberID"]] = row
     return existing
 
 
+# Every TeamMember write is routed per member through the bucket write guard,
+# instead of "UPDATE ... WHERE TeamID = ?" broadcast to all shards: a
+# broadcast write could hit a bucket mid-migration on its old owner and be
+# lost when the rebalancer flips it to the new owner.
 def _sync_team_members(
     track_db,
     team_id: int,
@@ -155,71 +154,39 @@ def _sync_team_members(
     join_date: str,
 ) -> None:
     existing_rows = _existing_team_members(track_db, team_id)
-    member_ids = _extract_member_ids(members)
-    target_member_ids = set(member_ids)
+    target_member_ids = set(_extract_member_ids(members))
 
-    for member_id, row in existing_rows.items():
-        if member_id in target_member_ids:
-            continue
-        with shard_cursor(row["shard_id"]) as (_, shard_db):
-            shard_db.execute(
-                "DELETE FROM TeamMember WHERE TeamID = %s AND MemberID = %s",
-                (team_id, member_id),
-            )
-
-    for entry in members:
-        shard_id = compute_shard_id(entry.member_id)
-        position = entry.position.strip() if entry.position else None
-        is_captain = entry.member_id == captain_id
-        existing_row = existing_rows.get(entry.member_id)
-
-        if existing_row and existing_row["shard_id"] != shard_id:
-            with shard_cursor(existing_row["shard_id"]) as (_, shard_db):
+    for member_id in existing_rows:
+        if member_id not in target_member_ids:
+            with shard_write(member_id) as (_, _, shard_db, _):
                 shard_db.execute(
                     "DELETE FROM TeamMember WHERE TeamID = %s AND MemberID = %s",
-                    (team_id, entry.member_id),
+                    (team_id, member_id),
                 )
-            existing_row = None
 
-        if existing_row:
-            with shard_cursor(shard_id) as (_, shard_db):
-                shard_db.execute(
-                    """
-                UPDATE TeamMember
-                SET Position = %s, IsCaptain = %s
-                WHERE TeamID = %s AND MemberID = %s
-                """,
-                    (position, is_captain, team_id, entry.member_id),
-                )
-            continue
-
-        with shard_cursor(shard_id) as (_, shard_db):
+    for entry in members:
+        position = entry.position.strip() if entry.position else None
+        is_captain = entry.member_id == captain_id
+        with shard_write(entry.member_id) as (_, _, shard_db, _):
             shard_db.execute(
                 """
-            INSERT INTO TeamMember
-                (TeamID, MemberID, JoinDate, Position, IsCaptain)
-            VALUES (%s, %s, %s, %s, %s)
-            """,
+                INSERT INTO TeamMember (TeamID, MemberID, JoinDate, Position, IsCaptain)
+                VALUES (%s, %s, %s, %s, %s)
+                ON DUPLICATE KEY UPDATE Position = VALUES(Position), IsCaptain = VALUES(IsCaptain)
+                """,
                 (team_id, entry.member_id, join_date, position, is_captain),
             )
 
 
 def _update_captain_flags(track_db, team_id: int, captain_id: Optional[int]) -> None:
-    for shard_id in shard_ids():
-        with shard_cursor(shard_id) as (_, shard_db):
+    for member_id, row in _existing_team_members(track_db, team_id).items():
+        should_be_captain = member_id == captain_id
+        if bool(row["IsCaptain"]) == should_be_captain:
+            continue
+        with shard_write(member_id) as (_, _, shard_db, _):
             shard_db.execute(
-                "UPDATE TeamMember SET IsCaptain = FALSE WHERE TeamID = %s",
-                (team_id,),
-            )
-    if captain_id is not None:
-        with shard_cursor(compute_shard_id(captain_id)) as (_, shard_db):
-            shard_db.execute(
-                """
-            UPDATE TeamMember
-            SET IsCaptain = TRUE
-            WHERE TeamID = %s AND MemberID = %s
-            """,
-                (team_id, captain_id),
+                "UPDATE TeamMember SET IsCaptain = %s WHERE TeamID = %s AND MemberID = %s",
+                (should_be_captain, team_id, member_id),
             )
 
 
@@ -365,7 +332,7 @@ def create_team(
             {"error": str(exc)},
             ip,
         )
-        raise HTTPException(status_code=400, detail=humanize_db_error(exc)) from exc
+        raise db_http_error(exc) from exc
 
     write_audit_log(
         auth_db,
@@ -454,7 +421,7 @@ def update_team(
         elif "captain_id" in fields:
             _update_captain_flags(track_db, team_id, fields["captain_id"])
     except Exception as exc:
-        raise HTTPException(status_code=400, detail=humanize_db_error(exc)) from exc
+        raise db_http_error(exc) from exc
 
     write_audit_log(
         auth_db,
@@ -491,9 +458,9 @@ def delete_team(
         raise HTTPException(status_code=403, detail="Coach can only delete their own teams")
 
     attach_debug_headers(request, fanout=shard_ids())
-    for shard_id in shard_ids():
-        with shard_cursor(shard_id) as (_, shard_db):
-            shard_db.execute("DELETE FROM TeamMember WHERE TeamID = %s", (team_id,))
+    for member_id in _existing_team_members(track_db, team_id):
+        with shard_write(member_id) as (_, _, shard_db, _):
+            shard_db.execute("DELETE FROM TeamMember WHERE TeamID = %s AND MemberID = %s", (team_id, member_id))
     track_db.execute("DELETE FROM Team WHERE TeamID = %s", (team_id,))
     write_audit_log(
         auth_db,

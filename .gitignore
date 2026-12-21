@@ -26,3 +26,9 @@ htmlcov/
 # Claude / codex scratch
 .claude/
 .codex/
+
+# course hand-outs (not part of the project)
+*.pdf
+
+# local env
+backend/.env

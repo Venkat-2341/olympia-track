@@ -6,6 +6,7 @@ from app.database import get_auth_db, get_track_db
 from app.services.audit import write_audit_log
 from app.services.id_generation import insert_with_generated_id
 from app.services.validation import (
+    db_http_error,
     humanize_db_error,
     parse_iso_date,
     parse_iso_time,
@@ -276,7 +277,7 @@ def update_event(
         track_db.execute(f"UPDATE Event SET {set_clause} WHERE EventID=%s",
                          list(fields.values()) + [event_id])
     except Exception as exc:
-        raise HTTPException(status_code=400, detail=humanize_db_error(exc)) from exc
+        raise db_http_error(exc) from exc
     write_audit_log(auth_db, current_user["user_id"], current_user["username"],
                     "UPDATE", "Event", str(event_id), "SUCCESS", fields, ip)
     return {"success": True, "message": "Event updated"}
@@ -346,7 +347,7 @@ def update_participation(
     except Exception as exc:
         write_audit_log(auth_db, current_user["user_id"], current_user["username"],
                         "UPDATE", "Participation", f"{event_id}-{team_id}", "FAILURE", {"error": str(exc)}, ip)
-        raise HTTPException(status_code=400, detail=humanize_db_error(exc)) from exc
+        raise db_http_error(exc) from exc
     
     write_audit_log(auth_db, current_user["user_id"], current_user["username"],
                     "UPDATE", "Participation", f"{event_id}-{team_id}", "SUCCESS", fields, ip)

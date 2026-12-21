@@ -1,235 +1,148 @@
 # Olympia Track
 
-A horizontally-sharded backend for a sports league management system — a
-FastAPI + MySQL service that shards member-owned data across three databases,
-authenticates with rotating JWTs, and ships with a tamper-evident audit log,
-a zero-downtime monolith-to-shard migration tool, and a full ACID / race /
-stress test suite.
+A horizontally sharded backend for a sports-league management system: FastAPI on an
+**8-node MySQL cluster** (primary, 4 shard nodes, 3 GTID read replicas) that you start with one
+command. Data lives on separate servers, so everything that makes distributed databases hard had
+to be solved for real: routing, cross-server atomicity, online resharding, replica lag, node
+failure, and proving the data is still consistent afterwards.
 
-Built as a deep dive into the problems you actually hit when you outgrow a
-single database: request routing, cross-shard invariants, fan-out reads,
-global ID allocation, and verifying correctness under concurrency.
+```bash
+docker compose up -d --build      # cluster + bootstrap + API on :8000
+open http://127.0.0.1:8000/ui/login   # vikram_admin / admin123  ->  Cluster
+```
 
 ## Highlights
 
-- **Hash-based horizontal sharding.** Member-owned tables (`Member`,
-  `TeamMember`, `PerformanceLog`, `MedicalRecord`, `EquipmentIssue`) are
-  partitioned across three MySQL databases by `MemberID % 3`. Global
-  coordination tables (`Tournament`, `Team`, `Equipment`, …) stay on a central
-  metadata DB.
-- **Shard-aware query router.** Single-member reads hit exactly one shard.
-  Lookups by record ID (log / issue / record) resolve through **locator
-  tables** on the metadata DB, then jump directly to the owning shard.
-  Admin-scoped list endpoints fan out to every shard and merge results in the
-  service layer.
-- **Global ID allocation.** `MemberID`, `LogID`, `RecordID`, and `IssueID` are
-  handed out from a centralized `id_counters` table so locators remain unique
-  across the topology and shards never collide on `MAX(id)+1`.
-- **Zero-downtime migration tool.** [`migrate_to_member_shards.py`](backend/sql/migrate_to_member_shards.py)
-  copies a monolithic dataset into shards, populates locator / directory
-  tables, and runs six verification passes (row counts, placement, uniqueness,
-  locator integrity, directory sync, post-archive invariants) before archiving
-  the legacy tables.
-- **JWT auth with refresh rotation.** Separate short-lived access tokens and
-  long-lived refresh tokens, per-session revocation via the `sessions` table,
-  and automatic silent refresh via an HTTP middleware.
-- **Role-based access control.** Admin / Coach / Player roles enforced at the
-  dependency layer, with coach-scoped list endpoints resolving the managed
-  member set before deciding which shards to query.
-- **Tamper-evident audit log.** Every write produces a SHA-256 hash-chained
-  audit entry (`prev_hash` → `entry_hash`) that can be re-verified end-to-end
-  via [`verify_audit_chain()`](backend/app/services/audit.py).
-- **DB-level tamper detection.** Triggers on every sharded table check an
-  `@api_context` session variable and log out-of-band modifications to a
-  `direct_modification_log` — so even a DBA poking the DB directly leaves a
-  trail. The trigger SQL is generated programmatically from
-  [`generate_tamper_triggers.py`](backend/sql/generate_tamper_triggers.py).
-- **Full correctness & load test suite.** Dedicated tests for ACID
-  (cross-DB atomicity, isolation, durability), race conditions, stress
-  (Locust-driven ramp), and failure injection — plus a consistency verifier
-  that cross-checks shard placement, uniqueness, and invariants against the
-  metadata DB.
-- **Before/after benchmarks.** Shard-aware SQL workloads run against both the
-  monolithic baseline and the sharded topology, with generated reports and
-  `EXPLAIN` traces under [`backend/benchmark/results/`](backend/benchmark/results/).
+- **Directory sharding over 48 virtual buckets.** `bucket = MemberID % 48`; a `shard_map` table
+  on the primary assigns buckets to nodes. Going from 3 to 4 shards moves exactly 25% of the data
+  instead of reshuffling about 75% as `MemberID % N` would. The initial layout matches the original
+  `MemberID % 3`.
+- **Online rebalancing with zero failed writes.** Buckets move one at a time: lock the bucket's
+  map row, copy, verify with per-table checksums, then atomically flip the map and all locators. A
+  write guard (`FOR SHARE` on the map row) means writes to a moving bucket wait briefly and land
+  on the new owner, while the other 47 buckets are never blocked. Tested by scaling 3 → 4 → 3
+  shards while concurrent writers target exactly the buckets being moved.
+- **Sagas for cross-server writes.** Member and child-record creation span a shard and the
+  primary. Intent is logged first; the primary commit and saga completion are one transaction.
+  A recovery worker uses compare-and-set claiming so it can never race a slow request.
+  Compensation only deletes true orphans. Crash recovery is tested with fault injection between
+  the two commits.
+- **Read replicas and failover.** Each shard has a GTID async replica. Analytics fan-out reads
+  go to replicas when lag ≤ 2 s. If a shard primary dies, its reads fail over to the replica,
+  writes fail fast with 503, and the other shards are unaffected.
+- **Per-node circuit breakers and health monitor.** CLOSED/OPEN/HALF_OPEN breakers in front of
+  every node, a background prober (latency, replica lag, replication threads), and a custom
+  blocking connection pool.
+- **Parallel scatter-gather.** Cross-shard queries run concurrently and merge in the service
+  layer, for example a global leaderboard built from per-shard top-N. Ownership filtering keeps
+  aggregates exact even while a bucket temporarily exists on two nodes.
+- **Anti-entropy reconciler.** Cross-checks the primary's directory and locators against what
+  every shard actually holds (misplaced, orphan, missing, stale, dangling) and repairs the safe
+  cases.
+- **Tamper-evident audit trail.** SHA-256 hash-chained audit log, made safe under concurrency
+  (chain-head row lock). Generated triggers on every table catch writes that bypass the API, on
+  the primary and on every shard.
+- **Live cluster dashboard** (`/ui/cluster`): node health, circuit states, replica lag, p95 per
+  node, the 48-bucket map animating during a rebalance, per-shard row counts, routing counters
+  and an event feed.
+- **CI**: GitHub Actions boots the full 8-node cluster, runs the integration suite (including
+  rebalance and failover) and publishes the benchmark to the job summary.
 
 ## Architecture
 
 ```
-                          ┌──────────────────┐
-                          │     FastAPI      │
-                          │  app (routers)   │
-                          └────────┬─────────┘
-                                   │
-                   ┌───────────────┴────────────────┐
-                   │       shard query router       │
-                   │  (compute_shard_id, locators,  │
-                   │      fan-out & merge-sort)     │
-                   └───┬────────────┬────────────┬──┘
-                       │            │            │
-             ┌─────────▼─┐    ┌─────▼─────┐    ┌─▼─────────┐
-             │  shard 0  │    │  shard 1  │    │  shard 2  │
-             │ Member,   │    │ Member,   │    │ Member,   │
-             │ TeamMbr,  │    │ TeamMbr,  │    │ TeamMbr,  │
-             │ PerfLog,  │    │ PerfLog,  │    │ PerfLog,  │
-             │ MedRec,   │    │ MedRec,   │    │ MedRec,   │
-             │ EqIssue   │    │ EqIssue   │    │ EqIssue   │
-             └───────────┘    └───────────┘    └───────────┘
-                       │            │            │
-                       └──────┬─────┴─────┬──────┘
-                              │           │
-                        ┌─────▼───────────▼──────┐
-                        │     olympia_track      │
-                        │  (metadata + globals)  │
-                        │  Sport, Venue, Team,   │
-                        │  Tournament, Event,    │
-                        │  Equipment, locators,  │
-                        │  member_directory,     │
-                        │  id_counters           │
-                        └────────────────────────┘
-
-                        ┌────────────────────────┐
-                        │      olympia_auth      │
-                        │  users, sessions,      │
-                        │  audit_log (hash       │
-                        │  chained)              │
-                        └────────────────────────┘
+                      FastAPI  (RBAC · JWT refresh rotation · audit)
+                                         |
+            shard router: bucket map · write guard · scatter-gather · sagas
+            per-node pools + circuit breakers · replica routing · monitor
+                                         |
+   +----------------+-----------+-----------+-----------+------------------+
+   |                |           |           |           |                  |
+ primary :3310   shard-0      shard-1     shard-2     shard-3 :3311
+ auth + metadata  :3307        :3308       :3309      (spare, receives buckets
+ shard_map           |            |           |         on scale-out)
+ saga_log       replica:3317 replica:3318 replica:3319
 ```
 
-Each shard has its own `mysql.connector` pool; the router picks the pool by
-computing `MemberID % SHARD_COUNT` and hands back a cursor. Setting
-`SHARD_DEBUG=true` surfaces routing decisions to the client via
-`X-Shard-Target` / `X-Shard-Fanout` response headers — handy for watching the
-router in action from curl.
-
-See [backend/docs/ARCHITECTURE.md](backend/docs/ARCHITECTURE.md) for the full
-design write-up (shard key choice, trade-offs, CAP notes, limitations).
-
-## Tech Stack
-
-- **API:** FastAPI, Uvicorn, Jinja2 (server-rendered admin UI)
-- **Database:** MySQL 8 with `mysql-connector-python` connection pooling
-- **Auth:** PyJWT, bcrypt, HTTP-only cookies with refresh rotation
-- **Rate limiting:** slowapi
-- **Load & correctness testing:** Locust, custom ACID / race / failure harnesses
-- **Benchmarking:** Python + direct SQL with `EXPLAIN` capture
-
-## Quick Start
-
-```bash
-# 1. install dependencies
-pip install -r backend/requirements.txt
-
-# 2. configure environment
-cp backend/.env.example backend/.env
-# edit backend/.env — set DB credentials, JWT_SECRET, API_CONTEXT_SECRET
-
-# 3. bootstrap the sharded schema
-cd backend
-mysql -u root -p < sql/00_admin_prereqs.sql   # one-time admin setup
-python sql/generate_tamper_triggers.py
-mysql -u olympia_app -p < sql/01_core_tables.sql
-mysql -u olympia_app -p < sql/02_project_tables.sql
-mysql -u olympia_app -p < sql/03_seed_users.sql
-mysql -u olympia_app -p < sql/04_tournament_registration.sql
-mysql -u olympia_app -p < sql/05_indexes.sql
-mysql -u olympia_app -p < sql/06_tamper_detection.sql
-
-# 4. run the API
-uvicorn app.main:app --reload --port 8000
-```
-
-Then:
-
-```bash
-curl http://127.0.0.1:8000/health
-# { "olympia_auth": "ok", "olympia_track": "ok",
-#   "olympia_track_shard_0": "ok", "olympia_track_shard_1": "ok",
-#   "olympia_track_shard_2": "ok" }
-```
-
-Full walkthrough — migration from a monolith, demo requests showing shard
-routing headers, benchmark pipeline, load tests — lives in
-[backend/docs/TESTING.md](backend/docs/TESTING.md).
-
-## Project Structure
-
-```
-.
-├── Olympia.sql               # original monolithic schema (pre-sharding baseline)
-├── README.md
-└── backend/
-    ├── app/
-    │   ├── main.py           # FastAPI entrypoint + shard debug middleware
-    │   ├── config.py         # shard topology, pool sizes, JWT config
-    │   ├── database.py       # per-shard connection pools + cursor helpers
-    │   ├── auth/             # JWT handler, refresh cookie middleware, deps
-    │   ├── middleware/       # automatic refresh-token rotation
-    │   ├── routers/          # REST endpoints (members, teams, events, …)
-    │   ├── services/
-    │   │   ├── sharding.py   # shard router, fan-out, locator lookups
-    │   │   ├── audit.py      # hash-chained audit log + verifier
-    │   │   ├── id_generation.py  # global ID allocator
-    │   │   ├── rbac.py       # role-based access checks
-    │   │   └── validation.py # input normalization & DB-error humanization
-    │   └── ui/               # server-rendered admin dashboard
-    ├── sql/
-    │   ├── 01_core_tables.sql        # auth DB: users, sessions, audit_log
-    │   ├── 02_project_tables.sql     # metadata + shard tables
-    │   ├── 03_seed_users.sql
-    │   ├── 04_tournament_registration.sql
-    │   ├── 05_indexes.sql
-    │   ├── 06_tamper_detection.sql   # generated — ~4.5k lines of triggers
-    │   ├── generate_tamper_triggers.py
-    │   └── migrate_to_member_shards.py   # monolith → shard migration + verify
-    ├── benchmark/            # before/after shard-aware benchmarks + reports
-    ├── loadtest/             # ACID, race, stress, failure suites + verifier
-    │   ├── test_acid.py
-    │   ├── test_race_conditions.py
-    │   ├── test_stress.py
-    │   ├── test_failure.py
-    │   ├── verify.py         # cross-shard consistency verifier
-    │   └── run_all.py        # runs every suite and writes a single report
-    ├── docs/
-    │   ├── ARCHITECTURE.md   # sharding design, trade-offs, CAP notes
-    │   └── TESTING.md        # full bootstrap / migration / benchmark / load-test guide
-    └── requirements.txt
-```
-
-## Selected Implementation Notes
-
-- **Fan-out queries.** Admin-wide list endpoints iterate every shard pool,
-  merge rows, and sort in the service layer. Coach-scoped list endpoints first
-  resolve the set of managed `MemberID`s via a fan-out on the metadata `Team`
-  table, then group those IDs by shard and query only the required subset —
-  so a coach with members on two shards never touches the third.
-- **Cross-DB atomicity.** Creating a member writes a `users` row
-  (`olympia_auth`), a shard `Member` row, and a `member_directory` row
-  (`olympia_track`). Because these live on distinct databases, the code
-  coordinates them via ordering + rollback on the auth path; the
-  [`test_atomicity_cross_db`](backend/loadtest/test_acid.py) test exercises
-  the failure mode where a duplicate username must not leave an orphaned
-  `Member` row.
-- **Tamper-evident audit log.** Each `audit_log` row carries
-  `prev_hash = SHA256(previous row)` and `entry_hash = SHA256(this row ||
-  prev_hash)`, re-verifiable end-to-end by
-  [`verify_audit_chain()`](backend/app/services/audit.py). Any direct DB edit
-  by a DBA breaks the chain and is caught by the verifier.
-- **DB-level tamper detection.** Every write from the API layer executes
-  `SET @api_context = <shared secret>`. Table triggers check this variable on
-  `INSERT` / `UPDATE` / `DELETE` — writes without the correct context are
-  logged to `direct_modification_log` in `olympia_auth`. The trigger SQL is
-  code-generated so adding a sharded table is a one-line change.
-- **Connection pooling.** Each shard has its own pool sized from
-  `DB_POOL_SIZE`, so a slow shard can't starve connections on the others.
-- **Rate limiting.** `slowapi` protects auth endpoints from credential
-  stuffing; the rest of the API runs without artificial throttling.
+Details: [backend/docs/ARCHITECTURE.md](backend/docs/ARCHITECTURE.md) covers the write guard,
+the rebalance protocol, the saga state machine, failover semantics, CAP notes and limitations.
 
 ## Results
 
-- Load tests run up to 200 concurrent users (ramp profile) — reports live in
-  [backend/loadtest/results/](backend/loadtest/results/).
-- Before/after benchmark reports with `EXPLAIN` traces under
-  [backend/benchmark/results/](backend/benchmark/results/).
-- `loadtest/run_all.py` produces a single summary report covering race
-  conditions, ACID, failure injection, stress, and consistency checks.
+Measured on the local docker cluster (laptop). Reproduce with
+`python backend/benchmark/cluster_benchmark.py`. Full report:
+[backend/benchmark/results/cluster_benchmark.md](backend/benchmark/results/cluster_benchmark.md).
+
+| What | Result |
+|---|---|
+| Online rebalance 3 → 4 → 3 shards under concurrent writes to the moving buckets | **0 failed** of 285 acknowledged writes, 6,467 rows moved, reconcile clean |
+| Write pause per bucket move | ~160 ms idle (copy + checksum verify + flip); up to 2.8 s with 4 writers hammering that bucket; other buckets unaffected |
+| Data moved when adding a 4th node | 25% (12 of 48 buckets) vs 75% with `MemberID % N` |
+| Fan-out: list all members (JOIN-free scan) | serial p50 44.77 ms → parallel 57.74 ms (**0.78×**) |
+| Fan-out: per-member best metric (GROUP BY) | serial p50 67.59 ms → parallel 46.47 ms (**1.45×**) |
+| Fan-out: active equipment totals (aggregate) | serial p50 37.31 ms → parallel 15.87 ms (**2.35×**) |
+| Analytics fan-out with shard primaries CPU-loaded | p95 120.32 ms on primaries vs 153.75 ms on replicas: no latency win on one laptop, because every node shares the same CPUs; replicas are there for isolation and failover |
+| Shard failover (`docker stop` a shard primary) | reads keep working from the replica; writes to that shard 503 fast; other shards unaffected |
+| Audit log group commit | ~30 → 311 audited entries/s (32 threads), still synchronous and durable |
+| API point read (audited, one shard) | p50 53.99 ms. Raw throughput was not the focus: one uvicorn worker on Docker Desktop tops out around 190 req/s even for a no-op endpoint |
+| Tests | 21 passing: 7 unit + 14 live-cluster integration, plus the original race/ACID/failure suite |
+
+## Bugs found and fixed
+
+| Bug | Impact | Fix |
+|---|---|---|
+| Audit hash chain read the previous hash without a lock (a `threading.Lock` only covered one process, and the row committed after the lock was released) | concurrent requests forked the chain, so `verify-audit` reported tampering that never happened | per-entry transaction serialised on an `audit_chain_head` row lock; regression test with 80 concurrent requests |
+| Cross-server member create/delete used ordered writes with best-effort cleanup | a crash between servers left orphan rows or half-deleted members | sagas with durable intent, atomic completion, recovery worker, orphan-only compensation |
+| `id_counters` row locked `FOR UPDATE` inside the request transaction, held across the remote shard write | every insert of an entity serialised for the whole request | ID allocated in its own short transaction |
+| mysql-connector pools: hard cap of 32, raise immediately when empty, eager connect | "pool exhausted" errors at about 16 concurrent requests (nested connection use); API could not boot with a shard down | blocking, lazily grown `NodePool` sized for concurrency × nesting depth |
+| `get_current_user` was `async def` but ran blocking MySQL queries | token refresh stalled the event loop for every request | sync dependency, run in the threadpool; same fix for three async UI handlers |
+| Broadcast writes (`UPDATE TeamMember ... WHERE TeamID=?` on every shard) | unsafe with any data movement (lost updates) | per-member routed writes through the write guard |
+| Failed-login audit entries written in the request transaction | rolled back together with the 401, so brute-force attempts left no trace | audit entries commit independently |
+| DB dependencies were sync `yield` generators; FastAPI 0.110 skips their teardown when a client disconnects (`CancelledError` is not an `Exception`) | connection leaked with an open transaction, holding metadata locks (found when a DDL hung after the spike load test) | async dependencies whose cleanup runs in a shielded cancel scope |
+| Every request appends to the audit chain under a global lock with one fsync each (after fixing the race) | API capped at about 30 audited requests/s | group-commit audit writer: concurrent entries share one transaction and one fsync; callers still wait for durability (311 entries/s with 32 threads) |
+| Shard tamper triggers wrote to the auth DB by name | only worked when all DBs shared one server | per-node logs merged by the API |
+| Availability errors mapped to HTTP 400 | clients could not tell "bad input" from "retry later" | 503 + `Retry-After` for node-down / bucket-moving |
+| Unauthenticated shard demo page could insert members; course DB host and credentials committed | security | removed; secrets come from env |
+
+## Tech stack
+
+FastAPI · MySQL 8 (GTID replication, triggers, row locks) · mysql-connector-python · PyJWT ·
+bcrypt · slowapi · Jinja2/Tabler UI · Docker Compose · pytest · Locust · GitHub Actions
+
+## Project layout
+
+```
+docker-compose.yml                 8 MySQL nodes + bootstrap + API (+ phpMyAdmin profile)
+.github/workflows/ci.yml           boots the cluster, runs integration tests + benchmark
+backend/
+  app/
+    config.py                      topology (nodes, replicas, buckets) and tuning knobs
+    database.py                    NodePool, circuit-breaker aware cursors, replica routing
+    services/
+      topology.py                  bucket map cache + write guard
+      sharding.py                  router, parallel scatter-gather, ownership filtering
+      rebalancer.py                online bucket mover
+      saga.py, member_lifecycle.py cross-server write sagas + recovery
+      reconciler.py                anti-entropy checker / repairer
+      resilience.py, monitor.py    circuit breakers, metrics, health prober
+      audit.py                     hash-chained audit log
+    routers/                       REST API (members, teams, events, ... cluster, analytics)
+    templates/cluster/             live cluster dashboard, leaderboard
+  scripts/bootstrap_cluster.py     replication setup, schema, bucket-routed seeding, triggers
+  sql/cluster/                     primary + shard schemas
+  sql/legacy/                      original single-server schema + monolith→shards migration tool
+  tests/integration/               live-cluster tests (routing, sagas, rebalance, failover, ...)
+  loadtest/                        race / ACID / failure / Locust stress suite
+  benchmark/                       cluster benchmark + original index benchmark
+```
+
+## Running
+
+See [backend/docs/TESTING.md](backend/docs/TESTING.md) for the full guide.
+
+```bash
+docker compose up -d --build
+cd backend && pip install -r requirements.txt
+python -m pytest tests/integration -v            # needs FAULT_INJECTION=1 for the saga crash test
+python benchmark/cluster_benchmark.py
+```

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard · Olympia Track{% endblock %}
+{% block content %}
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <h2 class="page-title">Leaderboard</h2>
+    <div class="text-muted mt-1">Each shard returns its local top-N from its read replica; the API merges them into the global top-N.</div>
+  </div>
+</div>
+<div class="page-body">
+  <div class="container-xl">
+    <div class="card">
+      <div class="card-header gap-2">
+        <select class="form-select w-auto" id="metric" onchange="load()"></select>
+        <span class="text-muted small ms-auto" id="meta"></span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+          <thead><tr><th>#</th><th>Member</th><th>Best</th><th>Samples</th><th>Shard</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function init() {
+  const r = await fetch("/api/analytics/metrics");
+  const j = await r.json();
+  document.getElementById("metric").innerHTML = j.data.map(m => `<option value="${esc(m.metric)}">${esc(m.metric)} (${m.samples})</option>`).join("");
+  load();
+}
+async function load() {
+  const metric = document.getElementById("metric").value;
+  const r = await fetch(`/api/analytics/leaderboard?limit=15&metric=${encodeURIComponent(metric)}`);
+  const j = await r.json();
+  document.getElementById("meta").textContent = `${j.order} · ${j.candidates_merged} candidates merged from shards ${j.shards_queried.join(", ")}`;
+  document.getElementById("rows").innerHTML = j.data.map(row => `<tr><td>${row.rank}</td>
+    <td><a href="/ui/members/${row.MemberID}">${esc(row.Name)}</a></td><td>${row.best}</td><td>${row.samples}</td>
+    <td><span class="badge">shard ${row.shard_id}</span></td></tr>`).join("");
+}
+init();
+</script>
+{% endblock %}

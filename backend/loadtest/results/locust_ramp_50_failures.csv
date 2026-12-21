@@ -1,3 +1,11 @@
-Method,Name,Error,Occurrences
-POST,/api/registrations [POST],HTTPError('409 Client Error: Conflict for url: /api/registrations [POST]'),6
-POST,/auth/login,HTTPError('500 Server Error: Internal Server Error for url: /auth/login'),42
+Method,Name,Error,Occurrences
+GET,/api/equipment [GET],RemoteDisconnected('Remote end closed connection without response'),11
+GET,/api/members [GET],RemoteDisconnected('Remote end closed connection without response'),2
+GET,/auth/isAuth [GET],RemoteDisconnected('Remote end closed connection without response'),2
+GET,/api/performance-logs [GET],RemoteDisconnected('Remote end closed connection without response'),1
+GET,/api/tournaments [GET],RemoteDisconnected('Remote end closed connection without response'),3
+POST,/api/registrations [POST],HTTPError('409 Client Error: Conflict for url: /api/registrations [POST]'),3
+POST,/api/registrations [POST],RemoteDisconnected('Remote end closed connection without response'),1
+GET,/api/equipment/issues [GET],RemoteDisconnected('Remote end closed connection without response'),1
+GET,/api/events [GET],RemoteDisconnected('Remote end closed connection without response'),8
+GET,/api/teams [GET],RemoteDisconnected('Remote end closed connection without response'),2

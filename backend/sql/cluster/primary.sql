@@ -1,8 +1,10 @@
--- Run this only on shard 0:
--- mysql -h 10.0.116.184 -P 3307 -u Stava -p Stava < backend/sql/stava_shard0_global_tables.sql
---
--- This creates auth + non-sharded/global tables inside the Stava database.
--- It does not create databases or users.
+-- Primary node: auth DB + metadata DB.
+-- Applied by scripts/bootstrap_cluster.py (idempotent: CREATE ... IF NOT EXISTS).
+
+CREATE DATABASE IF NOT EXISTS olympia_auth;
+CREATE DATABASE IF NOT EXISTS olympia_track;
+
+USE olympia_auth;
 
 CREATE TABLE IF NOT EXISTS users (
     user_id       INT AUTO_INCREMENT PRIMARY KEY,
@@ -21,7 +23,8 @@ CREATE TABLE IF NOT EXISTS sessions (
     issued_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     expires_at  TIMESTAMP NOT NULL,
     is_revoked  BOOLEAN NOT NULL DEFAULT FALSE,
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    INDEX idx_sessions_expiry (expires_at)
 );
 
 CREATE TABLE IF NOT EXISTS audit_log (
@@ -39,6 +42,14 @@ CREATE TABLE IF NOT EXISTS audit_log (
     entry_hash  VARCHAR(64)  NOT NULL
 );
 
+-- Single-row head of the hash chain; writers lock it FOR UPDATE so the chain
+-- stays linear across threads / processes.
+CREATE TABLE IF NOT EXISTS audit_chain_head (
+    id        TINYINT PRIMARY KEY,
+    last_hash VARCHAR(64) NOT NULL
+);
+INSERT IGNORE INTO audit_chain_head (id, last_hash) VALUES (1, REPEAT('0', 64));
+
 CREATE TABLE IF NOT EXISTS direct_modification_log (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
     detected_at  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
@@ -48,6 +59,8 @@ CREATE TABLE IF NOT EXISTS direct_modification_log (
     row_key      VARCHAR(255),
     details      TEXT
 );
+
+USE olympia_track;
 
 CREATE TABLE IF NOT EXISTS Sport (
     SportID           INT PRIMARY KEY,
@@ -144,6 +157,7 @@ CREATE TABLE IF NOT EXISTS PracticeSession (
         ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
+
 CREATE TABLE IF NOT EXISTS TournamentRegistration (
     RegID        INT NOT NULL,
     TournamentID INT NOT NULL,
@@ -156,34 +170,37 @@ CREATE TABLE IF NOT EXISTS TournamentRegistration (
         ON DELETE CASCADE ON UPDATE CASCADE
 );
 
+-- Directory + locators. shard_id is no longer CHECK-limited to 0..2: the
+-- cluster can grow through the rebalancer.
 CREATE TABLE IF NOT EXISTS member_directory (
     member_id INT PRIMARY KEY,
     shard_id  INT NOT NULL,
     name      VARCHAR(100) NOT NULL,
     role      ENUM('Player','Coach','Admin') NOT NULL,
     email     VARCHAR(100) NOT NULL UNIQUE,
-    CHECK (shard_id BETWEEN 0 AND 2)
+    INDEX idx_member_directory_role_shard (role, shard_id, member_id),
+    INDEX idx_member_directory_shard (shard_id, member_id)
 );
 
 CREATE TABLE IF NOT EXISTS performance_log_locator (
     log_id    INT PRIMARY KEY,
     member_id INT NOT NULL,
     shard_id  INT NOT NULL,
-    CHECK (shard_id BETWEEN 0 AND 2)
+    INDEX idx_perf_locator_member_shard (member_id, shard_id, log_id)
 );
 
 CREATE TABLE IF NOT EXISTS medical_record_locator (
     record_id INT PRIMARY KEY,
     member_id INT NOT NULL,
     shard_id  INT NOT NULL,
-    CHECK (shard_id BETWEEN 0 AND 2)
+    INDEX idx_medical_locator_member_shard (member_id, shard_id, record_id)
 );
 
 CREATE TABLE IF NOT EXISTS equipment_issue_locator (
     issue_id  INT PRIMARY KEY,
     member_id INT NOT NULL,
     shard_id  INT NOT NULL,
-    CHECK (shard_id BETWEEN 0 AND 2)
+    INDEX idx_issue_locator_member_shard (member_id, shard_id, issue_id)
 );
 
 CREATE TABLE IF NOT EXISTS id_counters (
@@ -191,64 +208,59 @@ CREATE TABLE IF NOT EXISTS id_counters (
     next_id     INT NOT NULL CHECK (next_id >= 1)
 );
 
-INSERT INTO Sport VALUES
-(1, 'Athletics',  'Individual', NULL),
-(2, 'Football',   'Team',       11),
-(3, 'Badminton',  'Dual',       2),
-(4, 'Cricket',    'Team',       11),
-(5, 'Basketball', 'Team',       5),
-(6, 'Tennis',     'Dual',       2),
-(7, 'Volleyball', 'Team',       6),
-(8, 'Swimming',   'Individual', NULL)
-ON DUPLICATE KEY UPDATE SportName = VALUES(SportName);
+-- Virtual bucket -> shard placement (directory-based sharding).
+CREATE TABLE IF NOT EXISTS shard_map (
+    bucket_id  SMALLINT PRIMARY KEY,
+    shard_id   INT NOT NULL,
+    version    INT NOT NULL DEFAULT 1,
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    INDEX idx_shard_map_shard (shard_id)
+);
 
-INSERT INTO Venue VALUES
-(1, 'Main Athletic Track',   'Central Sports Complex, IITGN', 2000, 'Synthetic'),
-(2, 'Football Ground',       'North Campus, IITGN',           3000, 'Natural Grass'),
-(3, 'Indoor Badminton Hall', 'Sports Block A, IITGN',         500,  'Wooden'),
-(4, 'Cricket Stadium',       'East Campus, IITGN',            5000, 'Natural Grass'),
-(5, 'Basketball Court',      'Sports Block B, IITGN',         800,  'Concrete'),
-(6, 'Tennis Courts',         'South Campus, IITGN',           400,  'Clay'),
-(7, 'Volleyball Arena',      'Sports Block A, IITGN',         600,  'Wooden'),
-(8, 'Swimming Pool Complex', 'Aquatic Center, IITGN',         300,  'Tile')
-ON DUPLICATE KEY UPDATE VenueName = VALUES(VenueName);
+-- Durable state of cross-server sagas.
+CREATE TABLE IF NOT EXISTS saga_log (
+    saga_id    CHAR(36) PRIMARY KEY,
+    saga_type  VARCHAR(50) NOT NULL,
+    status     ENUM('STARTED','COMPLETED','COMPENSATING','COMPENSATED','FAILED') NOT NULL,
+    payload    JSON NOT NULL,
+    error      TEXT,
+    attempts   INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    INDEX idx_saga_status_updated (status, updated_at)
+);
 
-INSERT INTO Tournament VALUES
-(1, 'Winter Sports Championship', '2025-02-01', '2025-02-28', 'Internal college championship', 'Completed'),
-(2, 'Inter-IIT Sports Meet',      '2025-03-01', '2025-03-20', 'Annual inter-college meet', 'Ongoing'),
-(3, 'Summer Aquatics League',     '2025-04-01', '2025-04-15', 'Swimming and water sports', 'Upcoming')
-ON DUPLICATE KEY UPDATE TournamentName = VALUES(TournamentName);
+-- Journal of bucket moves performed by the online rebalancer.
+CREATE TABLE IF NOT EXISTS rebalance_log (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+    job_id       VARCHAR(16) NOT NULL,
+    bucket_id    SMALLINT NOT NULL,
+    source_shard INT NOT NULL,
+    target_shard INT NOT NULL,
+    status       ENUM('DONE','FAILED') NOT NULL,
+    rows_moved   INT,
+    write_pause_ms DOUBLE,
+    duration_ms  DOUBLE,
+    detail       TEXT,
+    created_at   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+);
 
-INSERT INTO Team VALUES
-(1,  'Thunder Sprinters', 9, 3, 1, '2024-08-15'),
-(2,  'Shuttle Stars',    9, 6, 3, '2024-08-20'),
-(3,  'IITGN FC Alpha',   9, 7, 2, '2024-08-10')
-ON DUPLICATE KEY UPDATE TeamName = VALUES(TeamName);
+-- Secondary indexes (see benchmark/ for before/after EXPLAIN plans).
+CREATE INDEX idx_event_sportid_eventdate
+    ON Event(SportID, EventDate DESC);
 
-INSERT INTO Equipment VALUES
-(1,  'Football',          20, 'Good', 2),
-(2,  'Badminton Racket',  15, 'Good', 3),
-(3,  'Shuttlecock Box',   30, 'New',  3),
-(4,  'Cricket Bat',       10, 'Good', 4),
-(5,  'Basketball',        12, 'Good', 5)
-ON DUPLICATE KEY UPDATE EquipmentName = VALUES(EquipmentName);
+CREATE INDEX idx_event_tournamentid_eventdate
+    ON Event(TournamentID, EventDate DESC);
 
--- Demo admin user.
--- Username: vikram_admin
--- Password: admin123
-INSERT INTO users (username, password_hash, role, member_id, is_active)
-VALUES
-('vikram_admin', '$2b$12$bhbPO9.SFG87rECtLCCV3uXeb91Ujdmsv/rdcinl0qpUENlbThmyK', 'Admin', 9, TRUE)
-ON DUPLICATE KEY UPDATE
-    password_hash = VALUES(password_hash),
-    role = VALUES(role),
-    member_id = VALUES(member_id),
-    is_active = TRUE;
+CREATE INDEX idx_participation_team_event
+    ON Participation(TeamID, EventID);
 
-INSERT INTO id_counters (entity_name, next_id) VALUES
-('MemberID', 21),
-('LogID', 21),
-('RecordID', 21),
-('IssueID', 21)
-ON DUPLICATE KEY UPDATE
-    next_id = GREATEST(next_id, VALUES(next_id));
+CREATE INDEX idx_participation_event_team
+    ON Participation(EventID, TeamID);
+
+CREATE INDEX idx_equipment_sportid
+    ON Equipment(SportID, EquipmentID);
+
+CREATE INDEX idx_practice_team_date
+    ON PracticeSession(TeamID, SessionDate DESC);
+

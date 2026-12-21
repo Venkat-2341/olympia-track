@@ -1,13 +1,26 @@
-Method,Name,Error,Occurrences
-GET,/api/events [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/events [GET]'),3
-GET,/api/equipment [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/equipment [GET]'),11
-POST,/api/equipment/issue [POST],HTTPError('500 Server Error: Internal Server Error for url: /api/equipment/issue [POST]'),2
-POST,/api/registrations [POST],HTTPError('409 Client Error: Conflict for url: /api/registrations [POST]'),21
-POST,/api/equipment [POST],HTTPError('500 Server Error: Internal Server Error for url: /api/equipment [POST]'),1
-GET,/api/tournaments [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/tournaments [GET]'),2
-GET,/api/equipment/issues [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/equipment/issues [GET]'),1
-GET,/auth/isAuth [GET],HTTPError('500 Server Error: Internal Server Error for url: /auth/isAuth [GET]'),10
-GET,/api/members [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/members [GET]'),5
-POST,/auth/login,HTTPError('500 Server Error: Internal Server Error for url: /auth/login'),453
-GET,/admin/audit-log [GET],HTTPError('500 Server Error: Internal Server Error for url: /admin/audit-log [GET]'),1
-GET,/api/teams [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/teams [GET]'),3
+Method,Name,Error,Occurrences
+GET,/api/equipment [GET],RemoteDisconnected('Remote end closed connection without response'),9
+GET,/api/events [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/events [GET]'),8
+GET,/api/equipment [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/equipment [GET]'),26
+GET,/api/members [GET],RemoteDisconnected('Remote end closed connection without response'),22
+POST,/api/equipment/issue [POST],HTTPError('400 Client Error: Bad Request for url: /api/equipment/issue [POST]'),3
+GET,/api/performance-logs [GET],RemoteDisconnected('Remote end closed connection without response'),2
+POST,/api/equipment/issue [POST],HTTPError('500 Server Error: Internal Server Error for url: /api/equipment/issue [POST]'),6
+POST,/api/registrations [POST],HTTPError('500 Server Error: Internal Server Error for url: /api/registrations [POST]'),2
+POST,/auth/login,"ConnectionRefusedError(10061, '[WinError 10061] No connection could be made because the target machine actively refused it.')",260
+POST,/api/registrations [POST],HTTPError('409 Client Error: Conflict for url: /api/registrations [POST]'),8
+POST,/api/equipment [POST],HTTPError('500 Server Error: Internal Server Error for url: /api/equipment [POST]'),6
+GET,/api/tournaments [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/tournaments [GET]'),10
+GET,/api/equipment/issues [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/equipment/issues [GET]'),2
+GET,/auth/isAuth [GET],HTTPError('500 Server Error: Internal Server Error for url: /auth/isAuth [GET]'),3
+POST,/api/registrations [POST],RemoteDisconnected('Remote end closed connection without response'),2
+GET,/api/members [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/members [GET]'),31
+POST,/auth/login,HTTPError('500 Server Error: Internal Server Error for url: /auth/login'),91
+GET,/api/equipment/issues [GET],RemoteDisconnected('Remote end closed connection without response'),4
+GET,/admin/audit-log [GET],HTTPError('500 Server Error: Internal Server Error for url: /admin/audit-log [GET]'),6
+POST,/api/tournaments [POST],HTTPError('500 Server Error: Internal Server Error for url: /api/tournaments [POST]'),7
+GET,/api/teams [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/teams [GET]'),9
+GET,/api/events [GET],RemoteDisconnected('Remote end closed connection without response'),7
+GET,/api/performance-logs [GET],HTTPError('500 Server Error: Internal Server Error for url: /api/performance-logs [GET]'),6
+POST,/auth/login,HTTPError('429 Client Error: Too Many Requests for url: /auth/login'),49
+GET,/api/teams [GET],RemoteDisconnected('Remote end closed connection without response'),6

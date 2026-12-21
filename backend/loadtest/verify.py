@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 
 from helpers import (
+    compute_shard_id,
     DB_AUTH,
     DB_TRACK,
     active_issue_row_count,
@@ -143,12 +144,12 @@ def check_correct_shard_placement() -> bool:
         ("EquipmentIssue", "IssueID"),
     ):
         for row in fetch_all_shard_rows(table, columns="*"):
-            expected = row["MemberID"] % 3
+            expected = compute_shard_id(row["MemberID"])
             if row["_shard_id"] != expected:
                 record = row[id_col] if id_col else f"{row['TeamID']},{row['MemberID']}"
                 violations.append(f"{table}:{record}")
     return _check(
-        "Shard placement: every member-owned row matches MemberID % 3",
+        "Shard placement: every member-owned row is on the shard its bucket maps to",
         len(violations) == 0,
         f"{len(violations)} mismatch(es)" if violations else "",
     )

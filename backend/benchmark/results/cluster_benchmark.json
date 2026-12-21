@@ -1,0 +1,115 @@
+{
+  "fanout": [
+    {
+      "query": "list all members (JOIN-free scan)",
+      "serial": {
+        "p50_ms": 44.77,
+        "p95_ms": 65.48,
+        "mean_ms": 48.42
+      },
+      "parallel": {
+        "p50_ms": 57.74,
+        "p95_ms": 90.46,
+        "mean_ms": 61.62
+      },
+      "speedup_p50": 0.78
+    },
+    {
+      "query": "per-member best metric (GROUP BY)",
+      "serial": {
+        "p50_ms": 67.59,
+        "p95_ms": 89.89,
+        "mean_ms": 68.56
+      },
+      "parallel": {
+        "p50_ms": 46.47,
+        "p95_ms": 82.99,
+        "mean_ms": 50.16
+      },
+      "speedup_p50": 1.45
+    },
+    {
+      "query": "active equipment totals (aggregate)",
+      "serial": {
+        "p50_ms": 37.31,
+        "p95_ms": 71.96,
+        "mean_ms": 40.0
+      },
+      "parallel": {
+        "p50_ms": 15.87,
+        "p95_ms": 29.3,
+        "mean_ms": 18.38
+      },
+      "speedup_p50": 2.35
+    }
+  ],
+  "replica_offload": {
+    "query": "per-member best metric (GROUP BY)",
+    "background_load": "6 CPU-bound sessions on each shard primary",
+    "primaries": {
+      "p50_ms": 79.6,
+      "p95_ms": 120.32,
+      "mean_ms": 84.75
+    },
+    "replicas": {
+      "p50_ms": 73.16,
+      "p95_ms": 153.75,
+      "mean_ms": 87.98
+    }
+  },
+  "api": {
+    "point_read_single_shard": {
+      "p50_ms": 53.99,
+      "p95_ms": 79.19,
+      "mean_ms": 56.93
+    },
+    "leaderboard_scatter_gather": {
+      "p50_ms": 24.61,
+      "p95_ms": 39.78,
+      "mean_ms": 26.32
+    },
+    "concurrent_point_reads": {
+      "clients": 16,
+      "requests": 640,
+      "throughput_rps": 20.8,
+      "p50_ms": 587.6,
+      "p95_ms": 847.45
+    }
+  },
+  "rebalance": {
+    "jobs": [
+      {
+        "job_id": "efaa6fca",
+        "moves": 12,
+        "rows_moved": 3315,
+        "avg_pause_ms": 166.4,
+        "max_pause_ms": 241.0,
+        "started": "2026-12-21 18:04:33.958000"
+      },
+      {
+        "job_id": "c30187b3",
+        "moves": 12,
+        "rows_moved": 3315,
+        "avg_pause_ms": 143.2,
+        "max_pause_ms": 179.8,
+        "started": "2026-12-21 18:04:07.482000"
+      },
+      {
+        "job_id": "06c6f4e4",
+        "moves": 12,
+        "rows_moved": 3315,
+        "avg_pause_ms": 181.8,
+        "max_pause_ms": 303.4,
+        "started": "2026-12-21 18:03:17.965000"
+      },
+      {
+        "job_id": "925cab51",
+        "moves": 12,
+        "rows_moved": 3152,
+        "avg_pause_ms": 1775.3,
+        "max_pause_ms": 2838.5,
+        "started": "2026-12-21 18:02:17.519000"
+      }
+    ]
+  }
+}

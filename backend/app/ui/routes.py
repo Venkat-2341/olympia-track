@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, Form, Response
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from starlette.concurrency import run_in_threadpool
 from typing import Optional
 from urllib.parse import quote_plus
 from datetime import date
@@ -618,6 +619,10 @@ async def team_create(
     if current_user["role"] not in ("Admin", "Coach"):
         return RedirectResponse("/ui/teams", status_code=303)
     form = await request.form()
+    return await run_in_threadpool(_team_create_sync, form, request, current_user, track_db, auth_db)
+
+
+def _team_create_sync(form, request, current_user, track_db, auth_db):
     team_name = str(form.get("team_name") or "").strip()
     formed_date = str(form.get("formed_date") or "").strip()
     raw_ids = form.getlist("member_ids") or [""]
@@ -708,6 +713,10 @@ async def team_edit_submit(
     if current_user["role"] not in ("Admin", "Coach"):
         return RedirectResponse(f"/ui/teams/{team_id}", status_code=303)
     form = await request.form()
+    return await run_in_threadpool(_team_edit_submit_sync, form, team_id, request, current_user, track_db, auth_db)
+
+
+def _team_edit_submit_sync(form, team_id, request, current_user, track_db, auth_db):
     team_name = str(form.get("team_name") or "").strip()
     formed_date = str(form.get("formed_date") or "").strip()
     raw_ids = form.getlist("member_ids") or [""]
@@ -1296,6 +1305,10 @@ async def event_edit_participation(
         return RedirectResponse(f"/ui/events/{event_id}", status_code=303)
     
     form = await request.form()
+    return await run_in_threadpool(_event_edit_participation_sync, form, event_id, team_id, request, current_user, track_db, auth_db)
+
+
+def _event_edit_participation_sync(form, event_id, team_id, request, current_user, track_db, auth_db):
     
     # Get the raw string values
     score = str(form.get("score") or "").strip()
@@ -1805,3 +1818,15 @@ def direct_modifications_page(
 @router.get("/", response_class=HTMLResponse)
 def root():
     return RedirectResponse("/ui/dashboard", status_code=303)
+
+
+@router.get("/cluster", response_class=HTMLResponse)
+def cluster_page(request: Request, current_user: dict = Depends(get_current_user)):
+    if current_user["role"] != "Admin":
+        return RedirectResponse("/ui/dashboard", status_code=303)
+    return templates.TemplateResponse(request, "cluster/dashboard.html", _ctx(request, current_user, active="cluster"))
+
+
+@router.get("/leaderboard", response_class=HTMLResponse)
+def leaderboard_page(request: Request, current_user: dict = Depends(get_current_user)):
+    return templates.TemplateResponse(request, "cluster/leaderboard.html", _ctx(request, current_user, active="leaderboard"))

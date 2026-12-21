@@ -14,7 +14,7 @@ import os
 import sys
 
 
-BASE_DIR = os.path.join(os.path.dirname(__file__), "..")
+BASE_DIR = os.path.join(os.path.dirname(__file__), "..", "..")
 
 
 def load_env_file(path: str) -> None:

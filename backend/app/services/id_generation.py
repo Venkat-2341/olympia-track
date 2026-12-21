@@ -45,6 +45,21 @@ def allocate_global_id(db, entity_name: str, requested_id: int | None = None) ->
     return current_next_id
 
 
+def allocate_id(entity_name: str, requested_id: int | None = None) -> int:
+    """Allocate a global id in its own short transaction.
+
+    The old code ran ``SELECT ... FOR UPDATE`` on ``id_counters`` inside the
+    request's transaction, so the counter row stayed locked for the whole
+    request (including the remote shard write) and every insert of that
+    entity was serialised. Committing immediately keeps the lock for
+    microseconds; a gap left by a failed insert is harmless.
+    """
+    from app.database import meta_cursor
+
+    with meta_cursor() as (_, db):
+        return allocate_global_id(db, entity_name, requested_id=requested_id)
+
+
 def insert_with_generated_id(
     track_db,
     *,

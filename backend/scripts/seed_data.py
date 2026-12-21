@@ -1,0 +1,143 @@
+"""Seed rows for member-owned tables (routed to shards by the bootstrap).
+
+Extracted from the original monolithic seed in sql/02_project_tables.sql.
+"""
+
+from __future__ import annotations
+
+MEMBER_ROWS = [
+    (1,  'Aarav Sharma',    'img/aarav.jpg',      19, 'aarav.sharma@iitgn.ac.in',   '9876543201', 'M', 'Player', '2024-08-01'),
+    (2,  'Meera Patel',     'img/meera.jpg',      20, 'meera.patel@iitgn.ac.in',    '9876543202', 'F', 'Player', '2024-08-01'),
+    (3,  'Rohan Das',       'img/rohan.jpg',      21, 'rohan.das@iitgn.ac.in',      '9876543203', 'M', 'Player', '2024-08-15'),
+    (4,  'Priya Singh',     'img/priya.jpg',      19, 'priya.singh@iitgn.ac.in',    '9876543204', 'F', 'Player', '2024-09-01'),
+    (5,  'Arjun Mehta',     'img/arjun.jpg',      22, 'arjun.mehta@iitgn.ac.in',    '9876543205', 'M', 'Player', '2024-08-10'),
+    (6,  'Kavya Iyer',      'img/kavya.jpg',      20, 'kavya.iyer@iitgn.ac.in',     '9876543206', 'F', 'Player', '2024-08-20'),
+    (7,  'Vikash Yadav',    'img/vikash.jpg',     21, 'vikash.yadav@iitgn.ac.in',   '9876543207', 'M', 'Player', '2024-09-05'),
+    (8,  'Ananya Joshi',    'img/ananya.jpg',     19, 'ananya.joshi@iitgn.ac.in',   '9876543208', 'F', 'Player', '2024-09-10'),
+    (9,  'Siddharth Nair',  'img/siddharth.jpg',  23, 'siddharth.nair@iitgn.ac.in', '9876543209', 'M', 'Player', '2024-08-05'),
+    (10, 'Riya Gupta',      'img/riya.jpg',       20, 'riya.gupta@iitgn.ac.in',     '9876543210', 'F', 'Player', '2024-08-25'),
+    (11, 'Harsh Pandey',    'img/harsh.jpg',      22, 'harsh.pandey@iitgn.ac.in',   '9876543211', 'M', 'Player', '2024-09-15'),
+    (12, 'Diya Kapoor',     'img/diya.jpg',       18, 'diya.kapoor@iitgn.ac.in',    '9876543212', 'F', 'Player', '2024-10-01'),
+    (13, 'Raj Kumar',       'img/raj.jpg',        38, 'raj.kumar@iitgn.ac.in',      '9876543213', 'M', 'Coach',  '2023-06-15'),
+    (14, 'Sunita Nair',     'img/sunita.jpg',     35, 'sunita.nair@iitgn.ac.in',    '9876543214', 'F', 'Coach',  '2023-07-01'),
+    (15, 'Deepak Verma',    'img/deepak.jpg',     42, 'deepak.verma@iitgn.ac.in',   '9876543215', 'M', 'Coach',  '2023-05-20'),
+    (16, 'Pooja Rathi',     'img/pooja.jpg',      36, 'pooja.rathi@iitgn.ac.in',    '9876543216', 'F', 'Coach',  '2023-08-10'),
+    (17, 'Manoj Tiwari',    'img/manoj.jpg',      45, 'manoj.tiwari@iitgn.ac.in',   '9876543217', 'M', 'Coach',  '2023-04-01'),
+    (18, 'Vikram Reddy',    'img/vikram.jpg',     40, 'vikram.reddy@iitgn.ac.in',   '9876543218', 'M', 'Admin',  '2023-01-10'),
+    (19, 'Neha Agarwal',    'img/neha.jpg',       32, 'neha.agarwal@iitgn.ac.in',   '9876543219', 'F', 'Admin',  '2023-02-15'),
+    (20, 'Amit Choudhary',  'img/amit.jpg',       34, 'amit.choudhary@iitgn.ac.in', '9876543220', 'M', 'Admin',  '2023-03-01'),
+]
+
+TEAMMEMBER_ROWS = [
+    (1, 1,  '2024-08-15', 'Sprinter', True),
+    (2, 5,  '2024-08-15', 'Sprinter', True),
+    (3, 9,  '2024-08-15', 'Long Distance', True),
+    (4, 2,  '2024-08-20', 'Singles', True),
+    (5, 6,  '2024-08-20', 'Singles', True),
+    (6, 4,  '2024-09-05', 'Singles', True),
+    (7, 8,  '2024-09-05', 'Singles', True),
+    (8, 12, '2024-09-15', 'Freestyle', True),
+    (9, 3,  '2024-08-10', 'Forward', False),
+    (9, 7,  '2024-08-10', 'Goalkeeper', True),
+    (9, 5,  '2024-08-10', 'Midfielder', False),
+    (9, 11, '2024-08-10', 'Defender', False),
+    (11, 3, '2024-08-12', 'Batsman', False),
+    (11, 9, '2024-08-12', 'Bowler', False),
+    (11, 11,'2024-08-12', 'All-rounder', True),
+    (12, 1, '2024-09-01', 'Point Guard', True),
+    (12, 7, '2024-09-01', 'Center', False),
+    (12, 10,'2024-09-01', 'Shooting Guard', False),
+    (14, 6, '2024-09-01', 'Back Court', False),
+    (14, 2, '2024-09-01', 'Front Court', True),
+    (15, 4, '2024-09-01', 'Net Player', True),
+    (15, 8, '2024-09-01', 'Base Player', False),
+]
+
+PERFORMANCELOG_ROWS = [
+    (1,  1,  1, '100m Time (s)',     10.85, '2025-02-15'),
+    (2,  1,  1, '200m Time (s)',     21.50, '2025-02-15'),
+    (3,  5,  1, '100m Time (s)',   11.02, '2025-02-15'),
+    (4,  5,  1, '200m Time (s)',   21.20, '2025-02-15'),
+    (5,  9,  1, '100m Time (s)',          11.30, '2025-02-15'),
+    (6,  1,  1, '100m Time (s)',     11.10, '2025-01-20'),
+    (7,  1,  1, '100m Time (s)',     10.95, '2025-02-01'),
+    (8,  3,  2, 'Goals Scored',            2.00, '2025-02-20'),
+    (9,  3,  4, 'Runs Scored',            45.00, '2025-03-10'),
+    (10, 9,  4, 'Wickets Taken',           3.00, '2025-03-10'),
+    (11, 11, 4, 'Runs Scored',     28.00, '2025-03-10'),
+    (12, 11, 4, 'Wickets Taken',    2.00, '2025-03-10'),
+    (13, 2,  3, 'Matches Won',      5.00, '2025-03-05'),
+    (14, 6,  3, 'Matches Won',             3.00, '2025-03-05'),
+    (15, 1,  5, 'Points Per Game',   18.00, '2025-03-15'),
+    (16, 7,  5, 'Points Per Game',   12.00, '2025-03-15'),
+    (17, 10, 5, 'Points Per Game',   15.00, '2025-03-15'),
+    (18, 12, 8, '50m Freestyle Time (s)', 32.50, '2025-03-20'),
+    (19, 4,  6, 'Aces Per Match',     4.00, '2025-03-18'),
+    (20, 8,  6, 'Aces Per Match',   2.00, '2025-03-18'),
+]
+
+MEDICALRECORD_ROWS = [
+    (1,  1,  'Hamstring Strain',       '2025-01-10', '2025-01-25', 'Recovered'),
+    (2,  3,  'Ankle Sprain',              '2025-02-05', '2025-02-20', 'Recovered'),
+    (3,  5,  'Shin Splints',         '2025-01-15', '2025-02-10', 'Recovered'),
+    (4,  7,  'ACL Minor Tear',         '2025-02-25', '2025-04-25', 'Active'),
+    (5,  9,  'Shoulder Tendinitis',       '2025-03-01', '2025-03-20', 'Recovered'),
+    (6,  2,  'Wrist Sprain',         '2025-02-28', '2025-03-10', 'Recovered'),
+    (7,  11, 'Lower Back Pain',      '2025-03-05', None,         'Active'),
+    (8,  12, 'Swimmers Ear Infection',    '2025-03-18', '2025-03-25', 'Recovered'),
+    (9,  4,  'Tennis Elbow',           '2025-03-20', None,         'Active'),
+    (10, 6,  'Knee Bursitis',             '2024-11-10', '2025-01-15', 'Recovered'),
+    (11, 1,  'Mild Concussion',        '2025-03-15', '2025-03-22', 'Recovered'),
+    (12, 10, 'Stress Fracture (Foot)', '2025-03-10', None,         'Active'),
+    (13, 8,  'Rotator Cuff Strain',  '2025-02-15', '2025-03-05', 'Recovered'),
+    (14, 3,  'Asthma (Exercise-induced)', '2024-08-15', None,         'Chronic'),
+    (15, 5,  'Plantar Fasciitis',    '2025-03-25', None,         'Active'),
+]
+
+EQUIPMENTISSUE_ROWS = [
+    (1,  1,  3,  '2025-02-18', '2025-02-20', 2),
+    (2,  2,  2,  '2025-03-01', '2025-03-05', 1),
+    (3,  3,  6,  '2025-03-01', '2025-03-06', 3),
+    (4,  4,  9,  '2025-03-08', '2025-03-13', 1),
+    (5,  5,  11, '2025-03-08', '2025-03-13', 2),
+    (6,  6,  1,  '2025-03-14', '2025-03-15', 2),
+    (7,  7,  4,  '2025-03-18', None,         1),
+    (8,  8,  8,  '2025-03-18', None,         2),
+    (9,  10, 12, '2025-04-01', None,         1),
+    (10, 11, 5,  '2025-02-14', '2025-02-15', 2),
+    (11, 12, 13, '2025-02-14', '2025-02-15', 3),
+    (12, 14, 15, '2025-02-10', '2025-02-20', 5),
+    (13, 1,  7,  '2025-02-19', '2025-02-20', 1),
+    (14, 9,  2,  '2025-03-24', None,         2),
+    (15, 13, 16, '2025-03-10', '2025-03-10', 1),
+    (16, 4,  3,  '2025-03-10', '2025-03-12', 2),
+    (17, 6,  10, '2025-03-14', '2025-03-15', 1),
+    (18, 15, 1,  '2025-03-20', None,         2),
+]
+
+# (username, bcrypt hash, role, member_id). Passwords: vikram_admin=admin123,
+# raj_coach=coach123, aarav_player=player123, everyone else=password123.
+USER_ROWS = [
+    ('vikram_admin',     '$2b$12$bhbPO9.SFG87rECtLCCV3uXeb91Ujdmsv/rdcinl0qpUENlbThmyK', 'Admin',  18),
+    ('raj_coach',        '$2b$12$3Jyg.YKaTiiabyKkBTeVWOwXPnDok6qYVfNX5HJ2szbPkJXOILL6y', 'Coach',  13),
+    ('aarav_player',     '$2b$12$GLQVY5h7FI6.fskXwXxT9.w8AyoxhDXnAMiR5uyEx/WTBie6WxGVi', 'Player', 1),
+    ('meera_player',     '$2b$12$4pNxD8FOqQ2j6noZbw..VOP9.kQL5bCf3yw33BzoPM4wQty8vScSq', 'Player', 2),
+    ('rohan_player',     '$2b$12$QoCLUiBDGl8IscwKxwsBK.5FF1qIFADRVJo/Rg/lmGc9e/1dkpFBq', 'Player', 3),
+    ('priya_player',     '$2b$12$.zr2QH7CLWuAOECPRITWRedqvQHxC2LVvzjq21gjRDiFrW534cHSy', 'Player', 4),
+    ('arjun_player',     '$2b$12$4qJbbg/4G/Vhz6A6WGsscueGbKIHI0Scs/2tv.SbegNa8qIlIEP/.', 'Player', 5),
+    ('kavya_player',     '$2b$12$UZHalN.MSlMJQVKQI7Ixd.fVpiJZgbHLLxM9s5WPJlWc66DsQTZo2', 'Player', 6),
+    ('vikash_player',    '$2b$12$/tXmfPwNHIgq5cD2q/Li9eOneJZZCVBSHUTH7fLlCcOU1QyMUvywC', 'Player', 7),
+    ('ananya_player',    '$2b$12$DJ53pIA.UjJBW4yJ216lWerFslLpet2Vc9R2w22K8a62T5XgVlXf2', 'Player', 8),
+    ('siddharth_player', '$2b$12$qtnBR.ovJ6pvWMjT6u0A5udn/nRAEC/oHNTGASj0T3EG5WSUSFUDO', 'Player', 9),
+    ('riya_player',      '$2b$12$.mXWW3NzzSNf6DmkuHrlfeLYWvzBHSXoVc/1o.4ZipicKuh6pr9Xi', 'Player', 10),
+    ('harsh_player',     '$2b$12$iUHJsn34Qy.PKbivoiO6tuHOt4ML7RK70GNnJiZWPdRqiyQ86R/ve', 'Player', 11),
+    ('diya_player',      '$2b$12$WVXCCl4KpKIaLq.mK6ODV.m9URJO7Bt4rmAf8YZEAgyVBo1W8NlpW', 'Player', 12),
+    ('sunita_coach',     '$2b$12$rSGOLdbvcrQyclKInZDcbO9xaeX8uZNqXN3T/goKJ7Hkwe6qFP/26', 'Coach',  14),
+    ('deepak_coach',     '$2b$12$eJCEvTdg0tqAfISQQvbyL.3MKqjTVR/milPrfUoNhXwAuLR6NP.1C', 'Coach',  15),
+    ('pooja_coach',      '$2b$12$OzRs2KW6QkyxNjBmg9cpHOx1lI6nCBkt.kLVwRVEHR/YZ0onFUeQy', 'Coach',  16),
+    ('manoj_coach',      '$2b$12$buKLsC701QmxzJrbeIG9guwqGcwFvZYrqfXrkQRi/Od9ZGKEXW1W.', 'Coach',  17),
+    ('neha_admin',       '$2b$12$CBn5wvraXpWXJQC7gAyF8eNrPmqK3HWfwHA125Br6Ug3tcLLZzIUG', 'Admin',  19),
+    ('amit_admin',       '$2b$12$frkwoaqCn3Qyk15NdOmU2OEolj9D23Rw2Z.HsycFpli7WKFW0BbE2', 'Admin',  20),
+]
+
+ID_COUNTERS = {"MemberID": 21, "LogID": 21, "RecordID": 16, "IssueID": 19}

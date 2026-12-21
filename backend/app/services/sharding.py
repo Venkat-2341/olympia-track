@@ -1,27 +1,53 @@
+"""Shard-aware query router.
+
+* Point reads/writes for a member go to exactly one shard, chosen through the
+  bucket map (``services/topology.py``).
+* Lookups by child-record id resolve through locator tables on the primary.
+* Cross-shard reads ("scatter-gather") run **in parallel** on a shared thread
+  pool and are merged in the service layer.
+"""
+
 from __future__ import annotations
 
+import time
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import date, datetime
-from typing import Iterable, Optional
+from decimal import Decimal
+from typing import Callable, Iterable, Optional
 
 from fastapi import HTTPException, Request
 
-from app.config import SHARD_COUNT, SHARD_DEBUG, TRACK_META_DB, TRACK_SHARD_DBS
-from app.database import get_shard_db_name, meta_cursor, shard_cursor
+import re
 
+from app.config import FANOUT_WORKERS, SHARD_DEBUG, TRACK_META_DB, VIRTUAL_BUCKETS
+from app.database import get_shard_db_name, meta_cursor, shard_cursor, shard_read_cursor
+from app.services.resilience import REGISTRY
+from app.services.topology import (
+    SHARD_MAP,
+    active_shard_ids,
+    bucket_of,
+    compute_shard_id,
+    member_write_route,
+)
 
 MEMBER_DIRECTORY_TABLE = "member_directory"
 PERFORMANCE_LOCATOR_TABLE = "performance_log_locator"
 MEDICAL_LOCATOR_TABLE = "medical_record_locator"
 EQUIPMENT_ISSUE_LOCATOR_TABLE = "equipment_issue_locator"
 
+_FANOUT_POOL = ThreadPoolExecutor(max_workers=FANOUT_WORKERS, thread_name_prefix="fanout")
 
-def compute_shard_id(member_id: int) -> int:
-    return member_id % SHARD_COUNT
+__all__ = [
+    "bucket_of",
+    "compute_shard_id",
+]
 
 
 def shard_ids() -> list[int]:
-    return list(range(SHARD_COUNT))
+    """Shards that currently own at least one bucket."""
+    return active_shard_ids()
 
 
 def shard_db_name(shard_id: int) -> str:
@@ -63,28 +89,120 @@ def stringify_dates(record):
     for key, value in list(record.items()):
         if isinstance(value, (date, datetime)):
             record[key] = str(value)
+        elif isinstance(value, Decimal):
+            record[key] = float(value)
     return record
 
 
-def query_shard_all(shard_id: int, sql: str, params: tuple = ()) -> list[dict]:
-    with shard_cursor(shard_id) as (_, db):
+# ---------------------------------------------------------------------------
+# Single-shard helpers
+# ---------------------------------------------------------------------------
+def query_shard_all(shard_id: int, sql: str, params: tuple = (), *, prefer_replica: bool = False) -> list[dict]:
+    with shard_read_cursor(shard_id, prefer_replica=prefer_replica) as (_, db):
         db.execute(sql, params)
         return db.fetchall()
 
 
-def query_shard_one(shard_id: int, sql: str, params: tuple = ()) -> dict | None:
-    with shard_cursor(shard_id) as (_, db):
+def query_shard_one(shard_id: int, sql: str, params: tuple = (), *, prefer_replica: bool = False) -> dict | None:
+    with shard_read_cursor(shard_id, prefer_replica=prefer_replica) as (_, db):
         db.execute(sql, params)
         return db.fetchone()
 
 
-def fanout_rows(sql: str, params: tuple = (), shard_subset: Optional[Iterable[int]] = None) -> list[dict]:
+@contextmanager
+def shard_write(member_id: int):
+    """Write cursor on the shard owning ``member_id``, pinned against rebalancing.
+
+    Yields ``(shard_id, shard_conn, shard_cursor, primary_cursor)``. The shard
+    transaction commits first (inner block), then the primary transaction
+    (which also releases the bucket pin).
+    """
+    with member_write_route(member_id) as (shard_id, meta_db):
+        with shard_cursor(shard_id) as (conn, db):
+            yield shard_id, conn, db, meta_db
+
+
+# ---------------------------------------------------------------------------
+# Scatter-gather
+# ---------------------------------------------------------------------------
+def parallel_map(fn: Callable[[int], object], shard_subset: Iterable[int]) -> dict[int, object]:
+    """Run ``fn(shard_id)`` on every shard concurrently; re-raise the first error."""
+    targets = list(shard_subset)
+    if len(targets) <= 1:
+        return {shard_id: fn(shard_id) for shard_id in targets}
+    started = time.perf_counter()
+    futures = {shard_id: _FANOUT_POOL.submit(fn, shard_id) for shard_id in targets}
+    results = {shard_id: future.result() for shard_id, future in futures.items()}
+    REGISTRY.incr("fanout:queries")
+    REGISTRY.observe("fanout", (time.perf_counter() - started) * 1000, ok=True)
+    return results
+
+
+_OWNED_TOKEN = re.compile(r"\{OWNED:([A-Za-z_.]+)\}")
+
+
+def owned_predicate(shard_id: int, column: str) -> str:
+    """SQL predicate selecting only rows in buckets this shard currently owns.
+
+    During a bucket move the rows briefly exist on both the old and the new
+    owner (copy -> flip -> delayed delete). Aggregates must therefore only
+    count owned buckets, otherwise a fan-out would double count.
+    """
+    buckets = SHARD_MAP.buckets_of(shard_id)
+    if not buckets:
+        return "1 = 0"
+    return f"MOD({column}, {VIRTUAL_BUCKETS}) IN ({', '.join(str(b) for b in buckets)})"
+
+
+def scoped_sql(sql: str, shard_id: int) -> str:
+    """Expand ``{OWNED:col}`` tokens into the shard's ownership predicate."""
+    return _OWNED_TOKEN.sub(lambda m: owned_predicate(shard_id, m.group(1)), sql)
+
+
+def _owned_rows(shard_id: int, rows: list[dict]) -> list[dict]:
+    if not rows or "MemberID" not in rows[0]:
+        return rows
+    return [row for row in rows if SHARD_MAP.shard_for_member(row["MemberID"]) == shard_id]
+
+
+def fanout_rows(
+    sql: str,
+    params: tuple = (),
+    shard_subset: Optional[Iterable[int]] = None,
+    *,
+    prefer_replica: bool = False,
+) -> list[dict]:
+    """Scatter ``sql`` to the shards in parallel and gather the rows.
+
+    Rows carrying a ``MemberID`` are filtered to the buckets each shard owns;
+    aggregate queries should use ``{OWNED:<member column>}`` in their WHERE
+    clause for the same guarantee.
+    """
+    targets = list(shard_subset) if shard_subset is not None else shard_ids()
+    results = parallel_map(
+        lambda shard_id: _owned_rows(
+            shard_id,
+            query_shard_all(shard_id, scoped_sql(sql, shard_id), params, prefer_replica=prefer_replica),
+        ),
+        targets,
+    )
     rows: list[dict] = []
-    for shard_id in shard_subset or shard_ids():
+    for shard_id in targets:
+        rows.extend(results[shard_id])
+    return rows
+
+
+def fanout_rows_sequential(sql: str, params: tuple = (), shard_subset: Optional[Iterable[int]] = None) -> list[dict]:
+    """Old serial implementation, kept for the fan-out benchmark."""
+    rows: list[dict] = []
+    for shard_id in shard_subset if shard_subset is not None else shard_ids():
         rows.extend(query_shard_all(shard_id, sql, params))
     return rows
 
 
+# ---------------------------------------------------------------------------
+# Directory / members
+# ---------------------------------------------------------------------------
 def get_member_directory(track_db, member_id: int) -> dict | None:
     track_db.execute(
         f"SELECT * FROM {MEMBER_DIRECTORY_TABLE} WHERE member_id = %s",
@@ -115,9 +233,8 @@ def require_member_directory(track_db, member_id: int, detail: str = "Member not
 
 
 def get_member(member_id: int) -> dict | None:
-    shard_id = compute_shard_id(member_id)
     return query_shard_one(
-        shard_id,
+        compute_shard_id(member_id),
         "SELECT * FROM Member WHERE MemberID = %s",
         (member_id,),
     )
@@ -132,33 +249,12 @@ def require_member(member_id: int, detail: str = "Member not found") -> dict:
 
 def list_members_for_role(role: str) -> list[dict]:
     if role == "Player":
-        sql = (
-            "SELECT MemberID, Name, Role, Gender, JoinDate "
-            "FROM Member WHERE Role = 'Player'"
-        )
+        sql = "SELECT MemberID, Name, Role, Gender, JoinDate FROM Member WHERE Role = 'Player'"
     elif role == "Coach":
-        sql = (
-            "SELECT MemberID, Name, Role, Gender, JoinDate "
-            "FROM Member WHERE Role IN ('Coach', 'Player')"
-        )
+        sql = "SELECT MemberID, Name, Role, Gender, JoinDate FROM Member WHERE Role IN ('Coach', 'Player')"
     else:
         sql = "SELECT * FROM Member"
     rows = fanout_rows(sql)
-    rows.sort(key=lambda row: row["MemberID"])
-    stringify_dates(rows)
-    return rows
-
-
-def get_members_by_ids(member_ids: list[int]) -> list[dict]:
-    grouped = group_member_ids_by_shard(member_ids)
-    rows: list[dict] = []
-    for shard_id, shard_member_ids in grouped.items():
-        sql = f"""
-            SELECT *
-            FROM Member
-            WHERE MemberID IN ({placeholders(shard_member_ids)})
-        """
-        rows.extend(query_shard_all(shard_id, sql, tuple(shard_member_ids)))
     rows.sort(key=lambda row: row["MemberID"])
     stringify_dates(rows)
     return rows
@@ -175,10 +271,28 @@ def group_member_ids_by_shard(member_ids: Iterable[int]) -> dict[int, list[int]]
     return dict(grouped)
 
 
+def get_members_by_ids(member_ids: list[int]) -> list[dict]:
+    grouped = group_member_ids_by_shard(member_ids)
+
+    def fetch(shard_id: int) -> list[dict]:
+        ids = grouped[shard_id]
+        return query_shard_all(
+            shard_id,
+            f"SELECT * FROM Member WHERE MemberID IN ({placeholders(ids)})",
+            tuple(ids),
+        )
+
+    rows: list[dict] = []
+    for shard_rows in parallel_map(fetch, grouped.keys()).values():
+        rows.extend(shard_rows)
+    rows.sort(key=lambda row: row["MemberID"])
+    stringify_dates(rows)
+    return rows
+
+
 def coach_manages_member(coach_id: int, member_id: int) -> bool:
-    shard_id = compute_shard_id(member_id)
     team_rows = query_shard_all(
-        shard_id,
+        compute_shard_id(member_id),
         "SELECT DISTINCT TeamID FROM TeamMember WHERE MemberID = %s",
         (member_id,),
     )
@@ -204,28 +318,14 @@ def list_managed_member_ids(coach_id: int) -> list[int]:
         team_ids = [row["TeamID"] for row in db.fetchall()]
     if not team_ids:
         return []
-
-    member_ids: set[int] = set()
-    sql = f"""
-        SELECT DISTINCT MemberID
-        FROM TeamMember
-        WHERE TeamID IN ({placeholders(team_ids)})
-    """
-    for shard_id in shard_ids():
-        for row in query_shard_all(shard_id, sql, tuple(team_ids)):
-            member_ids.add(row["MemberID"])
-    return sorted(member_ids)
+    sql = f"SELECT DISTINCT MemberID FROM TeamMember WHERE TeamID IN ({placeholders(team_ids)})"
+    return sorted({row["MemberID"] for row in fanout_rows(sql, tuple(team_ids))})
 
 
 def list_member_team_rows(member_id: int) -> list[dict]:
-    shard_id = compute_shard_id(member_id)
     team_members = query_shard_all(
-        shard_id,
-        """
-        SELECT TeamID, Position, IsCaptain
-        FROM TeamMember
-        WHERE MemberID = %s
-        """,
+        compute_shard_id(member_id),
+        "SELECT TeamID, Position, IsCaptain FROM TeamMember WHERE MemberID = %s",
         (member_id,),
     )
     if not team_members:
@@ -244,10 +344,7 @@ def list_member_team_rows(member_id: int) -> list[dict]:
         )
         team_lookup = {row["TeamID"]: row for row in db.fetchall()}
 
-    rows = []
-    for team_member in team_members:
-        team = team_lookup.get(team_member["TeamID"], {})
-        rows.append({**team_member, **team})
+    rows = [{**tm, **team_lookup.get(tm["TeamID"], {})} for tm in team_members]
     rows.sort(key=lambda row: row["TeamID"])
     stringify_dates(rows)
     return rows
@@ -266,10 +363,10 @@ def list_team_roster(team_id: int) -> list[dict]:
     return rows
 
 
-def count_members_by_role() -> dict[str, int]:
+def count_members_by_role(*, prefer_replica: bool = True) -> dict[str, int]:
     counts: dict[str, int] = defaultdict(int)
-    sql = "SELECT Role, COUNT(*) AS c FROM Member GROUP BY Role"
-    for row in fanout_rows(sql):
+    sql = "SELECT Role, COUNT(*) AS c FROM Member WHERE {OWNED:MemberID} GROUP BY Role"
+    for row in fanout_rows(sql, prefer_replica=prefer_replica):
         counts[row["Role"]] += row["c"]
     return dict(counts)
 
@@ -278,28 +375,27 @@ def total_member_count() -> int:
     return sum(count_members_by_role().values())
 
 
-def active_equipment_issue_totals() -> dict[int, int]:
+def active_equipment_issue_totals(*, prefer_replica: bool = False) -> dict[int, int]:
     totals: dict[int, int] = defaultdict(int)
     sql = """
         SELECT EquipmentID, SUM(Quantity) AS issued
         FROM EquipmentIssue
-        WHERE ReturnDate IS NULL
+        WHERE ReturnDate IS NULL AND {OWNED:MemberID}
         GROUP BY EquipmentID
     """
-    for row in fanout_rows(sql):
+    for row in fanout_rows(sql, prefer_replica=prefer_replica):
         totals[row["EquipmentID"]] += int(row["issued"] or 0)
     return dict(totals)
 
 
 def active_equipment_issue_count() -> int:
-    total = 0
-    sql = "SELECT COUNT(*) AS c FROM EquipmentIssue WHERE ReturnDate IS NULL"
-    for row in fanout_rows(sql):
-        total += int(row["c"])
-    return total
+    sql = "SELECT COUNT(*) AS c FROM EquipmentIssue WHERE ReturnDate IS NULL AND {OWNED:MemberID}"
+    return sum(int(row["c"]) for row in fanout_rows(sql, prefer_replica=True))
 
 
 def list_issue_rows_for_member_ids(member_ids: Optional[list[int]], *, active_only: bool = False) -> list[dict]:
+    if member_ids is not None and not member_ids:
+        return []
     where_clauses = []
     params: list[object] = []
     if member_ids is not None:
@@ -329,10 +425,7 @@ def list_issue_rows_for_member_ids(member_ids: Optional[list[int]], *, active_on
                 """,
                 tuple(equipment_ids),
             )
-            equipment_lookup = {
-                row["EquipmentID"]: row["EquipmentName"]
-                for row in db.fetchall()
-            }
+            equipment_lookup = {row["EquipmentID"]: row["EquipmentName"] for row in db.fetchall()}
         for row in rows:
             row["EquipmentName"] = equipment_lookup.get(row["EquipmentID"])
     rows.sort(key=lambda row: (row["IssueDate"], row["IssueID"]), reverse=True)
@@ -341,10 +434,7 @@ def list_issue_rows_for_member_ids(member_ids: Optional[list[int]], *, active_on
 
 
 def locator_lookup(track_db, table_name: str, id_column: str, value: int) -> dict | None:
-    track_db.execute(
-        f"SELECT * FROM {table_name} WHERE {id_column} = %s",
-        (value,),
-    )
+    track_db.execute(f"SELECT * FROM {table_name} WHERE {id_column} = %s", (value,))
     return track_db.fetchone()
 
 

@@ -9,7 +9,7 @@ from app.auth.dependencies import get_current_user, require_admin_or_coach
 from app.config import TRACK_META_DB
 from app.database import get_auth_db, get_track_db, meta_cursor, shard_cursor
 from app.services.audit import write_audit_log
-from app.services.id_generation import allocate_global_id
+from app.services import member_lifecycle
 from app.services.rbac import assert_coach_manages_member
 from app.services.sharding import (
     PERFORMANCE_LOCATOR_TABLE,
@@ -23,9 +23,10 @@ from app.services.sharding import (
     require_locator,
     require_member,
     shard_ids,
+    shard_write,
     stringify_dates,
 )
-from app.services.validation import humanize_db_error, parse_iso_date, validate_not_future
+from app.services.validation import db_http_error, humanize_db_error, parse_iso_date, validate_not_future
 
 router = APIRouter()
 
@@ -217,23 +218,23 @@ def create_performance_log(
     attach_debug_headers(request, target=shard_id)
 
     try:
-        log_id = allocate_global_id(track_db, "LogID", requested_id=log_id)
-        with shard_cursor(shard_id) as (_, shard_db):
+        def _write_row(shard_db, new_id):
             shard_db.execute(
                 """
             INSERT INTO PerformanceLog
                 (LogID, MemberID, SportID, MetricName, MetricValue, RecordDate)
             VALUES (%s, %s, %s, %s, %s, %s)
             """,
-                (log_id, body.member_id, body.sport_id, body.metric_name, body.metric_value, body.record_date),
+                (new_id, body.member_id, body.sport_id, body.metric_name, body.metric_value, body.record_date),
             )
-        track_db.execute(
-            f"""
-            INSERT INTO {TRACK_META_DB}.{PERFORMANCE_LOCATOR_TABLE} (log_id, member_id, shard_id)
-            VALUES (%s, %s, %s)
-            """,
-            (log_id, body.member_id, shard_id),
+
+        log_id, shard_id = member_lifecycle.create_child_record(
+            "create_performance_log",
+            member_id=body.member_id,
+            requested_id=log_id,
+            write_row=_write_row,
         )
+        attach_debug_headers(request, target=shard_id)
     except Exception as exc:
         write_audit_log(
             auth_db,
@@ -246,7 +247,7 @@ def create_performance_log(
             {"error": str(exc)},
             ip,
         )
-        raise HTTPException(status_code=400, detail=humanize_db_error(exc)) from exc
+        raise db_http_error(exc) from exc
 
     write_audit_log(
         auth_db,
@@ -301,13 +302,13 @@ def update_performance_log(
     }
     set_clause = ", ".join(f"{col_map[key]} = %s" for key in fields)
     try:
-        with shard_cursor(locator["shard_id"]) as (_, shard_db):
+        with shard_write(locator["member_id"]) as (_, _, shard_db, _):
             shard_db.execute(
                 f"UPDATE PerformanceLog SET {set_clause} WHERE LogID = %s",
                 list(fields.values()) + [log_id],
             )
     except Exception as exc:
-        raise HTTPException(status_code=400, detail=humanize_db_error(exc)) from exc
+        raise db_http_error(exc) from exc
 
     write_audit_log(
         auth_db,
@@ -342,11 +343,9 @@ def delete_performance_log(
     if current_user["role"] == "Coach":
         assert_coach_manages_member(track_db, current_user, locator["member_id"])
 
-    with shard_cursor(locator["shard_id"]) as (_, shard_db):
-        shard_db.execute("DELETE FROM PerformanceLog WHERE LogID = %s", (log_id,))
-    track_db.execute(
-        f"DELETE FROM {TRACK_META_DB}.{PERFORMANCE_LOCATOR_TABLE} WHERE log_id = %s",
-        (log_id,),
+    member_lifecycle.delete_child_record(
+        locator["member_id"], table="PerformanceLog", pk_col="LogID", pk=log_id,
+        locator_table=PERFORMANCE_LOCATOR_TABLE, locator_col="log_id",
     )
     write_audit_log(
         auth_db,
