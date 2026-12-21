@@ -87,23 +87,6 @@ Measured on the local docker cluster (laptop). Reproduce with
 | API point read (audited, one shard) | p50 53.99 ms. Raw throughput was not the focus: one uvicorn worker on Docker Desktop tops out around 190 req/s even for a no-op endpoint |
 | Tests | 21 passing: 7 unit + 14 live-cluster integration, plus the original race/ACID/failure suite |
 
-## Bugs found and fixed
-
-| Bug | Impact | Fix |
-|---|---|---|
-| Audit hash chain read the previous hash without a lock (a `threading.Lock` only covered one process, and the row committed after the lock was released) | concurrent requests forked the chain, so `verify-audit` reported tampering that never happened | per-entry transaction serialised on an `audit_chain_head` row lock; regression test with 80 concurrent requests |
-| Cross-server member create/delete used ordered writes with best-effort cleanup | a crash between servers left orphan rows or half-deleted members | sagas with durable intent, atomic completion, recovery worker, orphan-only compensation |
-| `id_counters` row locked `FOR UPDATE` inside the request transaction, held across the remote shard write | every insert of an entity serialised for the whole request | ID allocated in its own short transaction |
-| mysql-connector pools: hard cap of 32, raise immediately when empty, eager connect | "pool exhausted" errors at about 16 concurrent requests (nested connection use); API could not boot with a shard down | blocking, lazily grown `NodePool` sized for concurrency × nesting depth |
-| `get_current_user` was `async def` but ran blocking MySQL queries | token refresh stalled the event loop for every request | sync dependency, run in the threadpool; same fix for three async UI handlers |
-| Broadcast writes (`UPDATE TeamMember ... WHERE TeamID=?` on every shard) | unsafe with any data movement (lost updates) | per-member routed writes through the write guard |
-| Failed-login audit entries written in the request transaction | rolled back together with the 401, so brute-force attempts left no trace | audit entries commit independently |
-| DB dependencies were sync `yield` generators; FastAPI 0.110 skips their teardown when a client disconnects (`CancelledError` is not an `Exception`) | connection leaked with an open transaction, holding metadata locks (found when a DDL hung after the spike load test) | async dependencies whose cleanup runs in a shielded cancel scope |
-| Every request appends to the audit chain under a global lock with one fsync each (after fixing the race) | API capped at about 30 audited requests/s | group-commit audit writer: concurrent entries share one transaction and one fsync; callers still wait for durability (311 entries/s with 32 threads) |
-| Shard tamper triggers wrote to the auth DB by name | only worked when all DBs shared one server | per-node logs merged by the API |
-| Availability errors mapped to HTTP 400 | clients could not tell "bad input" from "retry later" | 503 + `Retry-After` for node-down / bucket-moving |
-| Unauthenticated shard demo page could insert members; course DB host and credentials committed | security | removed; secrets come from env |
-
 ## Tech stack
 
 FastAPI · MySQL 8 (GTID replication, triggers, row locks) · mysql-connector-python · PyJWT ·
