@@ -200,7 +200,9 @@ def is_connectivity_error(exc: BaseException) -> bool:
     if isinstance(exc, NodeUnavailable):
         return True
     if isinstance(exc, (mysql_errors.InterfaceError, mysql_errors.OperationalError)):
-        return getattr(exc, "errno", None) in _CONNECTIVITY_ERRNOS or getattr(exc, "errno", None) is None
+        # Client-side errors with no server code (e.g. "MySQL Connection not
+        # available." from cursor() on a dead socket) carry errno -1.
+        return getattr(exc, "errno", None) in _CONNECTIVITY_ERRNOS | {None, -1}
     return getattr(exc, "errno", None) in _CONNECTIVITY_ERRNOS
 
 

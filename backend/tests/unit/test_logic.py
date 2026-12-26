@@ -84,3 +84,15 @@ def test_circuit_breaker_lifecycle():
     assert breaker.allow()
     breaker.record_success()
     assert breaker.state == CLOSED and breaker.trips == 2
+
+
+def test_dead_connection_errors_count_as_connectivity():
+    from mysql.connector import errors
+
+    from app.database import is_connectivity_error
+
+    # cursor() on a dropped socket: no server code, errno defaults to -1
+    assert is_connectivity_error(errors.OperationalError("MySQL Connection not available."))
+    assert is_connectivity_error(errors.InterfaceError(errno=2013))
+    assert not is_connectivity_error(errors.ProgrammingError("syntax", errno=1064))
+    assert not is_connectivity_error(errors.IntegrityError("dup", errno=1062))
