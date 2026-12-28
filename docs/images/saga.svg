@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 452" width="900" height="452" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#59636e"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d63939"/></marker></defs>
+<rect width="900" height="452" rx="12" fill="#ffffff"/>
+<text x="30" y="36" font-size="16" fill="#1b1f24" font-weight="700" text-anchor="start" >Creating a member spans two servers: shard first, primary commit last</text>
+<rect x="40" y="52" width="140" height="32" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="110" y="73" font-size="13.5" fill="#1b1f24" font-weight="600" text-anchor="middle" >API request</text>
+<line x1="110" y1="84" x2="110" y2="440" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="380" y="52" width="140" height="32" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="450" y="73" font-size="13.5" fill="#1b1f24" font-weight="600" text-anchor="middle" >primary</text>
+<line x1="450" y1="84" x2="450" y2="440" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="710" y="52" width="140" height="32" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="780" y="73" font-size="13.5" fill="#1b1f24" font-weight="600" text-anchor="middle" >shard-1</text>
+<line x1="780" y1="84" x2="780" y2="440" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M110 112H446" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="110" cy="112" r="3" fill="#59636e"/>
+<text x="122" y="105" font-size="12.5" fill="#1b1f24" font-weight="400" text-anchor="start" >1. saga_log row: STARTED  (committed at once)</text>
+<path d="M110 156H446" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="110" cy="156" r="3" fill="#59636e"/>
+<text x="122" y="149" font-size="12.5" fill="#1b1f24" font-weight="400" text-anchor="start" >2. SELECT … FROM shard_map FOR SHARE  (pin bucket)</text>
+<path d="M110 200H776" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="110" cy="200" r="3" fill="#59636e"/>
+<text x="470" y="193" font-size="12.5" fill="#1b1f24" font-weight="400" text-anchor="start" >3. INSERT Member  (not yet committed)</text>
+<path d="M110 244H446" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="110" cy="244" r="3" fill="#59636e"/>
+<text x="122" y="237" font-size="12.5" fill="#1b1f24" font-weight="400" text-anchor="start" >4. INSERT users, member_directory  (uniqueness checked here)</text>
+<path d="M110 288H776" fill="none" stroke="#2fb344" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="110" cy="288" r="3" fill="#59636e"/>
+<text x="470" y="281" font-size="12.5" fill="#2fb344" font-weight="600" text-anchor="start" >5. COMMIT shard</text>
+<path d="M98 310l12 12m0 -12l-12 12" stroke="#d63939" stroke-width="2.4"/>
+<text x="122" y="320" font-size="12" fill="#d63939" font-weight="400" text-anchor="start" >crash here? the primary rolls back by itself, the shard keeps an orphan Member row,</text>
+<text x="122" y="336" font-size="12" fill="#d63939" font-weight="400" text-anchor="start" >and the saga stays STARTED. After 30 s the recovery worker claims it (STARTED → COMPENSATING)</text>
+<text x="122" y="352" font-size="12" fill="#d63939" font-weight="400" text-anchor="start" >and deletes the orphan only if no directory row exists. The reconciler confirms the cluster is consistent.</text>
+<path d="M110 394H446" fill="none" stroke="#2fb344" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="110" cy="394" r="3" fill="#59636e"/>
+<text x="122" y="387" font-size="12.5" fill="#2fb344" font-weight="600" text-anchor="start" >6. saga → COMPLETED and COMMIT, one transaction</text>
+</svg>

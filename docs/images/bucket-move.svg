@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" width="900" height="190" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#59636e"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d63939"/></marker></defs>
+<rect width="900" height="190" rx="12" fill="#ffffff"/>
+<text x="30" y="34" font-size="16" fill="#1b1f24" font-weight="700" text-anchor="start" >Moving one bucket while writes continue</text>
+<path d="M30 52h126l14 32l-14 32h-126z" fill="#206bc4"/>
+<text x="102.0" y="76" font-size="13.5" fill="#fff" font-weight="700" text-anchor="middle" >1  Lock</text>
+<text x="102.0" y="96" font-size="11" fill="#eaf1fb" font-weight="400" text-anchor="middle" >FOR UPDATE on the</text>
+<text x="102.0" y="110" font-size="11" fill="#eaf1fb" font-weight="400" text-anchor="middle" >bucket's map row</text>
+<path d="M173 52h126l14 32l-14 32h-126l14 -32z" fill="#206bc4"/>
+<text x="245.0" y="76" font-size="13.5" fill="#fff" font-weight="700" text-anchor="middle" >2  Copy</text>
+<text x="245.0" y="96" font-size="11" fill="#eaf1fb" font-weight="400" text-anchor="middle" >all 5 tables, parents</text>
+<text x="245.0" y="110" font-size="11" fill="#eaf1fb" font-weight="400" text-anchor="middle" >first, one transaction</text>
+<path d="M316 52h126l14 32l-14 32h-126l14 -32z" fill="#206bc4"/>
+<text x="388.0" y="76" font-size="13.5" fill="#fff" font-weight="700" text-anchor="middle" >3  Verify</text>
+<text x="388.0" y="96" font-size="11" fill="#eaf1fb" font-weight="400" text-anchor="middle" >COUNT + SUM(CRC32)</text>
+<text x="388.0" y="110" font-size="11" fill="#eaf1fb" font-weight="400" text-anchor="middle" >per table, both sides</text>
+<path d="M459 52h126l14 32l-14 32h-126l14 -32z" fill="#206bc4"/>
+<text x="531.0" y="76" font-size="13.5" fill="#fff" font-weight="700" text-anchor="middle" >4  Flip</text>
+<text x="531.0" y="96" font-size="11" fill="#eaf1fb" font-weight="400" text-anchor="middle" >directory, locators,</text>
+<text x="531.0" y="110" font-size="11" fill="#eaf1fb" font-weight="400" text-anchor="middle" >shard_map; COMMIT</text>
+<path d="M602 52h126l14 32l-14 32h-126l14 -32z" fill="#59636e"/>
+<text x="674.0" y="76" font-size="13.5" fill="#fff" font-weight="700" text-anchor="middle" >5  Wait 2 s</text>
+<text x="674.0" y="96" font-size="11" fill="#eaf1fb" font-weight="400" text-anchor="middle" >longer than the 1 s</text>
+<text x="674.0" y="110" font-size="11" fill="#eaf1fb" font-weight="400" text-anchor="middle" >map cache lifetime</text>
+<path d="M745 52h126l14 32l-14 32h-126l14 -32z" fill="#59636e"/>
+<text x="817.0" y="76" font-size="13.5" fill="#fff" font-weight="700" text-anchor="middle" >6  Delete</text>
+<text x="817.0" y="96" font-size="11" fill="#eaf1fb" font-weight="400" text-anchor="middle" >rows on the old</text>
+<text x="817.0" y="110" font-size="11" fill="#eaf1fb" font-weight="400" text-anchor="middle" >shard (cascade)</text>
+<path d="M30 132H596" stroke="#d63939" stroke-width="2"/>
+<text x="30" y="152" font-size="12.5" fill="#d63939" font-weight="400" text-anchor="start" >writers to this one bucket wait here (other 47 buckets unaffected); reads keep using the old copy</text>
+<text x="30" y="172" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start" >typical pause ~160 ms per bucket; a failed checksum deletes the target copy and leaves the bucket where it was</text>
+</svg>
